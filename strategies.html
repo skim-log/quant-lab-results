@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
+  <title>전략 안내 — 퀀트 빡빡이</title>
+  <meta name="description" content="퀀트 빡빡이에서 검증하는 투자 전략 한눈에 보기 — 정적 · 동적 자산배분, 추세 · 모멘텀, 레버리지 ETF, 낙폭 방어(무한매수법 · VR 포함), 적립식, 코인, 국내 부동산. 전략마다 한 줄 설명과 바로 가기." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <script>(function () { try { var t = localStorage.getItem('ql-theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { /* */ } })();</script>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="page.css" />
+</head>
+<body>
+  <header class="site-head"><div class="inner">
+    <a class="brand" href="./?lang=ko">퀀트 빡빡이<small>백테스트</small></a>
+    <nav class="site-nav" aria-label="사이트">
+      <a href="./?lang=ko">대시보드</a>
+      <a href="strategies.html" aria-current="page">전략 안내</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html">개인정보처리방침</a>
+      <a class="lang" href="en/strategies.html" hreflang="en" lang="en">English</a>
+    </nav>
+  </div></header>
+
+  <main class="page">
+    <h1>전략 안내</h1>
+    <p class="lead">퀀트 빡빡이에서 검증하는 전략을 대시보드 메뉴 순서대로 한 장에 모았습니다. 이름을 누르면 그 화면이 바로 열립니다.</p>
+
+    <nav class="card toc" aria-label="목차">
+      <a href="#rule">메뉴가 나뉘는 기준</a> · <a href="#read">화면 읽는 법</a> · <a href="#alloc">자산배분</a> ·
+      <a href="#stock">주식 · 레버리지</a> · <a href="#coin">코인</a> · <a href="#re">부동산</a> · <a href="#tools">도구 · 실험실</a>
+    </nav>
+
+    <h2 id="rule">메뉴가 나뉘는 기준</h2>
+    <ul>
+      <li><strong>자산배분</strong> — 주식 · 채권 · 금 · 현금처럼 여러 자산(또는 여러 나라) 사이에 돈을 나누거나 옮기는 전략.</li>
+      <li><strong>주식 · 레버리지</strong> — 한 시장(미국 지수 · 한국 대형주 · 레버리지 ETF) 안에서 언제 들고 언제 빠질지 정하는 전략과 적립식.</li>
+      <li><strong>코인</strong> — 비트코인 · 이더리움 · 리플. 주식보다 변동성이 훨씬 커서 따로 둡니다.</li>
+      <li><strong>부동산</strong> — 국내 아파트 지수 · 실거래가. 월간 · 비유동 자료라 주식 전략과 순위를 직접 견주지 않습니다.</li>
+      <li><strong>도구·지표 · 🧪 실험실</strong> — 계산기 · 시장 심리 같은 도구와, 백테스트 방법 자체를 점검하는 실험.</li>
+    </ul>
+    <p>처음이라면 <a href="./?lang=ko#/reco">⭐ 추천</a>에서 분야별 대표 전략을, <a href="./?lang=ko#/ranking">🏆 랭킹</a>에서 같은 기간으로 맞춘 순위를,
+      <a href="./?lang=ko#/guide">📖 초보자 가이드</a>에서 용어를 먼저 보세요.</p>
+
+    <h2 id="read">화면 읽는 법</h2>
+    <table class="kv">
+      <tr><th>CAGR (연평균 수익률)</th><td>해마다 평균 몇 %씩 불어났는지(복리 기준).</td></tr>
+      <tr><th>MDD (최대 낙폭)</th><td>고점에서 가장 크게 빠졌던 비율. −50%면 한때 반토막이었다는 뜻입니다.</td></tr>
+      <tr><th>샤프 지수</th><td>출렁임 한 단위당 얻은 수익. 높을수록 같은 위험에서 더 벌었습니다.</td></tr>
+      <tr><th>실제 / 합성</th><td>실제 = 상품이 상장된 뒤의 시세. 합성 = 상장 전 구간을 지수로 재현한 값(오차가 있지만 더 긴 기간 · 더 많은 하락장으로 시험).</td></tr>
+      <tr><th>원화 / 달러</th><td>원화 기준은 환율 변화까지 들어간 한국 투자자의 결과입니다.</td></tr>
+      <tr><th>TWR / XIRR</th><td>TWR = 돈을 넣고 뺀 시점과 무관한 전략 자체의 수익(곡선 · 위험 비교용). XIRR = 적립식처럼 돈이 들어온 시점까지 반영한 내 계좌의 연 수익률.</td></tr>
+      <tr><th>세후</th><td>일부 화면(레버리지 + 낙폭 방어 · 적립식 ③④⑥ · 코인 + 낙폭 방어)은 거래 비용과 세금을 뺀 결과입니다. 가정은 화면마다 적혀 있습니다.</td></tr>
+    </table>
+
+    <h2 id="alloc">자산배분</h2>
+
+    <h3>정적 자산배분 — 고정 비중</h3>
+    <p>미리 정한 비중(예: 주식 60 · 채권 40)을 계속 유지하고, 비싸진 것은 조금 팔고 싸진 것은 조금 사서 원래 비중으로 되돌리기(리밸런싱)만 반복합니다.
+      서로 다르게 움직이는 자산을 섞어 출렁임과 낙폭을 줄이는 것이 목적입니다.</p>
+    <p><strong>고전 배분</strong></p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_allocation_us6040_krw">US 60/40</a> — 가장 고전적인 배분. 미국 주식 60% + 미국 장기국채 40%.</li>
+      <li><a href="./?lang=ko#/multi_allocation_permanent_krw">영구 포트폴리오</a> — 미국 주식 · 장기국채 · 금 · 현금을 25%씩(해리 브라운).</li>
+      <li><a href="./?lang=ko#/multi_allocation_allweather_full_krw">올웨더 충실</a> — 레이 달리오 올웨더 원안에 가깝게: 주식 30 · 장기채 40 · 중기채 15 · 금 7.5 · 원자재 7.5.</li>
+      <li><a href="./?lang=ko#/multi_allocation_allweather_krw">올웨더풍</a> — 올웨더를 단순화한 미국 주식 · 장기국채 · 금 조합.</li>
+      <li><a href="./?lang=ko#/multi_allocation_balanced_krw">균형</a> · <a href="./?lang=ko#/multi_allocation_equity_krw">주식중심</a> ·
+        <a href="./?lang=ko#/multi_allocation_defensive_krw">방어적</a> — 글로벌 8자산(주식 · 금속 · 채권)을 고르게 / 주식을 크게 / 채권 · 금을 크게 나눈 세 가지 분산형.</li>
+      <li><a href="./?lang=ko#/multi_allocation_rebal_krw">글로벌 분산 (귀금속 강화)</a> — 전 세계 주식 · 채권에 금 · 은 비중을 크게 실은 분산.</li>
+    </ul>
+    <p><strong>미국 ETF 조합</strong> — 배당형 SCHD · 대형주 SPY · 나스닥100 QQQ · 금 GLD 를 섞은, 많이 이야기되는 조합들.</p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_allocation_us_etf_schdqqq55_krw">SCHD + QQQ 5:5</a> · <a href="./?lang=ko#/multi_allocation_us_etf_schdqqq73_krw">7:3</a> — 배당 · 방어형과 성장형을 반반 / 배당 쪽을 70%로.</li>
+      <li><a href="./?lang=ko#/multi_allocation_us_etf_3way_krw">SCHD · SPY · QQQ 3분할</a> — 셋을 똑같이 나눈 가장 단순한 조합.</li>
+      <li><a href="./?lang=ko#/multi_allocation_us_etf_schdqqqgld_krw">SCHD · QQQ · 금 4:4:2</a> — 금 20%로 위기 방어를 보탠 조합.</li>
+      <li><a href="./?lang=ko#/multi_allocation_us_etf_spygld55_krw">SPY + 금</a> · <a href="./?lang=ko#/multi_allocation_us_etf_qqqgld55_krw">QQQ + 금</a> ·
+        <a href="./?lang=ko#/multi_allocation_us_etf_schdgld55_krw">SCHD + 금</a> — 주식 ETF 하나와 금을 반반.</li>
+    </ul>
+    <p><strong>직접 만들기</strong> — <a href="./?lang=ko#/playground_krw">사용자 입력</a> · <a href="./?lang=ko#/etf_playground_krw">미국 ETF 조합</a>:
+      비중을 직접 정하면 브라우저에서 바로 다시 계산합니다.</p>
+
+    <h3>동적 자산배분 — 신호로 비중 바꾸기</h3>
+    <p>매달 신호(모멘텀 · 추세)를 보고 비중을 바꿉니다. 오르는 자산에 올라타고, 다 같이 빠지는 신호가 뜨면 채권 · 현금으로 대피하는 규칙형 전략입니다.
+      큰 하락장을 피하는 것이 목표지만, 방향이 자주 바뀌는 횡보장에서는 속임수 신호(휩쏘)로 손해를 볼 수 있습니다.
+      <a href="./?lang=ko#/multi_dynamic_all_krw">전체</a> 화면에서 모든 동적 전략을 한 그림으로 볼 수 있습니다.</p>
+    <p><strong>듀얼 모멘텀</strong> — 여럿 중 강한 쪽(상대 모멘텀)을 고르되, 그마저 약하면(절대 모멘텀) 채권으로 피합니다.</p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_dynamic_gem_krw">GEM</a> — 미국 · 해외 주식 중 오르는 쪽만 타고, 다 같이 빠지면 채권으로(게리 안토나치).</li>
+      <li><a href="./?lang=ko#/multi_dynamic_absmom_krw">절대듀얼 (미국)</a> — S&amp;P500 12개월 수익이 현금보다 높으면 주식, 낮으면 미국 중기국채.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_adm_krw">ADM (가속듀얼)</a> — 미국 · 해외 주식의 1 · 3 · 6개월 평균 모멘텀으로 더 빨리 반응.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_cdm_krw">CDM (종합듀얼)</a> — 주식 · 신용 · 부동산 · 경제 스트레스 4개 모듈 25%씩, 모듈마다 듀얼 모멘텀.</li>
+    </ul>
+    <p><strong>카나리아 (VAA · DAA · BAA · PAA)</strong> — 신흥국 · 채권 같은 '카나리아' 자산이 약해지면 위험 신호로 보고 방어 자산으로 옮기는 켈러(Keller) 계열.</p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_dynamic_vaa_g4_krw">VAA-G4 공격</a> — 경보 4종이 모두 상승세면 그중 1등에 100%, 하나라도 꺾이면 방어 3종 중 1등으로.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_daa_g12_krw">DAA-G12</a> — 경보 2종의 하락 개수로 현금 비중을 0 · 50 · 100% 단계 조절.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_baa_g_krw">BAA 공격</a> · <a href="./?lang=ko#/multi_dynamic_baa_b_krw">BAA 균형</a> — 카나리아로 위험을 판정하고, 위험 없음이면 1등 / 상위 6종에 분산.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_paa1_krw">PAA1 (보호)</a> — 위험자산 12종 중 이동평균선 위인 개수로 채권 비중을 조절.</li>
+    </ul>
+    <p><strong>추세추종</strong></p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_dynamic_faber_gtaa5_krw">Faber GTAA5</a> — 미국 주식 · 해외 주식 · 중기국채 · 리츠 · 원자재 20%씩, 각자 10개월선 위면 보유 · 아래면 현금.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_trend_krw">S&amp;P 추세추종</a> — S&amp;P500이 10개월 이동평균선 위면 주식 100%, 아래면 현금.</li>
+    </ul>
+    <p><strong>한미 · 국가 로테이션</strong> — 원화 기준으로 한국 · 미국(· 금) 중 강한 쪽에 싣거나, 여러 나라 주식시장 사이를 돕니다.</p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_dynamic_kr_us_mom6_krw">한미 6M</a> — 코스피 · S&amp;P500 중 최근 6개월 수익이 강한 쪽에 100%, 둘 다 마이너스면 장기국채 → 현금.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_kr_us_golddef6_krw">한미 6M+금방어</a> · <a href="./?lang=ko#/multi_dynamic_kr_us_gold_core6_krw">한미 6M+금위성</a> —
+        둘 다 약하면 금 + 장기국채로 방어 / 금 20%를 늘 들고 가는 변형.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_kr_us_gold_mom6_krw">한미금 6M</a> — 코스피 · S&amp;P500 · 금 중 6개월 1등에 100%.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_kr_us_gold_gtaa6_krw">한미금채 GTAA</a> — 코스피 · S&amp;P500 · 금 · 장기국채 25%씩, 6개월 수익이 플러스인 자산만 보유.</li>
+      <li><a href="./?lang=ko#/multi_momentum_globaleq_krw">글로벌 주식 모멘텀 (국가 로테이션)</a> — 미국 · 유럽 · 일본 · 신흥국 · 한국 주식시장 중 강한 쪽으로 회전(채권 없이 현금으로만 회피).</li>
+    </ul>
+    <p><strong>기타</strong></p>
+    <ul>
+      <li><a href="./?lang=ko#/multi_dynamic_nrp_krw">리스크패리티</a> — 변동성이 큰 자산일수록 적게 담아 자산마다 위험 기여를 비슷하게.</li>
+      <li><a href="./?lang=ko#/multi_dynamic_gold_real_rate_krw">실질금리 금타이밍</a> · <a href="./?lang=ko#/multi_dynamic_gold_real_rate_etf_krw">ETF 실데이터판</a> —
+        미국 중기국채와 금이 둘 다 12개월 플러스일 때만 금 100%, 아니면 현금.</li>
+    </ul>
+
+    <h3>비교 · 분석</h3>
+    <ul>
+      <li><a href="./?lang=ko#/compare_krw">전략 비교</a> — 여러 전략을 한 곡선에 겹쳐 놓고 지표 표로 정렬.</li>
+      <li><a href="./?lang=ko#/tool_blend">전략 블렌딩</a> — 전략 몇 개를 비율로 섞으면 어떻게 되는지.</li>
+      <li><a href="./?lang=ko#/multi_analytics_krw">정량분석</a> — 자산 사이 상관 · 효율적 프론티어 · 리스크패리티(전문가용 화면).</li>
+    </ul>
+
+    <h2 id="stock">주식 · 레버리지</h2>
+
+    <h3>추세·모멘텀</h3>
+    <ul>
+      <li><a href="./?lang=ko#/us_idxmom_krw">미국 지수 모멘텀 (QQQ · S&amp;P500)</a> — QQQ · S&amp;P500과 그 3배(합성 TQQQ · UPRO)에 추세추종(200일선 위면 보유) ·
+        절대 모멘텀(12개월 수익이 플러스면 보유) · 듀얼 모멘텀을 같은 조건으로 적용.</li>
+      <li><a href="./?lang=ko#/kr_all">한국 대형주 모멘텀</a> — v1 종목 선정(최근 강한 대형주) · v2 지수 추세(코스피200이 200일선 위 또는 12개월 플러스면 보유) ·
+        v3 듀얼 모멘텀(코스피 vs 미국). v1은 지금 살아남은 종목만 쓰는 한계(생존 편향) 때문에 실제보다 좋게 나올 수 있습니다.</li>
+    </ul>
+
+    <h3>레버리지 ETF</h3>
+    <p>2배 · 3배 상품은 매일 배수를 맞추기 때문에, 오르내림이 반복되면 지수가 제자리로 돌아와도 손실이 남습니다(변동성 끌림).
+      '3배니까 수익도 3배'가 아니라 하락장 · 횡보장에서 손실이 훨씬 커지는 양날의 칼입니다.</p>
+    <ul>
+      <li><a href="./?lang=ko#/us_real_krw">TQQQ 기본 비교 · 실제 (2010~)</a> — TQQQ(나스닥100 3배)를 그냥 들고 있기 · 매달 적립 ·
+        LRS(QQQ가 200일선 위면 TQQQ, 아래면 현금) · 밸류 리밸런싱(VR) · 무한매수법을 한 화면에.</li>
+      <li><a href="./?lang=ko#/us_synth_krw">TQQQ 기본 비교 · 합성 (1999~)</a> — 같은 비교를 닷컴 붕괴가 들어간 1999년부터(합성 데이터).</li>
+      <li><a href="./?lang=ko#/us_hfea_usd">HFEA (UPRO/TMF 3배)</a> — 미국 주식 3배 55% + 미국 장기국채 3배 45%를 분기마다 되맞추는 고위험 배분.</li>
+      <li><a href="./?lang=ko#/us_leverage">최적 레버리지 (S&amp;P500 · 나스닥100)</a> — 지수를 몇 배로 들고 있었다면 가장 많이 불었을지, 배수별로 그린 이론값.</li>
+    </ul>
+
+    <h3>레버리지 + 낙폭 방어</h3>
+    <p>레버리지 ETF로 수익을 키우되 큰 낙폭을 막는 방법들을 같은 조건(시드 · 비용 · 현금 이자 · 체결 · 원화 · 세후)으로 비교합니다.
+      비교하는 방법: 라오어 무한매수법 · VR, 200 · 60일선 추세 필터, 터틀(돈치안 돌파), 관리 변동성 15 · 20%, 절대 모멘텀, 이들의 결합,
+      정기 리밸런싱(TQQQ + 현금 · 9-Sig · TQQQ + TMF).</p>
+    <p><strong>전략 비교</strong></p>
+    <ul>
+      <li>TQQQ(나스닥100 3배) — <a href="./?lang=ko#/us_levdef_tqqq_real_krw">실제 2010~</a> · <a href="./?lang=ko#/us_levdef_tqqq_synth_krw">합성 1999~</a></li>
+      <li>QLD(나스닥100 2배) — <a href="./?lang=ko#/us_levdef_qld_real_krw">실제 2006~</a> · <a href="./?lang=ko#/us_levdef_qld_synth_krw">합성 1999~</a></li>
+      <li>UPRO(S&amp;P500 3배) — <a href="./?lang=ko#/us_levdef_upro_real_krw">실제 2009~</a> · <a href="./?lang=ko#/us_levdef_upro_synth_krw">합성 1995~</a></li>
+      <li>SSO(S&amp;P500 2배) — <a href="./?lang=ko#/us_levdef_sso_real_krw">실제 2006~</a> · <a href="./?lang=ko#/us_levdef_sso_synth_krw">합성 1995~</a></li>
+      <li>SOXL(반도체 3배) — <a href="./?lang=ko#/us_levdef_soxl_real_krw">실제 2010~</a> · <a href="./?lang=ko#/us_levdef_soxl_synth_krw">합성 1999~</a></li>
+    </ul>
+    <p><strong>무한매수법·VR 상세</strong> — 라오어 무한매수법(V2.0 ~ V4.0, 20 · 40분할)과 밸류 리밸런싱 VR 5.0의 모든 버전, 사이클 진단:
+      TQQQ <a href="./?lang=ko#/us_laoer_tqqq_real_krw">실제</a> · <a href="./?lang=ko#/us_laoer_tqqq_synth_krw">합성</a>,
+      SOXL <a href="./?lang=ko#/us_laoer_soxl_real_krw">실제</a> · <a href="./?lang=ko#/us_laoer_soxl_synth_krw">합성</a>.</p>
+    <div class="note">무한매수법처럼 원금의 상당 부분을 현금으로 남겨 두는 방법은 강세장에서 그냥 들고 있기보다 수익이 낮기 쉽습니다.
+      또 2010년 이후 실제 데이터는 역사상 손꼽히는 강세장이라 낙관적으로 보이므로, 닷컴 붕괴가 들어간 합성 화면을 함께 보세요.</div>
+
+    <h3>적립식 시뮬레이터</h3>
+    <p>미국 ETF(QQQ · QLD · TQQQ · SPY · SCHD 등)에 매달 일정액을 넣었다면? 금액 · 기간 · 종목을 바꾸면 바로 다시 계산합니다.</p>
+    <ol>
+      <li><a href="./?lang=ko#/us_dca">기본 적립</a> — 미국 ETF 월 적립, 적립식 기준 최적 레버리지.</li>
+      <li><a href="./?lang=ko#/dca_vix">VIX 연동 적립</a> — 공포 지수(VIX)가 높을 때 더 사면 나아질까.</li>
+      <li><a href="./?lang=ko#/dca_switch">이평 필터 전환</a> — 이동평균선 아래로 내려가면 QQQ · 현금으로 옮기기(세후).</li>
+      <li><a href="./?lang=ko#/dca_sig">9-Sig 리밸런싱</a> — 분기마다 목표액에 맞춰 사고팔기(세후).</li>
+      <li><a href="./?lang=ko#/dca_signal">신호 연동 적립</a> — 낙폭 · VIX · 200일선 · 급락일 신호 × 매일 / 매월, 무서울 때 더 넣기.</li>
+      <li><a href="./?lang=ko#/dca_defense">낙폭 방어 적립</a> — 레버리지 ETF 적립 + 200일선 · 관리 변동성 방어(세후).</li>
+    </ol>
+
+    <h2 id="coin">코인</h2>
+    <p>코인은 −80% 급락도 드물지 않습니다. 수익 가능성만큼 잃을 위험도 크니 여윳돈 범위에서만 보세요.</p>
+    <ul>
+      <li>개별 코인 — <a href="./?lang=ko#/crypto_btc_krw">비트코인</a> · <a href="./?lang=ko#/crypto_eth_krw">이더리움</a> · <a href="./?lang=ko#/crypto_xrp_krw">리플</a>:
+        그냥 들고 있기 · 매달 적립 · 이동평균선 추세(20 · 60 · 120 · 200일 × 달러 / 원화 신호).</li>
+      <li><a href="./?lang=ko#/crypto_mix_krw">코인 포트폴리오</a> — BTC · ETH · XRP를 5:3:2 등으로 나눠 월 · 분기마다 되맞추면? 10% 단위 66개 비율을 모두 계산.</li>
+      <li>코인 + 낙폭 방어 — <a href="./?lang=ko#/crypto_coindef_btc_krw">BTC (2015~)</a> · <a href="./?lang=ko#/crypto_coindef_eth_krw">ETH (2018~)</a> ·
+        <a href="./?lang=ko#/crypto_coindef_xrp_krw">XRP (2018~)</a>: 주식 '레버리지 + 낙폭 방어'의 방법들을 코인 현물에 같은 조건으로.</li>
+    </ul>
+
+    <h2 id="re">부동산</h2>
+    <p>한국부동산원 · KB 아파트 지수와 국토교통부 실거래가로 계산합니다. 월간 · 비유동 자료이고 지수가 부드럽게 다듬어져 있어 변동성 · 샤프가
+      실제보다 좋게 보일 수 있습니다. 임대 수익 · 거래 비용 · 세금도 일부만 들어갑니다.</p>
+    <ul>
+      <li>전국 · 지수 — <a href="./?lang=ko#/re_buyhold">매매 보유</a> · <a href="./?lang=ko#/re_regioncompare">지역별 매매 비교</a> ·
+        전세 vs 매매(<a href="./?lang=ko#/re_rentbuy">전국</a> · <a href="./?lang=ko#/re_rentbuy_seoul">서울</a>) · <a href="./?lang=ko#/re_gap">갭투자 레버리지</a> ·
+        <a href="./?lang=ko#/re_gaptiming">갭 × 추세 타이밍</a> · <a href="./?lang=ko#/re_macrotiming">매크로 레짐 × 갭</a> · <a href="./?lang=ko#/re_region">지역 모멘텀 로테이션</a>.</li>
+      <li>도시별 실거래 — <a href="./?lang=ko#/re_molit_서울">서울</a> · <a href="./?lang=ko#/re_molit_인천">인천</a> · <a href="./?lang=ko#/re_molit_부산">부산</a> ·
+        <a href="./?lang=ko#/re_molit_대구">대구</a> · <a href="./?lang=ko#/re_molit_광주">광주</a> · <a href="./?lang=ko#/re_molit_대전">대전</a> ·
+        <a href="./?lang=ko#/re_molit_울산">울산</a>: 시군구 매매 · 시군구 조회(거래량 · 전세가율 · 월세) · 매매 타이밍 · 시군구 선택 · 단지 조회.
+        <a href="./?lang=ko#/re_molit_경기_apt">경기</a> · <a href="./?lang=ko#/re_molit_세종_apt">세종</a>은 단지 조회.</li>
+    </ul>
+
+    <h2 id="tools">도구 · 실험실</h2>
+    <ul>
+      <li><a href="./?lang=ko#/tool_paradise">낙원계산기</a> — 모은 돈 · 저축액 · 수익률 · 물가로 목표 자산에 언제 닿는지(몬테카를로 포함).</li>
+      <li><a href="./?lang=ko#/tool_sentiment">시장 심리</a> — CNN 공포 · 탐욕 지수, 코인 공포 · 탐욕 지수, VIX(매일 갱신).</li>
+      <li><a href="./?lang=ko#/tool_trend">추세 경보</a> — 오닐 · 미너비니 · 와인스타인의 천장 신호와 재진입 신호로 주요 자산의 이상 추세 점검(매일 갱신).</li>
+      <li><a href="./?lang=ko#/tool_reliability">데이터 정확도</a> — 같은 값을 여러 출처와 맞대어 본 결과.</li>
+      <li>🧪 실험실(전문가용) — <a href="./?lang=ko#/lab_rotation">전략 로테이션은 왜 잘 안 되는가</a> · <a href="./?lang=ko#/lab_rebal">리밸런싱 주기 민감도</a> ·
+        <a href="./?lang=ko#/lab_blend">최적 고정 블렌드 vs 균등가중(과최적화 점검)</a> · <a href="./?lang=ko#/lab_dailyrisk">월말 데이터는 위험을 얼마나 감추나</a>.</li>
+    </ul>
+
+    <div class="note">모든 결과는 과거 데이터로 계산한 가상의 결과이며, 특정 상품을 사거나 팔라는 권유가 아닙니다.
+      자세한 내용은 <a href="about.html">소개</a>의 투자 유의 사항을 보세요.</div>
+    <p><a class="cta" href="./?lang=ko">대시보드 열기</a></p>
+  </main>
+
+  <footer class="site-foot"><div class="inner">
+    © 2026 퀀트 빡빡이 · 투자 권유가 아닌 정보 제공용 백테스트입니다 ·
+    <a href="strategies.html">전략 안내</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="en/strategies.html" hreflang="en" lang="en">English</a>
+  </div></footer>
+</body>
+</html>

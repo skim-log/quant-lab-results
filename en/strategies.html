@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
+  <title>Strategy guide — Bald Quant</title>
+  <meta name="description" content="Every strategy Bald Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <script>(function () { try { var t = localStorage.getItem('ql-theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { /* */ } })();</script>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="../page.css" />
+</head>
+<body>
+  <header class="site-head"><div class="inner">
+    <a class="brand" href="../?lang=en">Bald Quant<small>backtests</small></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../?lang=en">Dashboard</a>
+      <a href="strategies.html" aria-current="page">Strategies</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="lang" href="../strategies.html" hreflang="ko" lang="ko">한국어</a>
+    </nav>
+  </div></header>
+
+  <main class="page">
+    <h1>Strategy guide</h1>
+    <p class="lead">Every strategy Bald Quant tests, on one page and in the same order as the dashboard menu. Click a name to open that screen.</p>
+
+    <nav class="card toc" aria-label="Contents">
+      <a href="#rule">How the menu is organized</a> · <a href="#read">Reading a screen</a> · <a href="#alloc">Asset allocation</a> ·
+      <a href="#stock">Stocks &amp; leverage</a> · <a href="#coin">Crypto</a> · <a href="#tools">Tools &amp; lab</a>
+    </nav>
+
+    <h2 id="rule">How the menu is organized</h2>
+    <ul>
+      <li><strong>Asset allocation</strong> — strategies that split or move money across several assets (stocks · bonds · gold · cash) or several countries.</li>
+      <li><strong>Stocks &amp; leverage</strong> — strategies that decide when to hold and when to step out of one market (US indexes · Korean large caps · leveraged ETFs), plus dollar-cost averaging.</li>
+      <li><strong>Crypto</strong> — Bitcoin · Ethereum · XRP. Far more volatile than stocks, so they have their own area.</li>
+      <li><strong>Tools &amp; indicators · 🧪 Lab</strong> — calculators and market sentiment, and experiments that test the backtesting method itself.</li>
+    </ul>
+    <p>New here? Start with <a href="../?lang=en#/reco">⭐ Picks</a> for a representative strategy in each area, <a href="../?lang=en#/ranking">🏆 Ranking</a> for rankings over a common period,
+      and the <a href="../?lang=en#/guide">📖 Beginner's guide</a> for the terms.</p>
+
+    <h2 id="read">Reading a screen</h2>
+    <table class="kv">
+      <tr><th>CAGR</th><td>Compound annual growth rate — how much the money grew per year on average.</td></tr>
+      <tr><th>MDD (maximum drawdown)</th><td>The largest fall from a peak. −50% means the account was cut in half at some point.</td></tr>
+      <tr><th>Sharpe ratio</th><td>Return per unit of volatility. Higher means more return for the same risk.</td></tr>
+      <tr><th>Actual / synthetic</th><td>Actual = prices after the product listed. Synthetic = the years before listing rebuilt from the index (some error, but a longer test with more bear markets).</td></tr>
+      <tr><th>KRW / USD</th><td>KRW results include exchange-rate moves — the view of an investor in Korea.</td></tr>
+      <tr><th>TWR / XIRR</th><td>TWR = the strategy's own return, independent of when money went in or out (for curves and risk). XIRR = your account's annual return, including when each deposit arrived (as in DCA).</td></tr>
+      <tr><th>After tax</th><td>Some screens (leverage + drawdown defense · DCA ③④⑥ · crypto + drawdown defense) subtract trading costs and Korean taxes. Each screen states its assumptions.</td></tr>
+    </table>
+
+    <h2 id="alloc">Asset allocation</h2>
+
+    <h3>Static allocation — fixed weights</h3>
+    <p>Keep preset weights (say 60 stocks · 40 bonds) and only rebalance: trim what got expensive, add to what got cheap.
+      Mixing assets that move differently lowers swings and drawdowns.</p>
+    <p><strong>Classic allocations</strong></p>
+    <ul>
+      <li><a href="../?lang=en#/multi_allocation_us6040_krw">US 60/40</a> — the classic: 60% US stocks + 40% long-term US Treasuries.</li>
+      <li><a href="../?lang=en#/multi_allocation_permanent_krw">Permanent portfolio</a> — US stocks · long Treasuries · gold · cash, 25% each (Harry Browne).</li>
+      <li><a href="../?lang=en#/multi_allocation_allweather_full_krw">All Weather faithful</a> — close to Ray Dalio's original: stocks 30 · long bonds 40 · intermediate bonds 15 · gold 7.5 · commodities 7.5.</li>
+      <li><a href="../?lang=en#/multi_allocation_allweather_krw">All-weather style</a> — a simplified US stocks · long Treasuries · gold mix.</li>
+      <li><a href="../?lang=en#/multi_allocation_balanced_krw">Balanced</a> · <a href="../?lang=en#/multi_allocation_equity_krw">Equity-heavy</a> ·
+        <a href="../?lang=en#/multi_allocation_defensive_krw">Defensive</a> — eight global assets (stocks · metals · bonds) spread evenly / tilted to stocks / tilted to bonds and gold.</li>
+      <li><a href="../?lang=en#/multi_allocation_rebal_krw">Global diversified (precious-metals tilt)</a> — world stocks and bonds with a large gold and silver weight.</li>
+    </ul>
+    <p><strong>US ETF combos</strong> — popular mixes of dividend SCHD, large-cap SPY, Nasdaq-100 QQQ and gold GLD.</p>
+    <ul>
+      <li><a href="../?lang=en#/multi_allocation_us_etf_schdqqq55_krw">SCHD + QQQ 5:5</a> · <a href="../?lang=en#/multi_allocation_us_etf_schdqqq73_krw">7:3</a> — dividend/defensive and growth half and half / 70% dividend.</li>
+      <li><a href="../?lang=en#/multi_allocation_us_etf_3way_krw">SCHD · SPY · QQQ thirds</a> — the simplest three-way split.</li>
+      <li><a href="../?lang=en#/multi_allocation_us_etf_schdqqqgld_krw">SCHD · QQQ · gold 4:4:2</a> — 20% gold for crisis protection.</li>
+      <li><a href="../?lang=en#/multi_allocation_us_etf_spygld55_krw">SPY + gold</a> · <a href="../?lang=en#/multi_allocation_us_etf_qqqgld55_krw">QQQ + gold</a> ·
+        <a href="../?lang=en#/multi_allocation_us_etf_schdgld55_krw">SCHD + gold</a> — one stock ETF and gold, half and half.</li>
+    </ul>
+    <p><strong>Build your own</strong> — <a href="../?lang=en#/playground_krw">custom weights</a> · <a href="../?lang=en#/etf_playground_krw">US ETF mix</a>:
+      set the weights and the browser recomputes on the spot.</p>
+
+    <h3>Dynamic allocation — weights that follow signals</h3>
+    <p>Each month a signal (momentum · trend) sets the weights: ride what is rising, and move to bonds or cash when everything turns down.
+      The aim is to sidestep big bear markets, but choppy sideways markets can produce false signals (whipsaws).
+      The <a href="../?lang=en#/multi_dynamic_all_krw">All</a> screen shows every dynamic strategy in one chart.</p>
+    <p><strong>Dual momentum</strong> — pick the stronger asset (relative momentum), but step aside to bonds when even that is weak (absolute momentum).</p>
+    <ul>
+      <li><a href="../?lang=en#/multi_dynamic_gem_krw">GEM</a> — if US stocks beat cash over 12 months, hold the stronger of US (SPY) and international (VEU) stocks; otherwise aggregate bonds (Gary Antonacci).</li>
+      <li><a href="../?lang=en#/multi_dynamic_absmom_krw">Absolute dual (US)</a> — S&amp;P 500 when its 12-month return beats cash, intermediate Treasuries otherwise.</li>
+      <li><a href="../?lang=en#/multi_dynamic_adm_krw">ADM (accelerating dual)</a> — US vs international stocks on the average of 1-, 3- and 6-month momentum, reacting faster.</li>
+      <li><a href="../?lang=en#/multi_dynamic_cdm_krw">CDM (composite dual)</a> — four modules (equities · credit · real estate · economic stress) at 25% each, dual momentum inside each.</li>
+    </ul>
+    <p><strong>Canary (VAA · DAA · BAA · PAA)</strong> — Keller's family: when "canary" assets such as emerging markets and bonds weaken, treat it as a warning and move to defensive assets.</p>
+    <ul>
+      <li><a href="../?lang=en#/multi_dynamic_vaa_g4_krw">VAA-G4 aggressive</a> — if all four canaries are rising, 100% in the strongest of them; if any turns down, the best of three defensive assets.</li>
+      <li><a href="../?lang=en#/multi_dynamic_daa_g12_krw">DAA-G12</a> — the number of falling canaries (of two) sets cash at 0 · 50 · 100%.</li>
+      <li><a href="../?lang=en#/multi_dynamic_baa_g_krw">BAA aggressive</a> · <a href="../?lang=en#/multi_dynamic_baa_b_krw">BAA balanced</a> — canaries judge the risk; when clear, the top asset / the top six.</li>
+      <li><a href="../?lang=en#/multi_dynamic_paa1_krw">PAA1 (protective)</a> — the number of the 12 risky assets above their moving average sets the bond weight.</li>
+    </ul>
+    <p><strong>Trend following</strong></p>
+    <ul>
+      <li><a href="../?lang=en#/multi_dynamic_faber_gtaa5_krw">Faber GTAA5</a> — US stocks · international stocks · intermediate Treasuries · REITs · commodities at 20% each, each held only above its 10-month average.</li>
+      <li><a href="../?lang=en#/multi_dynamic_trend_krw">S&amp;P trend following</a> — 100% S&amp;P 500 above its 10-month moving average, cash below.</li>
+    </ul>
+    <p><strong>KR/US &amp; country rotation</strong> — in KRW, back the stronger of Korea and the US (and gold), or rotate among national stock markets.</p>
+    <ul>
+      <li><a href="../?lang=en#/multi_dynamic_kr_us_mom6_krw">KR/US 6M</a> — 100% in whichever of KOSPI and S&amp;P 500 has the stronger 6-month return; if both are negative, long Treasuries, then cash.</li>
+      <li><a href="../?lang=en#/multi_dynamic_kr_us_golddef6_krw">KR/US 6M + gold defense</a> · <a href="../?lang=en#/multi_dynamic_kr_us_gold_core6_krw">KR/US 6M + gold satellite</a> —
+        gold plus long Treasuries when both are weak / a permanent 20% in gold.</li>
+      <li><a href="../?lang=en#/multi_dynamic_kr_us_gold_mom6_krw">KR/US/gold 6M</a> — 100% in the 6-month leader among KOSPI, S&amp;P 500 and gold.</li>
+      <li><a href="../?lang=en#/multi_dynamic_kr_us_gold_gtaa6_krw">KR/US/gold/bond GTAA</a> — KOSPI · S&amp;P 500 · gold · long Treasuries at 25% each, holding only those with a positive 6-month return.</li>
+      <li><a href="../?lang=en#/multi_momentum_globaleq_krw">Global equity momentum (country rotation)</a> — rotate among US, European, Japanese, emerging and Korean stocks (no bonds; cash is the only exit).</li>
+    </ul>
+    <p><strong>Other</strong></p>
+    <ul>
+      <li><a href="../?lang=en#/multi_dynamic_nrp_krw">Risk parity</a> — hold less of the more volatile assets so each contributes similar risk.</li>
+      <li><a href="../?lang=en#/multi_dynamic_gold_real_rate_krw">Real-rate gold timing</a> · <a href="../?lang=en#/multi_dynamic_gold_real_rate_etf_krw">actual-ETF version</a> —
+        100% gold only when intermediate Treasuries and gold are both up over 12 months; cash otherwise.</li>
+    </ul>
+
+    <h3>Compare &amp; analyze</h3>
+    <ul>
+      <li><a href="../?lang=en#/compare_krw">Strategy comparison</a> — overlay several strategies on one chart and sort them in a metrics table.</li>
+      <li><a href="../?lang=en#/tool_blend">Strategy blending</a> — what happens when you mix a few strategies in fixed proportions.</li>
+      <li><a href="../?lang=en#/multi_analytics_krw">Quant analytics</a> — correlations, the efficient frontier and risk parity (expert screen).</li>
+    </ul>
+
+    <h2 id="stock">Stocks &amp; leverage</h2>
+
+    <h3>Trend &amp; momentum</h3>
+    <ul>
+      <li><a href="../?lang=en#/us_idxmom_krw">US index momentum (QQQ · S&amp;P 500)</a> — trend following (hold above the 200-day line), absolute momentum (hold while the 12-month return is positive)
+        and dual momentum, applied the same way to QQQ, the S&amp;P 500 and their 3× versions (synthetic TQQQ · UPRO).</li>
+      <li><a href="../?lang=en#/kr_all">Korean large-cap momentum</a> — v1 stock selection (recently strong large caps) · v2 index trend (hold KOSPI 200 above its 200-day line or with a positive 12 months) ·
+        v3 dual momentum (KOSPI vs the US). v1 uses only today's surviving stocks (survivorship bias), so it can look better than reality.</li>
+    </ul>
+
+    <h3>Leveraged ETFs</h3>
+    <p>2× and 3× products reset their leverage every day, so a market that zigzags back to where it started still leaves a loss (volatility drag).
+      Three times the leverage is not three times the return — losses balloon in bear and sideways markets.</p>
+    <ul>
+      <li><a href="../?lang=en#/us_real_krw">TQQQ basics · actual (2010~)</a> — TQQQ (3× Nasdaq-100) simply held · monthly DCA · LRS (TQQQ while QQQ is above its 200-day line, cash below) ·
+        value rebalancing (VR) · Infinite Buying, on one screen.</li>
+      <li><a href="../?lang=en#/us_synth_krw">TQQQ basics · synthetic (1999~)</a> — the same comparison from 1999, through the dot-com crash (synthetic data).</li>
+      <li><a href="../?lang=en#/us_hfea_usd">HFEA (UPRO/TMF 3×)</a> — 55% 3× US stocks + 45% 3× long Treasuries, rebalanced quarterly; high risk.</li>
+      <li><a href="../?lang=en#/us_leverage">Optimal leverage (S&amp;P 500 · Nasdaq-100)</a> — at what multiple holding the index would have grown the most, drawn for each leverage level (theory).</li>
+    </ul>
+
+    <h3>Leverage + drawdown defense</h3>
+    <p>Ways to grow returns with leveraged ETFs while blocking big drawdowns, compared under the same conditions (seed · costs · cash interest · fills · KRW · after tax):
+      Laoer's Infinite Buying · VR, 200- and 60-day trend filters, Turtle (Donchian breakout), managed volatility 15 · 20%, absolute momentum, combinations,
+      and periodic rebalancing (TQQQ + cash · 9-Sig · TQQQ + TMF).</p>
+    <p><strong>Strategy comparison</strong></p>
+    <ul>
+      <li>TQQQ (3× Nasdaq-100) — <a href="../?lang=en#/us_levdef_tqqq_real_krw">actual 2010~</a> · <a href="../?lang=en#/us_levdef_tqqq_synth_krw">synthetic 1999~</a></li>
+      <li>QLD (2× Nasdaq-100) — <a href="../?lang=en#/us_levdef_qld_real_krw">actual 2006~</a> · <a href="../?lang=en#/us_levdef_qld_synth_krw">synthetic 1999~</a></li>
+      <li>UPRO (3× S&amp;P 500) — <a href="../?lang=en#/us_levdef_upro_real_krw">actual 2009~</a> · <a href="../?lang=en#/us_levdef_upro_synth_krw">synthetic 1995~</a></li>
+      <li>SSO (2× S&amp;P 500) — <a href="../?lang=en#/us_levdef_sso_real_krw">actual 2006~</a> · <a href="../?lang=en#/us_levdef_sso_synth_krw">synthetic 1995~</a></li>
+      <li>SOXL (3× semiconductors) — <a href="../?lang=en#/us_levdef_soxl_real_krw">actual 2010~</a> · <a href="../?lang=en#/us_levdef_soxl_synth_krw">synthetic 1999~</a></li>
+    </ul>
+    <p><strong>Infinite Buying &amp; VR in detail</strong> — every version of Laoer's Infinite Buying (V2.0 – V4.0, 20 · 40 splits) and value rebalancing VR 5.0, with cycle diagnostics:
+      TQQQ <a href="../?lang=en#/us_laoer_tqqq_real_krw">actual</a> · <a href="../?lang=en#/us_laoer_tqqq_synth_krw">synthetic</a>,
+      SOXL <a href="../?lang=en#/us_laoer_soxl_real_krw">actual</a> · <a href="../?lang=en#/us_laoer_soxl_synth_krw">synthetic</a>.</p>
+    <div class="note">Methods that keep much of the capital in cash, such as Infinite Buying, tend to trail simple holding in bull markets.
+      And the actual data since 2010 covers one of the best bull markets on record, so it looks optimistic — check the synthetic screens, which include the dot-com crash.</div>
+
+    <h3>DCA simulator</h3>
+    <p>What if you had put a fixed amount into US ETFs (QQQ · QLD · TQQQ · SPY · SCHD …) every month? Change the amount, period or fund and it recomputes instantly.</p>
+    <ol>
+      <li><a href="../?lang=en#/us_dca">Basic DCA</a> — monthly buying of US ETFs, with the optimal leverage for DCA.</li>
+      <li><a href="../?lang=en#/dca_vix">VIX-linked DCA</a> — does buying more when the fear index (VIX) is high help?</li>
+      <li><a href="../?lang=en#/dca_switch">Moving-average switching</a> — move to QQQ or cash below the moving average (after tax).</li>
+      <li><a href="../?lang=en#/dca_sig">9-Sig rebalancing</a> — buy and sell to a target every quarter (after tax).</li>
+      <li><a href="../?lang=en#/dca_signal">Signal-linked DCA</a> — drawdown · VIX · 200-day line · crash-day signals × daily / monthly: put in more when it is scary.</li>
+      <li><a href="../?lang=en#/dca_defense">Drawdown-defense DCA</a> — leveraged-ETF DCA with 200-day-line and managed-volatility defense (after tax).</li>
+    </ol>
+
+    <h2 id="coin">Crypto</h2>
+    <p>Drops of 80% are not rare in crypto. The risk of loss is as large as the upside — only use money you can afford to lose.</p>
+    <ul>
+      <li>Single coins — <a href="../?lang=en#/crypto_btc_krw">Bitcoin</a> · <a href="../?lang=en#/crypto_eth_krw">Ethereum</a> · <a href="../?lang=en#/crypto_xrp_krw">XRP</a>:
+        buy &amp; hold · monthly DCA · moving-average trend (20 · 60 · 120 · 200 days × USD / KRW signal).</li>
+      <li><a href="../?lang=en#/crypto_mix_krw">Coin portfolio</a> — split BTC · ETH · XRP 5:3:2 (and so on) and rebalance monthly or quarterly; all 66 ratios in 10% steps.</li>
+      <li>Crypto + drawdown defense — <a href="../?lang=en#/crypto_coindef_btc_krw">BTC (2015~)</a> · <a href="../?lang=en#/crypto_coindef_eth_krw">ETH (2018~)</a> ·
+        <a href="../?lang=en#/crypto_coindef_xrp_krw">XRP (2018~)</a>: the methods of "Leverage + drawdown defense" applied to spot coins under the same conditions.</li>
+    </ul>
+    <p class="meta">The Korean edition also has Korean real-estate backtests (apartment indexes and actual transactions). They appear only in Korean because the data and rules are Korea-specific.</p>
+
+    <h2 id="tools">Tools &amp; lab</h2>
+    <ul>
+      <li><a href="../?lang=en#/tool_paradise">Paradise calculator</a> — when savings, contributions, returns and inflation reach your target (with Monte Carlo).</li>
+      <li><a href="../?lang=en#/tool_sentiment">Market sentiment</a> — CNN Fear &amp; Greed, the crypto Fear &amp; Greed index and VIX (updated daily).</li>
+      <li><a href="../?lang=en#/tool_trend">Trend alerts</a> — O'Neil, Minervini and Weinstein's climax-top and re-entry signals for major assets (updated daily).</li>
+      <li><a href="../?lang=en#/tool_reliability">Data accuracy</a> — the same values checked against several sources.</li>
+      <li>🧪 Lab (expert) — <a href="../?lang=en#/lab_rotation">why strategy rotation rarely works</a> · <a href="../?lang=en#/lab_rebal">rebalancing-frequency sensitivity</a> ·
+        <a href="../?lang=en#/lab_blend">optimal fixed blend vs equal weight (overfitting check)</a> · <a href="../?lang=en#/lab_dailyrisk">how much month-end data hides risk</a>.</li>
+    </ul>
+
+    <div class="note">All results are hypothetical, computed from historical data, and are not a recommendation to buy or sell anything.
+      See the disclaimers on the <a href="about.html">About</a> page.</div>
+    <p><a class="cta" href="../?lang=en">Open the dashboard</a></p>
+  </main>
+
+  <footer class="site-foot"><div class="inner">
+    © 2026 Bald Quant · Backtests for information, not investment advice ·
+    <a href="strategies.html">Strategies</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="../strategies.html" hreflang="ko" lang="ko">한국어</a>
+  </div></footer>
+</body>
+</html>

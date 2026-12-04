@@ -1,0 +1,1839 @@
+[
+  {
+    "id": "multi_dynamic_all_krw",
+    "category": "dynamic",
+    "group": "전체",
+    "currency": "krw",
+    "label": "동적 자산배분 · 전체 (KRW)",
+    "file": "multi_dynamic_all_krw.json"
+  },
+  {
+    "id": "multi_dynamic_all_usd",
+    "category": "dynamic",
+    "group": "전체",
+    "currency": "usd",
+    "label": "동적 자산배분 · 전체 (USD)",
+    "file": "multi_dynamic_all_usd.json"
+  },
+  {
+    "id": "multi_dynamic_gem_krw",
+    "category": "dynamic",
+    "group": "GEM",
+    "currency": "krw",
+    "label": "동적 자산배분 · GEM (KRW)",
+    "file": "multi_dynamic_gem_krw.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_gem_usd",
+    "category": "dynamic",
+    "group": "GEM",
+    "currency": "usd",
+    "label": "동적 자산배분 · GEM (USD)",
+    "file": "multi_dynamic_gem_usd.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_absmom_krw",
+    "category": "dynamic",
+    "group": "절대듀얼 (미국)",
+    "currency": "krw",
+    "label": "동적 자산배분 · 절대듀얼 (미국) (KRW)",
+    "file": "multi_dynamic_absmom_krw.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_absmom_usd",
+    "category": "dynamic",
+    "group": "절대듀얼 (미국)",
+    "currency": "usd",
+    "label": "동적 자산배분 · 절대듀얼 (미국) (USD)",
+    "file": "multi_dynamic_absmom_usd.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_adm_krw",
+    "category": "dynamic",
+    "group": "ADM (가속듀얼)",
+    "currency": "krw",
+    "label": "동적 자산배분 · ADM (가속듀얼) (KRW)",
+    "file": "multi_dynamic_adm_krw.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_adm_usd",
+    "category": "dynamic",
+    "group": "ADM (가속듀얼)",
+    "currency": "usd",
+    "label": "동적 자산배분 · ADM (가속듀얼) (USD)",
+    "file": "multi_dynamic_adm_usd.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_cdm_krw",
+    "category": "dynamic",
+    "group": "CDM (종합듀얼)",
+    "currency": "krw",
+    "label": "동적 자산배분 · CDM (종합듀얼) (KRW)",
+    "file": "multi_dynamic_cdm_krw.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_cdm_usd",
+    "category": "dynamic",
+    "group": "CDM (종합듀얼)",
+    "currency": "usd",
+    "label": "동적 자산배분 · CDM (종합듀얼) (USD)",
+    "file": "multi_dynamic_cdm_usd.json",
+    "section": "듀얼 모멘텀"
+  },
+  {
+    "id": "multi_dynamic_vaa_g4_krw",
+    "category": "dynamic",
+    "group": "VAA-G4 공격",
+    "currency": "krw",
+    "label": "동적 자산배분 · VAA-G4 공격 (KRW)",
+    "file": "multi_dynamic_vaa_g4_krw.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_vaa_g4_usd",
+    "category": "dynamic",
+    "group": "VAA-G4 공격",
+    "currency": "usd",
+    "label": "동적 자산배분 · VAA-G4 공격 (USD)",
+    "file": "multi_dynamic_vaa_g4_usd.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_daa_g12_krw",
+    "category": "dynamic",
+    "group": "DAA-G12",
+    "currency": "krw",
+    "label": "동적 자산배분 · DAA-G12 (KRW)",
+    "file": "multi_dynamic_daa_g12_krw.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_daa_g12_usd",
+    "category": "dynamic",
+    "group": "DAA-G12",
+    "currency": "usd",
+    "label": "동적 자산배분 · DAA-G12 (USD)",
+    "file": "multi_dynamic_daa_g12_usd.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_baa_g_krw",
+    "category": "dynamic",
+    "group": "BAA 공격",
+    "currency": "krw",
+    "label": "동적 자산배분 · BAA 공격 (KRW)",
+    "file": "multi_dynamic_baa_g_krw.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_baa_g_usd",
+    "category": "dynamic",
+    "group": "BAA 공격",
+    "currency": "usd",
+    "label": "동적 자산배분 · BAA 공격 (USD)",
+    "file": "multi_dynamic_baa_g_usd.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_baa_b_krw",
+    "category": "dynamic",
+    "group": "BAA 균형",
+    "currency": "krw",
+    "label": "동적 자산배분 · BAA 균형 (KRW)",
+    "file": "multi_dynamic_baa_b_krw.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_baa_b_usd",
+    "category": "dynamic",
+    "group": "BAA 균형",
+    "currency": "usd",
+    "label": "동적 자산배분 · BAA 균형 (USD)",
+    "file": "multi_dynamic_baa_b_usd.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_paa1_krw",
+    "category": "dynamic",
+    "group": "PAA1 (보호)",
+    "currency": "krw",
+    "label": "동적 자산배분 · PAA1 (보호) (KRW)",
+    "file": "multi_dynamic_paa1_krw.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_paa1_usd",
+    "category": "dynamic",
+    "group": "PAA1 (보호)",
+    "currency": "usd",
+    "label": "동적 자산배분 · PAA1 (보호) (USD)",
+    "file": "multi_dynamic_paa1_usd.json",
+    "section": "카나리아 (VAA · DAA · BAA · PAA)"
+  },
+  {
+    "id": "multi_dynamic_faber_gtaa5_krw",
+    "category": "dynamic",
+    "group": "Faber GTAA5",
+    "currency": "krw",
+    "label": "동적 자산배분 · Faber GTAA5 (KRW)",
+    "file": "multi_dynamic_faber_gtaa5_krw.json",
+    "section": "추세추종"
+  },
+  {
+    "id": "multi_dynamic_faber_gtaa5_usd",
+    "category": "dynamic",
+    "group": "Faber GTAA5",
+    "currency": "usd",
+    "label": "동적 자산배분 · Faber GTAA5 (USD)",
+    "file": "multi_dynamic_faber_gtaa5_usd.json",
+    "section": "추세추종"
+  },
+  {
+    "id": "multi_dynamic_trend_krw",
+    "category": "dynamic",
+    "group": "S&P 추세추종",
+    "currency": "krw",
+    "label": "동적 자산배분 · S&P 추세추종 (KRW)",
+    "file": "multi_dynamic_trend_krw.json",
+    "section": "추세추종"
+  },
+  {
+    "id": "multi_dynamic_trend_usd",
+    "category": "dynamic",
+    "group": "S&P 추세추종",
+    "currency": "usd",
+    "label": "동적 자산배분 · S&P 추세추종 (USD)",
+    "file": "multi_dynamic_trend_usd.json",
+    "section": "추세추종"
+  },
+  {
+    "id": "multi_dynamic_kr_us_mom6_krw",
+    "category": "dynamic",
+    "group": "한미 6M",
+    "currency": "krw",
+    "label": "동적 자산배분 · 한미 6M (KRW)",
+    "file": "multi_dynamic_kr_us_mom6_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_mom6_usd",
+    "category": "dynamic",
+    "group": "한미 6M",
+    "currency": "usd",
+    "label": "동적 자산배분 · 한미 6M (USD)",
+    "file": "multi_dynamic_kr_us_mom6_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_golddef6_krw",
+    "category": "dynamic",
+    "group": "한미 6M+금방어",
+    "currency": "krw",
+    "label": "동적 자산배분 · 한미 6M+금방어 (KRW)",
+    "file": "multi_dynamic_kr_us_golddef6_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_golddef6_usd",
+    "category": "dynamic",
+    "group": "한미 6M+금방어",
+    "currency": "usd",
+    "label": "동적 자산배분 · 한미 6M+금방어 (USD)",
+    "file": "multi_dynamic_kr_us_golddef6_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_core6_krw",
+    "category": "dynamic",
+    "group": "한미 6M+금위성",
+    "currency": "krw",
+    "label": "동적 자산배분 · 한미 6M+금위성 (KRW)",
+    "file": "multi_dynamic_kr_us_gold_core6_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_core6_usd",
+    "category": "dynamic",
+    "group": "한미 6M+금위성",
+    "currency": "usd",
+    "label": "동적 자산배분 · 한미 6M+금위성 (USD)",
+    "file": "multi_dynamic_kr_us_gold_core6_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_mom6_krw",
+    "category": "dynamic",
+    "group": "한미금 6M",
+    "currency": "krw",
+    "label": "동적 자산배분 · 한미금 6M (KRW)",
+    "file": "multi_dynamic_kr_us_gold_mom6_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_mom6_usd",
+    "category": "dynamic",
+    "group": "한미금 6M",
+    "currency": "usd",
+    "label": "동적 자산배분 · 한미금 6M (USD)",
+    "file": "multi_dynamic_kr_us_gold_mom6_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_gtaa6_krw",
+    "category": "dynamic",
+    "group": "한미금채 GTAA",
+    "currency": "krw",
+    "label": "동적 자산배분 · 한미금채 GTAA (KRW)",
+    "file": "multi_dynamic_kr_us_gold_gtaa6_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_kr_us_gold_gtaa6_usd",
+    "category": "dynamic",
+    "group": "한미금채 GTAA",
+    "currency": "usd",
+    "label": "동적 자산배분 · 한미금채 GTAA (USD)",
+    "file": "multi_dynamic_kr_us_gold_gtaa6_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_momentum_globaleq_krw",
+    "category": "dynamic",
+    "group": "글로벌 주식 모멘텀 (국가 로테이션)",
+    "currency": "krw",
+    "label": "동적 자산배분 · 글로벌 주식 모멘텀 (국가 로테이션) (KRW)",
+    "file": "multi_momentum_globaleq_krw.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_momentum_globaleq_usd",
+    "category": "dynamic",
+    "group": "글로벌 주식 모멘텀 (국가 로테이션)",
+    "currency": "usd",
+    "label": "동적 자산배분 · 글로벌 주식 모멘텀 (국가 로테이션) (USD)",
+    "file": "multi_momentum_globaleq_usd.json",
+    "section": "한미 · 국가 로테이션"
+  },
+  {
+    "id": "multi_dynamic_nrp_krw",
+    "category": "dynamic",
+    "group": "리스크패리티",
+    "currency": "krw",
+    "label": "동적 자산배분 · 리스크패리티 (KRW)",
+    "file": "multi_dynamic_nrp_krw.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_dynamic_nrp_usd",
+    "category": "dynamic",
+    "group": "리스크패리티",
+    "currency": "usd",
+    "label": "동적 자산배분 · 리스크패리티 (USD)",
+    "file": "multi_dynamic_nrp_usd.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_dynamic_gold_real_rate_krw",
+    "category": "dynamic",
+    "group": "실질금리 금타이밍",
+    "currency": "krw",
+    "label": "동적 자산배분 · 실질금리 금타이밍 (KRW)",
+    "file": "multi_dynamic_gold_real_rate_krw.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_dynamic_gold_real_rate_usd",
+    "category": "dynamic",
+    "group": "실질금리 금타이밍",
+    "currency": "usd",
+    "label": "동적 자산배분 · 실질금리 금타이밍 (USD)",
+    "file": "multi_dynamic_gold_real_rate_usd.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_dynamic_gold_real_rate_etf_krw",
+    "category": "dynamic",
+    "group": "실질금리 금타이밍 (ETF)",
+    "currency": "krw",
+    "label": "동적 자산배분 · 실질금리 금타이밍 (ETF) (KRW)",
+    "file": "multi_dynamic_gold_real_rate_etf_krw.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_dynamic_gold_real_rate_etf_usd",
+    "category": "dynamic",
+    "group": "실질금리 금타이밍 (ETF)",
+    "currency": "usd",
+    "label": "동적 자산배분 · 실질금리 금타이밍 (ETF) (USD)",
+    "file": "multi_dynamic_gold_real_rate_etf_usd.json",
+    "section": "기타"
+  },
+  {
+    "id": "multi_allocation_us6040_krw",
+    "category": "static",
+    "group": "US 60/40",
+    "currency": "krw",
+    "label": "정적 자산배분 · US 60/40 (KRW)",
+    "file": "multi_allocation_us6040_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_us6040_usd",
+    "category": "static",
+    "group": "US 60/40",
+    "currency": "usd",
+    "label": "정적 자산배분 · US 60/40 (USD)",
+    "file": "multi_allocation_us6040_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_permanent_krw",
+    "category": "static",
+    "group": "영구 포트폴리오",
+    "currency": "krw",
+    "label": "정적 자산배분 · 영구 포트폴리오 (KRW)",
+    "file": "multi_allocation_permanent_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_permanent_usd",
+    "category": "static",
+    "group": "영구 포트폴리오",
+    "currency": "usd",
+    "label": "정적 자산배분 · 영구 포트폴리오 (USD)",
+    "file": "multi_allocation_permanent_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_allweather_full_krw",
+    "category": "static",
+    "group": "올웨더 충실",
+    "currency": "krw",
+    "label": "정적 자산배분 · 올웨더 충실 (KRW)",
+    "file": "multi_allocation_allweather_full_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_allweather_full_usd",
+    "category": "static",
+    "group": "올웨더 충실",
+    "currency": "usd",
+    "label": "정적 자산배분 · 올웨더 충실 (USD)",
+    "file": "multi_allocation_allweather_full_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_allweather_krw",
+    "category": "static",
+    "group": "올웨더풍",
+    "currency": "krw",
+    "label": "정적 자산배분 · 올웨더풍 (KRW)",
+    "file": "multi_allocation_allweather_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_allweather_usd",
+    "category": "static",
+    "group": "올웨더풍",
+    "currency": "usd",
+    "label": "정적 자산배분 · 올웨더풍 (USD)",
+    "file": "multi_allocation_allweather_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_balanced_krw",
+    "category": "static",
+    "group": "균형",
+    "currency": "krw",
+    "label": "정적 자산배분 · 균형 (KRW)",
+    "file": "multi_allocation_balanced_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_balanced_usd",
+    "category": "static",
+    "group": "균형",
+    "currency": "usd",
+    "label": "정적 자산배분 · 균형 (USD)",
+    "file": "multi_allocation_balanced_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_equity_krw",
+    "category": "static",
+    "group": "주식중심",
+    "currency": "krw",
+    "label": "정적 자산배분 · 주식중심 (KRW)",
+    "file": "multi_allocation_equity_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_equity_usd",
+    "category": "static",
+    "group": "주식중심",
+    "currency": "usd",
+    "label": "정적 자산배분 · 주식중심 (USD)",
+    "file": "multi_allocation_equity_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_defensive_krw",
+    "category": "static",
+    "group": "방어적",
+    "currency": "krw",
+    "label": "정적 자산배분 · 방어적 (KRW)",
+    "file": "multi_allocation_defensive_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_defensive_usd",
+    "category": "static",
+    "group": "방어적",
+    "currency": "usd",
+    "label": "정적 자산배분 · 방어적 (USD)",
+    "file": "multi_allocation_defensive_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_rebal_krw",
+    "category": "static",
+    "group": "글로벌 분산 (귀금속 강화)",
+    "currency": "krw",
+    "label": "정적 자산배분 · 글로벌 분산 (귀금속 강화) (KRW)",
+    "file": "multi_allocation_rebal_krw.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_rebal_usd",
+    "category": "static",
+    "group": "글로벌 분산 (귀금속 강화)",
+    "currency": "usd",
+    "label": "정적 자산배분 · 글로벌 분산 (귀금속 강화) (USD)",
+    "file": "multi_allocation_rebal_usd.json",
+    "section": "고전 배분"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqq55_krw",
+    "category": "static",
+    "group": "미국 ETF SCHD+QQQ 5:5",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SCHD+QQQ 5:5 (KRW)",
+    "file": "multi_allocation_us_etf_schdqqq55_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqq55_usd",
+    "category": "static",
+    "group": "미국 ETF SCHD+QQQ 5:5",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SCHD+QQQ 5:5 (USD)",
+    "file": "multi_allocation_us_etf_schdqqq55_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqq73_krw",
+    "category": "static",
+    "group": "미국 ETF SCHD+QQQ 7:3",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SCHD+QQQ 7:3 (KRW)",
+    "file": "multi_allocation_us_etf_schdqqq73_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqq73_usd",
+    "category": "static",
+    "group": "미국 ETF SCHD+QQQ 7:3",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SCHD+QQQ 7:3 (USD)",
+    "file": "multi_allocation_us_etf_schdqqq73_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_3way_krw",
+    "category": "static",
+    "group": "미국 ETF SCHD·SPY·QQQ 3분할",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SCHD·SPY·QQQ 3분할 (KRW)",
+    "file": "multi_allocation_us_etf_3way_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_3way_usd",
+    "category": "static",
+    "group": "미국 ETF SCHD·SPY·QQQ 3분할",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SCHD·SPY·QQQ 3분할 (USD)",
+    "file": "multi_allocation_us_etf_3way_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqqgld_krw",
+    "category": "static",
+    "group": "미국 ETF SCHD·QQQ·금 4:4:2",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SCHD·QQQ·금 4:4:2 (KRW)",
+    "file": "multi_allocation_us_etf_schdqqqgld_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdqqqgld_usd",
+    "category": "static",
+    "group": "미국 ETF SCHD·QQQ·금 4:4:2",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SCHD·QQQ·금 4:4:2 (USD)",
+    "file": "multi_allocation_us_etf_schdqqqgld_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_spygld55_krw",
+    "category": "static",
+    "group": "미국 ETF SPY+금 5:5",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SPY+금 5:5 (KRW)",
+    "file": "multi_allocation_us_etf_spygld55_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_spygld55_usd",
+    "category": "static",
+    "group": "미국 ETF SPY+금 5:5",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SPY+금 5:5 (USD)",
+    "file": "multi_allocation_us_etf_spygld55_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_qqqgld55_krw",
+    "category": "static",
+    "group": "미국 ETF QQQ+금 5:5",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF QQQ+금 5:5 (KRW)",
+    "file": "multi_allocation_us_etf_qqqgld55_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_qqqgld55_usd",
+    "category": "static",
+    "group": "미국 ETF QQQ+금 5:5",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF QQQ+금 5:5 (USD)",
+    "file": "multi_allocation_us_etf_qqqgld55_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdgld55_krw",
+    "category": "static",
+    "group": "미국 ETF SCHD+금 5:5",
+    "currency": "krw",
+    "label": "정적 자산배분 · 미국 ETF SCHD+금 5:5 (KRW)",
+    "file": "multi_allocation_us_etf_schdgld55_krw.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "multi_allocation_us_etf_schdgld55_usd",
+    "category": "static",
+    "group": "미국 ETF SCHD+금 5:5",
+    "currency": "usd",
+    "label": "정적 자산배분 · 미국 ETF SCHD+금 5:5 (USD)",
+    "file": "multi_allocation_us_etf_schdgld55_usd.json",
+    "section": "미국 ETF 조합"
+  },
+  {
+    "id": "us_idxmom_krw",
+    "category": "momentum",
+    "group": "미국 지수 모멘텀 (QQQ·S&P500)",
+    "currency": "krw",
+    "label": "추세·모멘텀 · 미국 지수 모멘텀 (QQQ·S&P500) (KRW)",
+    "file": "us_idxmom_krw.json"
+  },
+  {
+    "id": "us_idxmom_usd",
+    "category": "momentum",
+    "group": "미국 지수 모멘텀 (QQQ·S&P500)",
+    "currency": "usd",
+    "label": "추세·모멘텀 · 미국 지수 모멘텀 (QQQ·S&P500) (USD)",
+    "file": "us_idxmom_usd.json"
+  },
+  {
+    "id": "kr_all",
+    "category": "momentum",
+    "group": "한국 대형주 모멘텀",
+    "currency": "krw",
+    "label": "추세·모멘텀 · 한국 대형주 모멘텀 (KRW)",
+    "file": "kr_all.json"
+  },
+  {
+    "id": "us_real_krw",
+    "category": "lev",
+    "group": "TQQQ 기본 비교 · 실제 (2010~)",
+    "currency": "krw",
+    "label": "레버리지 ETF · TQQQ 기본 비교 · 실제 (2010~) (KRW)",
+    "file": "us_real_krw.json"
+  },
+  {
+    "id": "us_real_usd",
+    "category": "lev",
+    "group": "TQQQ 기본 비교 · 실제 (2010~)",
+    "currency": "usd",
+    "label": "레버리지 ETF · TQQQ 기본 비교 · 실제 (2010~) (USD)",
+    "file": "us_real_usd.json"
+  },
+  {
+    "id": "us_synth_krw",
+    "category": "lev",
+    "group": "TQQQ 기본 비교 · 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 ETF · TQQQ 기본 비교 · 합성 (1999~) (KRW)",
+    "file": "us_synth_krw.json"
+  },
+  {
+    "id": "us_synth_usd",
+    "category": "lev",
+    "group": "TQQQ 기본 비교 · 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 ETF · TQQQ 기본 비교 · 합성 (1999~) (USD)",
+    "file": "us_synth_usd.json"
+  },
+  {
+    "id": "us_hfea_usd",
+    "category": "lev",
+    "group": "HFEA (UPRO/TMF 3x)",
+    "currency": "usd",
+    "label": "레버리지 ETF · HFEA (UPRO/TMF 3x) (USD)",
+    "file": "us_hfea_usd.json"
+  },
+  {
+    "id": "us_levdef_tqqq_real_krw",
+    "category": "laoer",
+    "group": "전략 비교 · TQQQ 실제 (2010~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · TQQQ 실제 (2010~) (KRW)",
+    "file": "us_levdef_tqqq_real_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_tqqq_real_usd",
+    "category": "laoer",
+    "group": "전략 비교 · TQQQ 실제 (2010~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · TQQQ 실제 (2010~) (USD)",
+    "file": "us_levdef_tqqq_real_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_tqqq_synth_krw",
+    "category": "laoer",
+    "group": "전략 비교 · TQQQ 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · TQQQ 합성 (1999~) (KRW)",
+    "file": "us_levdef_tqqq_synth_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_tqqq_synth_usd",
+    "category": "laoer",
+    "group": "전략 비교 · TQQQ 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · TQQQ 합성 (1999~) (USD)",
+    "file": "us_levdef_tqqq_synth_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_qld_real_krw",
+    "category": "laoer",
+    "group": "전략 비교 · QLD 실제 (2006~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · QLD 실제 (2006~) (KRW)",
+    "file": "us_levdef_qld_real_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_qld_real_usd",
+    "category": "laoer",
+    "group": "전략 비교 · QLD 실제 (2006~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · QLD 실제 (2006~) (USD)",
+    "file": "us_levdef_qld_real_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_qld_synth_krw",
+    "category": "laoer",
+    "group": "전략 비교 · QLD 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · QLD 합성 (1999~) (KRW)",
+    "file": "us_levdef_qld_synth_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_qld_synth_usd",
+    "category": "laoer",
+    "group": "전략 비교 · QLD 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · QLD 합성 (1999~) (USD)",
+    "file": "us_levdef_qld_synth_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_upro_real_krw",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 3배 UPRO 실제 (2009~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 3배 UPRO 실제 (2009~) (KRW)",
+    "file": "us_levdef_upro_real_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_upro_real_usd",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 3배 UPRO 실제 (2009~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 3배 UPRO 실제 (2009~) (USD)",
+    "file": "us_levdef_upro_real_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_upro_synth_krw",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 3배 UPRO 합성 (1995~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 3배 UPRO 합성 (1995~) (KRW)",
+    "file": "us_levdef_upro_synth_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_upro_synth_usd",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 3배 UPRO 합성 (1995~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 3배 UPRO 합성 (1995~) (USD)",
+    "file": "us_levdef_upro_synth_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_sso_real_krw",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 2배 SSO 실제 (2006~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 2배 SSO 실제 (2006~) (KRW)",
+    "file": "us_levdef_sso_real_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_sso_real_usd",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 2배 SSO 실제 (2006~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 2배 SSO 실제 (2006~) (USD)",
+    "file": "us_levdef_sso_real_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_sso_synth_krw",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 2배 SSO 합성 (1995~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 2배 SSO 합성 (1995~) (KRW)",
+    "file": "us_levdef_sso_synth_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_sso_synth_usd",
+    "category": "laoer",
+    "group": "전략 비교 · S&P 2배 SSO 합성 (1995~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · S&P 2배 SSO 합성 (1995~) (USD)",
+    "file": "us_levdef_sso_synth_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_soxl_real_krw",
+    "category": "laoer",
+    "group": "전략 비교 · SOXL 실제 (2010~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · SOXL 실제 (2010~) (KRW)",
+    "file": "us_levdef_soxl_real_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_soxl_real_usd",
+    "category": "laoer",
+    "group": "전략 비교 · SOXL 실제 (2010~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · SOXL 실제 (2010~) (USD)",
+    "file": "us_levdef_soxl_real_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_soxl_synth_krw",
+    "category": "laoer",
+    "group": "전략 비교 · SOXL 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · SOXL 합성 (1999~) (KRW)",
+    "file": "us_levdef_soxl_synth_krw.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_levdef_soxl_synth_usd",
+    "category": "laoer",
+    "group": "전략 비교 · SOXL 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 전략 비교 · SOXL 합성 (1999~) (USD)",
+    "file": "us_levdef_soxl_synth_usd.json",
+    "section": "전략 비교"
+  },
+  {
+    "id": "us_laoer_tqqq_real_krw",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · TQQQ 실제 (2010~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · TQQQ 실제 (2010~) (KRW)",
+    "file": "us_laoer_tqqq_real_krw.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_tqqq_real_usd",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · TQQQ 실제 (2010~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · TQQQ 실제 (2010~) (USD)",
+    "file": "us_laoer_tqqq_real_usd.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_tqqq_synth_krw",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · TQQQ 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · TQQQ 합성 (1999~) (KRW)",
+    "file": "us_laoer_tqqq_synth_krw.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_tqqq_synth_usd",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · TQQQ 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · TQQQ 합성 (1999~) (USD)",
+    "file": "us_laoer_tqqq_synth_usd.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_soxl_real_krw",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · SOXL 실제 (2010~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · SOXL 실제 (2010~) (KRW)",
+    "file": "us_laoer_soxl_real_krw.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_soxl_real_usd",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · SOXL 실제 (2010~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · SOXL 실제 (2010~) (USD)",
+    "file": "us_laoer_soxl_real_usd.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_soxl_synth_krw",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · SOXL 합성 (1999~)",
+    "currency": "krw",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · SOXL 합성 (1999~) (KRW)",
+    "file": "us_laoer_soxl_synth_krw.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "us_laoer_soxl_synth_usd",
+    "category": "laoer",
+    "group": "무한매수법·VR 상세 · SOXL 합성 (1999~)",
+    "currency": "usd",
+    "label": "레버리지 + 낙폭 방어 · 무한매수법·VR 상세 · SOXL 합성 (1999~) (USD)",
+    "file": "us_laoer_soxl_synth_usd.json",
+    "section": "무한매수법·VR 상세"
+  },
+  {
+    "id": "crypto_btc_krw",
+    "category": "crypto",
+    "group": "BTC · 비트코인",
+    "currency": "krw",
+    "label": "개별 코인 · BTC · 비트코인 (KRW)",
+    "file": "crypto_btc_krw.json"
+  },
+  {
+    "id": "crypto_btc_usd",
+    "category": "crypto",
+    "group": "BTC · 비트코인",
+    "currency": "usd",
+    "label": "개별 코인 · BTC · 비트코인 (USD)",
+    "file": "crypto_btc_usd.json"
+  },
+  {
+    "id": "crypto_eth_krw",
+    "category": "crypto",
+    "group": "ETH · 이더리움",
+    "currency": "krw",
+    "label": "개별 코인 · ETH · 이더리움 (KRW)",
+    "file": "crypto_eth_krw.json"
+  },
+  {
+    "id": "crypto_eth_usd",
+    "category": "crypto",
+    "group": "ETH · 이더리움",
+    "currency": "usd",
+    "label": "개별 코인 · ETH · 이더리움 (USD)",
+    "file": "crypto_eth_usd.json"
+  },
+  {
+    "id": "crypto_xrp_krw",
+    "category": "crypto",
+    "group": "XRP · 리플",
+    "currency": "krw",
+    "label": "개별 코인 · XRP · 리플 (KRW)",
+    "file": "crypto_xrp_krw.json"
+  },
+  {
+    "id": "crypto_xrp_usd",
+    "category": "crypto",
+    "group": "XRP · 리플",
+    "currency": "usd",
+    "label": "개별 코인 · XRP · 리플 (USD)",
+    "file": "crypto_xrp_usd.json"
+  },
+  {
+    "id": "crypto_mix_krw",
+    "category": "crypto_mix",
+    "group": "BTC·ETH·XRP 비율 (5:3:2 · 비율 탐색)",
+    "currency": "krw",
+    "label": "코인 포트폴리오 · BTC·ETH·XRP 비율 (5:3:2 · 비율 탐색) (KRW)",
+    "file": "crypto_mix_krw.json"
+  },
+  {
+    "id": "crypto_mix_usd",
+    "category": "crypto_mix",
+    "group": "BTC·ETH·XRP 비율 (5:3:2 · 비율 탐색)",
+    "currency": "usd",
+    "label": "코인 포트폴리오 · BTC·ETH·XRP 비율 (5:3:2 · 비율 탐색) (USD)",
+    "file": "crypto_mix_usd.json"
+  },
+  {
+    "id": "crypto_coindef_btc_krw",
+    "category": "crypto_def",
+    "group": "전략 비교 · BTC (2015~)",
+    "currency": "krw",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · BTC (2015~) (KRW)",
+    "file": "crypto_coindef_btc_krw.json"
+  },
+  {
+    "id": "crypto_coindef_btc_usd",
+    "category": "crypto_def",
+    "group": "전략 비교 · BTC (2015~)",
+    "currency": "usd",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · BTC (2015~) (USD)",
+    "file": "crypto_coindef_btc_usd.json"
+  },
+  {
+    "id": "crypto_coindef_eth_krw",
+    "category": "crypto_def",
+    "group": "전략 비교 · ETH (2018~)",
+    "currency": "krw",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · ETH (2018~) (KRW)",
+    "file": "crypto_coindef_eth_krw.json"
+  },
+  {
+    "id": "crypto_coindef_eth_usd",
+    "category": "crypto_def",
+    "group": "전략 비교 · ETH (2018~)",
+    "currency": "usd",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · ETH (2018~) (USD)",
+    "file": "crypto_coindef_eth_usd.json"
+  },
+  {
+    "id": "crypto_coindef_xrp_krw",
+    "category": "crypto_def",
+    "group": "전략 비교 · XRP (2018~)",
+    "currency": "krw",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · XRP (2018~) (KRW)",
+    "file": "crypto_coindef_xrp_krw.json"
+  },
+  {
+    "id": "crypto_coindef_xrp_usd",
+    "category": "crypto_def",
+    "group": "전략 비교 · XRP (2018~)",
+    "currency": "usd",
+    "label": "코인 + 낙폭 방어 · 전략 비교 · XRP (2018~) (USD)",
+    "file": "crypto_coindef_xrp_usd.json"
+  },
+  {
+    "id": "multi_analytics_krw",
+    "category": "analytics",
+    "group": "8자산 정량분석",
+    "currency": "krw",
+    "label": "정량분석 · 8자산 정량분석 (KRW)",
+    "file": "multi_analytics_krw.json"
+  },
+  {
+    "id": "multi_analytics_usd",
+    "category": "analytics",
+    "group": "8자산 정량분석",
+    "currency": "usd",
+    "label": "정량분석 · 8자산 정량분석 (USD)",
+    "file": "multi_analytics_usd.json"
+  },
+  {
+    "id": "multi_analytics_usetf_krw",
+    "category": "analytics",
+    "group": "미국 ETF (SCHD·SPY·QQQ+)",
+    "currency": "krw",
+    "label": "정량분석 · 미국 ETF (SCHD·SPY·QQQ+) (KRW)",
+    "file": "multi_analytics_usetf_krw.json"
+  },
+  {
+    "id": "multi_analytics_usetf_usd",
+    "category": "analytics",
+    "group": "미국 ETF (SCHD·SPY·QQQ+)",
+    "currency": "usd",
+    "label": "정량분석 · 미국 ETF (SCHD·SPY·QQQ+) (USD)",
+    "file": "multi_analytics_usetf_usd.json"
+  },
+  {
+    "id": "multi_analytics_re_krw",
+    "category": "analytics",
+    "group": "부동산 포함",
+    "currency": "krw",
+    "label": "정량분석 · 부동산 포함 (KRW)",
+    "file": "multi_analytics_re_krw.json"
+  },
+  {
+    "id": "multi_analytics_re_usd",
+    "category": "analytics",
+    "group": "부동산 포함",
+    "currency": "usd",
+    "label": "정량분석 · 부동산 포함 (USD)",
+    "file": "multi_analytics_re_usd.json"
+  },
+  {
+    "id": "re_gaptiming",
+    "category": "re_index",
+    "group": "갭 × 추세 타이밍 (실거래지수)",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 갭 × 추세 타이밍 (실거래지수) (KRW)",
+    "file": "re_gaptiming.json"
+  },
+  {
+    "id": "re_gap",
+    "category": "re_index",
+    "group": "갭투자 레버리지",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 갭투자 레버리지 (KRW)",
+    "file": "re_gap.json"
+  },
+  {
+    "id": "re_buyhold",
+    "category": "re_index",
+    "group": "매매 Buy&Hold",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 매매 Buy&Hold (KRW)",
+    "file": "re_buyhold.json"
+  },
+  {
+    "id": "re_macrotiming",
+    "category": "re_index",
+    "group": "매크로 레짐 × 갭 (미분양·금리·전세가율)",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 매크로 레짐 × 갭 (미분양·금리·전세가율) (KRW)",
+    "file": "re_macrotiming.json"
+  },
+  {
+    "id": "re_rentbuy_seoul",
+    "category": "re_index",
+    "group": "전세 vs 매매 (서울)",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 전세 vs 매매 (서울) (KRW)",
+    "file": "re_rentbuy_seoul.json"
+  },
+  {
+    "id": "re_rentbuy",
+    "category": "re_index",
+    "group": "전세 vs 매매 (전국)",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 전세 vs 매매 (전국) (KRW)",
+    "file": "re_rentbuy.json"
+  },
+  {
+    "id": "re_region",
+    "category": "re_index",
+    "group": "지역 모멘텀 로테이션",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 지역 모멘텀 로테이션 (KRW)",
+    "file": "re_region.json"
+  },
+  {
+    "id": "re_regioncompare",
+    "category": "re_index",
+    "group": "지역별 매매 비교",
+    "currency": "krw",
+    "label": "부동산 · 전국·지수 · 지역별 매매 비교 (KRW)",
+    "file": "re_regioncompare.json"
+  },
+  {
+    "id": "re_molit_서울_apt",
+    "category": "re_서울",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 서울 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_서울_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_서울_timing",
+    "category": "re_서울",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 서울 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_서울_timing.json"
+  },
+  {
+    "id": "re_molit_서울",
+    "category": "re_서울",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 서울 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_서울.json"
+  },
+  {
+    "id": "re_molit_서울_select",
+    "category": "re_서울",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 서울 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_서울_select.json"
+  },
+  {
+    "id": "re_molit_서울_explore",
+    "category": "re_서울",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 서울 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_서울_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_경기_apt",
+    "category": "re_경기",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 경기 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_경기_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_인천_apt",
+    "category": "re_인천",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 인천 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_인천_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_인천_timing",
+    "category": "re_인천",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 인천 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_인천_timing.json"
+  },
+  {
+    "id": "re_molit_인천",
+    "category": "re_인천",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 인천 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_인천.json"
+  },
+  {
+    "id": "re_molit_인천_select",
+    "category": "re_인천",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 인천 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_인천_select.json"
+  },
+  {
+    "id": "re_molit_인천_explore",
+    "category": "re_인천",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 인천 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_인천_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_부산_apt",
+    "category": "re_부산",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 부산 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_부산_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_부산_timing",
+    "category": "re_부산",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 부산 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_부산_timing.json"
+  },
+  {
+    "id": "re_molit_부산",
+    "category": "re_부산",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 부산 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_부산.json"
+  },
+  {
+    "id": "re_molit_부산_select",
+    "category": "re_부산",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 부산 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_부산_select.json"
+  },
+  {
+    "id": "re_molit_부산_explore",
+    "category": "re_부산",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 부산 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_부산_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_대구_apt",
+    "category": "re_대구",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 대구 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_대구_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_대구_timing",
+    "category": "re_대구",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대구 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_대구_timing.json"
+  },
+  {
+    "id": "re_molit_대구",
+    "category": "re_대구",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대구 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_대구.json"
+  },
+  {
+    "id": "re_molit_대구_select",
+    "category": "re_대구",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대구 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_대구_select.json"
+  },
+  {
+    "id": "re_molit_대구_explore",
+    "category": "re_대구",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대구 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_대구_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_광주_apt",
+    "category": "re_광주",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 광주 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_광주_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_광주_timing",
+    "category": "re_광주",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 광주 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_광주_timing.json"
+  },
+  {
+    "id": "re_molit_광주",
+    "category": "re_광주",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 광주 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_광주.json"
+  },
+  {
+    "id": "re_molit_광주_select",
+    "category": "re_광주",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 광주 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_광주_select.json"
+  },
+  {
+    "id": "re_molit_광주_explore",
+    "category": "re_광주",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 광주 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_광주_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_대전_apt",
+    "category": "re_대전",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 대전 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_대전_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_대전_timing",
+    "category": "re_대전",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대전 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_대전_timing.json"
+  },
+  {
+    "id": "re_molit_대전",
+    "category": "re_대전",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대전 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_대전.json"
+  },
+  {
+    "id": "re_molit_대전_select",
+    "category": "re_대전",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대전 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_대전_select.json"
+  },
+  {
+    "id": "re_molit_대전_explore",
+    "category": "re_대전",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 대전 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_대전_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_울산_apt",
+    "category": "re_울산",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 울산 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_울산_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "re_molit_울산_timing",
+    "category": "re_울산",
+    "group": "매매 타이밍 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 울산 · 매매 타이밍 전략 (실거래) (KRW)",
+    "file": "re_molit_울산_timing.json"
+  },
+  {
+    "id": "re_molit_울산",
+    "category": "re_울산",
+    "group": "시군구 매매 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 울산 · 시군구 매매 (실거래) (KRW)",
+    "file": "re_molit_울산.json"
+  },
+  {
+    "id": "re_molit_울산_select",
+    "category": "re_울산",
+    "group": "시군구 선택 전략 (실거래)",
+    "currency": "krw",
+    "label": "부동산 · 울산 · 시군구 선택 전략 (실거래) (KRW)",
+    "file": "re_molit_울산_select.json"
+  },
+  {
+    "id": "re_molit_울산_explore",
+    "category": "re_울산",
+    "group": "시군구 조회 (거래량·전세가율·월세·실거래)",
+    "currency": "krw",
+    "label": "부동산 · 울산 · 시군구 조회 (거래량·전세가율·월세·실거래) (KRW)",
+    "file": "re_molit_울산_explore.json",
+    "mode": "molit_explore"
+  },
+  {
+    "id": "re_molit_세종_apt",
+    "category": "re_세종",
+    "group": "단지 조회 (개별 아파트)",
+    "currency": "krw",
+    "label": "부동산 · 세종 · 단지 조회 (개별 아파트) (KRW)",
+    "file": "re_molit_세종_apt.json",
+    "mode": "molit_apt"
+  },
+  {
+    "id": "compare_usd",
+    "category": "compare",
+    "group": "전체 전략 비교",
+    "currency": "usd",
+    "label": "전략 비교 — 전체 (USD)",
+    "file": "",
+    "files": [
+      "multi_dynamic_all_usd.json",
+      "multi_dynamic_gem_usd.json",
+      "multi_dynamic_absmom_usd.json",
+      "multi_dynamic_adm_usd.json",
+      "multi_dynamic_cdm_usd.json",
+      "multi_dynamic_vaa_g4_usd.json",
+      "multi_dynamic_daa_g12_usd.json",
+      "multi_dynamic_baa_g_usd.json",
+      "multi_dynamic_baa_b_usd.json",
+      "multi_dynamic_paa1_usd.json",
+      "multi_dynamic_faber_gtaa5_usd.json",
+      "multi_dynamic_trend_usd.json",
+      "multi_dynamic_kr_us_mom6_usd.json",
+      "multi_dynamic_kr_us_golddef6_usd.json",
+      "multi_dynamic_kr_us_gold_core6_usd.json",
+      "multi_dynamic_kr_us_gold_mom6_usd.json",
+      "multi_dynamic_kr_us_gold_gtaa6_usd.json",
+      "multi_momentum_globaleq_usd.json",
+      "multi_dynamic_nrp_usd.json",
+      "multi_dynamic_gold_real_rate_usd.json",
+      "multi_dynamic_gold_real_rate_etf_usd.json",
+      "multi_allocation_us6040_usd.json",
+      "multi_allocation_permanent_usd.json",
+      "multi_allocation_allweather_full_usd.json",
+      "multi_allocation_allweather_usd.json",
+      "multi_allocation_balanced_usd.json",
+      "multi_allocation_equity_usd.json",
+      "multi_allocation_defensive_usd.json",
+      "multi_allocation_rebal_usd.json",
+      "multi_allocation_us_etf_schdqqq55_usd.json",
+      "multi_allocation_us_etf_schdqqq73_usd.json",
+      "multi_allocation_us_etf_3way_usd.json",
+      "multi_allocation_us_etf_schdqqqgld_usd.json",
+      "multi_allocation_us_etf_spygld55_usd.json",
+      "multi_allocation_us_etf_qqqgld55_usd.json",
+      "multi_allocation_us_etf_schdgld55_usd.json"
+    ]
+  },
+  {
+    "id": "compare_krw",
+    "category": "compare",
+    "group": "전체 전략 비교",
+    "currency": "krw",
+    "label": "전략 비교 — 전체 (KRW)",
+    "file": "",
+    "files": [
+      "multi_dynamic_all_krw.json",
+      "multi_dynamic_gem_krw.json",
+      "multi_dynamic_absmom_krw.json",
+      "multi_dynamic_adm_krw.json",
+      "multi_dynamic_cdm_krw.json",
+      "multi_dynamic_vaa_g4_krw.json",
+      "multi_dynamic_daa_g12_krw.json",
+      "multi_dynamic_baa_g_krw.json",
+      "multi_dynamic_baa_b_krw.json",
+      "multi_dynamic_paa1_krw.json",
+      "multi_dynamic_faber_gtaa5_krw.json",
+      "multi_dynamic_trend_krw.json",
+      "multi_dynamic_kr_us_mom6_krw.json",
+      "multi_dynamic_kr_us_golddef6_krw.json",
+      "multi_dynamic_kr_us_gold_core6_krw.json",
+      "multi_dynamic_kr_us_gold_mom6_krw.json",
+      "multi_dynamic_kr_us_gold_gtaa6_krw.json",
+      "multi_momentum_globaleq_krw.json",
+      "multi_dynamic_nrp_krw.json",
+      "multi_dynamic_gold_real_rate_krw.json",
+      "multi_dynamic_gold_real_rate_etf_krw.json",
+      "multi_allocation_us6040_krw.json",
+      "multi_allocation_permanent_krw.json",
+      "multi_allocation_allweather_full_krw.json",
+      "multi_allocation_allweather_krw.json",
+      "multi_allocation_balanced_krw.json",
+      "multi_allocation_equity_krw.json",
+      "multi_allocation_defensive_krw.json",
+      "multi_allocation_rebal_krw.json",
+      "multi_allocation_us_etf_schdqqq55_krw.json",
+      "multi_allocation_us_etf_schdqqq73_krw.json",
+      "multi_allocation_us_etf_3way_krw.json",
+      "multi_allocation_us_etf_schdqqqgld_krw.json",
+      "multi_allocation_us_etf_spygld55_krw.json",
+      "multi_allocation_us_etf_qqqgld55_krw.json",
+      "multi_allocation_us_etf_schdgld55_krw.json"
+    ]
+  },
+  {
+    "id": "playground_krw",
+    "category": "static",
+    "group": "사용자 입력(실험)",
+    "currency": "krw",
+    "mode": "playground",
+    "section": "직접 만들기",
+    "label": "정적 자산배분 · 사용자 입력 (KRW)",
+    "file": "panel.json"
+  },
+  {
+    "id": "playground_usd",
+    "category": "static",
+    "group": "사용자 입력(실험)",
+    "currency": "usd",
+    "mode": "playground",
+    "section": "직접 만들기",
+    "label": "정적 자산배분 · 사용자 입력 (USD)",
+    "file": "panel.json"
+  },
+  {
+    "id": "etf_playground_krw",
+    "category": "static",
+    "group": "미국 ETF 조합 (SCHD·SPY·QQQ)",
+    "currency": "krw",
+    "mode": "playground",
+    "section": "직접 만들기",
+    "label": "정적 자산배분 · 미국 ETF 조합 (KRW)",
+    "file": "panel_usetf.json"
+  },
+  {
+    "id": "etf_playground_usd",
+    "category": "static",
+    "group": "미국 ETF 조합 (SCHD·SPY·QQQ)",
+    "currency": "usd",
+    "mode": "playground",
+    "section": "직접 만들기",
+    "label": "정적 자산배분 · 미국 ETF 조합 (USD)",
+    "file": "panel_usetf.json"
+  },
+  {
+    "id": "reco",
+    "category": "reco",
+    "group": "추천 전략",
+    "currency": "",
+    "mode": "reco",
+    "label": "추천 전략 — 시작하기",
+    "file": ""
+  },
+  {
+    "id": "guide",
+    "category": "guide",
+    "group": "초보자 가이드",
+    "currency": "",
+    "mode": "guide",
+    "label": "초보자를 위한 설명",
+    "file": ""
+  },
+  {
+    "id": "ranking",
+    "category": "ranking",
+    "group": "전체 전략 랭킹",
+    "currency": "",
+    "mode": "ranking",
+    "label": "전체 전략 랭킹",
+    "file": ""
+  },
+  {
+    "id": "tool_blend",
+    "category": "blend",
+    "group": "전략 블렌딩",
+    "currency": "",
+    "mode": "blend",
+    "label": "전략 블렌딩 · 적립식",
+    "file": ""
+  },
+  {
+    "id": "tool_paradise",
+    "category": "paradise",
+    "group": "낙원계산기",
+    "currency": "",
+    "mode": "paradise",
+    "label": "도구 · 낙원계산기",
+    "file": ""
+  },
+  {
+    "id": "tool_sentiment",
+    "category": "sentiment",
+    "group": "시장 심리",
+    "currency": "",
+    "mode": "sentiment",
+    "label": "도구 · 시장 심리",
+    "file": "sentiment.json"
+  },
+  {
+    "id": "tool_trend",
+    "category": "trend",
+    "group": "추세 경보",
+    "currency": "",
+    "mode": "trend",
+    "label": "도구 · 추세 경보",
+    "file": "trend_alert.json"
+  },
+  {
+    "id": "us_leverage",
+    "category": "lev",
+    "group": "최적 레버리지 (S&P500·나스닥100)",
+    "currency": "usd",
+    "mode": "leverage",
+    "label": "레버리지 ETF · 최적 레버리지 (USD)",
+    "file": "leverage.json"
+  },
+  {
+    "id": "us_dca",
+    "category": "dca",
+    "group": "기본 적립 (미국 ETF 월 적립)",
+    "currency": "",
+    "mode": "dca",
+    "label": "주식 · 적립식 시뮬레이터",
+    "file": "dca.json"
+  },
+  {
+    "id": "dca_vix",
+    "category": "dca",
+    "group": "VIX 연동 적립 (공포에 더 사면?)",
+    "currency": "",
+    "mode": "dca_vix",
+    "label": "주식 · 적립식 · VIX 연동 적립",
+    "file": "dca.json"
+  },
+  {
+    "id": "dca_switch",
+    "category": "dca",
+    "group": "이평 필터 전환 (세후·수수료 반영)",
+    "currency": "",
+    "mode": "dca_switch",
+    "label": "주식 · 적립식 · 이평 필터 전환",
+    "file": "dca.json"
+  },
+  {
+    "id": "dca_sig",
+    "category": "dca",
+    "group": "9-Sig 리밸런싱 (세후·분기)",
+    "currency": "",
+    "mode": "dca_sig",
+    "label": "주식 · 적립식 · 9-Sig 리밸런싱",
+    "file": "dca.json"
+  },
+  {
+    "id": "dca_signal",
+    "category": "dca",
+    "group": "신호 연동 적립 (낙폭·VIX·이평·급락 × 매일/매월)",
+    "currency": "",
+    "mode": "dca_signal",
+    "label": "주식 · 적립식 · 신호 연동 적립",
+    "file": "dca.json"
+  },
+  {
+    "id": "dca_defense",
+    "category": "dca",
+    "group": "낙폭 방어 적립 (200일선·관리 변동성 · 세후)",
+    "currency": "",
+    "mode": "dca_defense",
+    "label": "주식 · 적립식 · 낙폭 방어 적립",
+    "file": "dca.json"
+  },
+  {
+    "id": "lab_rotation",
+    "category": "lab_rotation",
+    "group": "전략 로테이션은 왜 잘 안 되는가",
+    "currency": "krw",
+    "mode": "lab_rotation",
+    "label": "🧪 실험실 · 전략 로테이션 (KRW)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_rotation_usd",
+    "category": "lab_rotation",
+    "group": "전략 로테이션은 왜 잘 안 되는가",
+    "currency": "usd",
+    "mode": "lab_rotation",
+    "label": "🧪 실험실 · 전략 로테이션 (USD)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_rebal",
+    "category": "lab_rebal",
+    "group": "리밸런싱, 자주 할수록 좋을까 (주기 민감도)",
+    "currency": "krw",
+    "mode": "lab_rebal",
+    "label": "🧪 실험실 · 리밸 주기 민감도 (KRW)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_rebal_usd",
+    "category": "lab_rebal",
+    "group": "리밸런싱, 자주 할수록 좋을까 (주기 민감도)",
+    "currency": "usd",
+    "mode": "lab_rebal",
+    "label": "🧪 실험실 · 리밸 주기 민감도 (USD)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_blend",
+    "category": "lab_blend",
+    "group": "최적 고정 블렌드 vs 균등가중 (과최적화 점검)",
+    "currency": "krw",
+    "mode": "lab_blend",
+    "label": "🧪 실험실 · 고정 블렌드 최적화 (KRW)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_blend_usd",
+    "category": "lab_blend",
+    "group": "최적 고정 블렌드 vs 균등가중 (과최적화 점검)",
+    "currency": "usd",
+    "mode": "lab_blend",
+    "label": "🧪 실험실 · 고정 블렌드 최적화 (USD)",
+    "file": "strategy_rotation.json"
+  },
+  {
+    "id": "lab_dailyrisk",
+    "category": "lab_dailyrisk",
+    "group": "월말 데이터는 위험을 얼마나 감추나 (일별 vs 월별)",
+    "currency": "krw",
+    "mode": "lab_dailyrisk",
+    "label": "🧪 실험실 · 일별 vs 월별 위험 (KRW)",
+    "file": "daily_risk.json"
+  },
+  {
+    "id": "lab_dailyrisk_usd",
+    "category": "lab_dailyrisk",
+    "group": "월말 데이터는 위험을 얼마나 감추나 (일별 vs 월별)",
+    "currency": "usd",
+    "mode": "lab_dailyrisk",
+    "label": "🧪 실험실 · 일별 vs 월별 위험 (USD)",
+    "file": "daily_risk.json"
+  },
+  {
+    "id": "tool_reliability",
+    "category": "reliability",
+    "group": "데이터 정확도",
+    "currency": "",
+    "mode": "reliability",
+    "label": "도구 · 데이터 정확도",
+    "file": "reliability.json"
+  }
+]

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
+  <title>About — Bald Quant</title>
+  <meta name="description" content="Bald Quant is a backtest site that puts stock, asset-allocation, leveraged-ETF, dollar-cost-averaging and crypto strategies through a close shave with historical data. Who runs it, how we test, data sources and disclaimers." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <script>(function () { try { var t = localStorage.getItem('ql-theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { /* */ } })();</script>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="../page.css" />
+</head>
+<body>
+  <header class="site-head"><div class="inner">
+    <a class="brand" href="../?lang=en">Bald Quant<small>backtests</small></a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="../?lang=en">Dashboard</a>
+      <a href="strategies.html">Strategies</a>
+      <a href="about.html" aria-current="page">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a class="lang" href="../about.html" hreflang="ko" lang="ko">한국어</a>
+    </nav>
+  </div></header>
+
+  <main class="page">
+    <h1>About Bald Quant</h1>
+    <p class="lead">Shave off the hype, keep the numbers. Bald Quant is a backtest site that gives investment strategies a close shave with historical data.</p>
+
+    <h2>What this site does</h2>
+    <ul>
+      <li>It tests stock, asset-allocation, leveraged-ETF, dollar-cost-averaging (DCA) and crypto strategies on historical prices, computes the
+        results in advance, and lets you change the period, the currency (USD/KRW) and the settings to check them yourself.</li>
+      <li>It never judges a strategy by return alone: maximum drawdown, volatility, Sharpe ratio, time to recover and, where relevant,
+        after-tax results sit side by side.</li>
+      <li>Results are recomputed and published automatically every Monday morning (Korea time); indicators such as market sentiment and
+        trend alerts update every morning.</li>
+    </ul>
+    <p class="meta">The Korean edition also covers Korean real-estate backtests; they are shown only in Korean because the data and rules are Korea-specific.</p>
+    <p><a class="cta" href="../?lang=en">Open the dashboard</a></p>
+
+    <h2>Who runs it</h2>
+    <p>I hold a bachelor’s, master’s and PhD in engineering from KAIST. I am not a finance professional; my work has been collecting data
+      and testing hypotheses against it. This site follows the same habit: even famous strategies are recomputed under the same conditions,
+      and the results are shown as they come out, even when they disappoint.</p>
+
+    <h2>Five rules for a close shave</h2>
+    <ol>
+      <li><strong>Same conditions for everyone.</strong> Trading costs, interest on cash, exchange rates and taxes (on after-tax screens) are
+        assumed the same way for every strategy, and each screen states its assumptions.</li>
+      <li><strong>Bad results stay visible.</strong> When a well-known strategy loses to simply buying and holding, the screen says so.</li>
+      <li><strong>Change the period.</strong> Rolling start dates show how much a result depends on when you began. Before a product existed,
+        the history is extended with synthetic data built from its index, clearly labelled “synthetic”.</li>
+      <li><strong>Beware of overfitting.</strong> Whether a parameter picked in hindsight keeps working is checked separately in the 🧪 Lab.</li>
+      <li><strong>Data accuracy is public.</strong> The Data accuracy screen shows how the same values compare across sources.</li>
+    </ol>
+
+    <h2>Data sources</h2>
+    <table class="kv">
+      <tr><th>Stocks · ETFs · crypto prices</th><td>Yahoo Finance (yfinance), FinanceDataReader, pykrx (Korea Exchange data)</td></tr>
+      <tr><th>Rates · inflation · economy</th><td>FRED (Federal Reserve Bank of St. Louis), Bank of Korea ECOS, Robert Shiller’s long-run stock and rate data</td></tr>
+      <tr><th>Market sentiment</th><td>CNN Fear &amp; Greed Index, alternative.me Crypto Fear &amp; Greed Index, CBOE VIX</td></tr>
+    </table>
+    <p class="meta">All rights to the data belong to the original providers. The site assembles freely available data, so revisions, gaps and
+      delays can occur. If you spot a wrong value, please let us know.</p>
+
+    <h2>Disclaimer</h2>
+    <div class="note">
+      <ul>
+        <li>Everything on this site is for information and education. It is not investment advice and not a recommendation to buy or sell any security or product.</li>
+        <li>Backtests are hypothetical results computed on past data. Past performance does not guarantee future returns; real trading differs
+          because of fills, costs, taxes, exchange rates and behaviour.</li>
+        <li>Synthetic data (for example, a leveraged ETF before it was listed) is estimated from an index and can differ from the real product.</li>
+        <li>The operator offers no one-to-one advice, paid stock-picking memberships or signal rooms, and is not a registered investment adviser.</li>
+        <li>You are responsible for your own investment decisions and their outcomes.</li>
+      </ul>
+    </div>
+    <p class="meta">The site may show ads to cover running costs. Advertisers have no say in strategy results or content.</p>
+
+    <h2>Contact</h2>
+    <p>Bug reports, data questions and suggestions are welcome through the
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSeV4zN2kAXJwBTREoJ0vQ6SpVc2t2FrR8YRx34glPPokB538A/viewform" target="_blank" rel="noopener">feedback form</a> (Korean or English).
+      Email: <!-- contact -->coming soon<!-- /contact --></p>
+  </main>
+
+  <footer class="site-foot"><div class="inner">
+    © 2026 Bald Quant · Backtests for information, not investment advice ·
+    <a href="strategies.html">Strategies</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="../about.html" hreflang="ko" lang="ko">한국어</a>
+  </div></footer>
+</body>
+</html>

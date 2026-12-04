@@ -1,0 +1,2276 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
+  <title>퀀트 빡빡이 — 백테스트 대시보드</title>
+  <meta name="description" content="주식 · 자산배분 · 코인 · 부동산 백테스트 — 미리 계산된 결과를 인터랙티브하게 탐색" />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="icon" href="favicon.svg" sizes="any" />
+  <!-- 무플래시 테마: CSS 적용 전에 저장값/시스템설정으로 data-theme 확정 -->
+  <script>
+    // 언어(2026-12-03, web/i18n.js): 주소의 ?lang= > 저장값 ql-lang > 브라우저 언어(ko 가 있으면 한국어, 아니면 영어).
+    // 본문보다 먼저 <html lang> 을 정해야 app.js 가 기본 통화(영어 = 달러)·부동산 숨김을 처음부터 맞춘다.
+    (function () {
+      var lg = null;
+      try { lg = localStorage.getItem('ql-lang'); } catch (e) { /* */ }
+      var q = /[?&]lang=(ko|en)\b/.exec(location.search);
+      if (q) lg = q[1];
+      if (lg !== 'ko' && lg !== 'en') {
+        var ls = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'ko'];
+        lg = 'en';
+        for (var i = 0; i < ls.length; i++) if (/^ko/i.test(ls[i])) { lg = 'ko'; break; }
+      }
+      document.documentElement.lang = lg;
+    })();
+    (function () {
+      try {
+        var t = localStorage.getItem('ql-theme');
+        if (t !== 'light' && t !== 'dark') {
+          t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = t;
+        // 화면 모드(초보자/전문가) — 저장값이 없으면 초보자용. 테마와 같이 선반영해야
+        // 전문가용 패널이 한 프레임 번쩍였다 사라지는 깜빡임이 없다.
+        var lv = localStorage.getItem('ql-level');
+        document.documentElement.dataset.mode = (lv === 'expert') ? 'expert' : 'basic';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+        document.documentElement.dataset.mode = 'basic';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css?v=58865fa5" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+</head>
+<body>
+  <!-- 상단바: ☰(휴대폰·태블릿 메뉴) · 로고(→ 첫 화면) · 메뉴 검색 · 기존 버튼(화면 모드·문의·테마). -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" id="sn-open" class="sn-open" aria-label="메뉴 열기" aria-controls="sidenav" aria-expanded="false">☰</button>
+      <a href="#" id="brand" class="brand" title="첫 화면으로">퀀트 빡빡이<span class="brand-sub">백테스트 대시보드</span></a>
+      <div class="sn-search-wrap">
+        <input type="search" id="sn-search" placeholder="전략·화면 찾기" aria-label="전략·화면 찾기" autocomplete="off" />
+        <kbd title="단축키 /">/</kbd>
+      </div>
+      <div class="header-actions">
+        <div class="level-toggle lang-toggle notranslate" id="lang-toggle" role="group" aria-label="언어 · Language">
+          <button type="button" data-lang="ko" lang="ko" title="한국어">한국어</button><button type="button" data-lang="en" lang="en" title="English">EN</button>
+        </div>
+        <div class="level-toggle" id="level-toggle" role="group" aria-label="화면 모드">
+          <button type="button" data-level="basic" title="핵심 지표만 보여 주는 간결한 화면">초보자용</button>
+          <button type="button" data-level="expert" title="모든 분석 패널을 보여 주는 전체 화면">전문가용</button>
+        </div>
+        <a class="feedback-link" href="https://docs.google.com/forms/d/e/1FAIpQLSeV4zN2kAXJwBTREoJ0vQ6SpVc2t2FrR8YRx34glPPokB538A/viewform" target="_blank" rel="noopener">💬<span class="fl-text"> 문의·건의</span></a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="라이트/다크 테마 전환" title="라이트/다크 테마 전환"></button>
+      </div>
+    </div>
+  </header>
+  <!-- 3단: 왼쪽 전체 메뉴(app.js buildSideNav) | 본문 | 오른쪽 이 페이지 목차(app.js buildToc, 넓은 화면만) -->
+  <div class="shell">
+    <aside id="sidenav" class="sidenav" aria-label="전체 메뉴"><nav id="sn-tree"></nav></aside>
+    <div id="sn-backdrop" class="sn-backdrop" hidden></div>
+
+  <main>
+    <nav id="crumbs" class="crumbs" aria-label="현재 위치"></nav>
+    <!-- 첫 화면(홈) — app.js enterHome: 영역별 카드(문구 정적, 항목 수는 manifest 로 계산) -->
+    <section id="home-section" class="home hidden">
+      <div class="home-hero">
+        <h1>투자 전략, 데이터로 한눈에</h1>
+        <p>주식 · 자산배분 · 코인 · 부동산 전략을 실제 과거 데이터로 돌려 본 결과를 한곳에 모았습니다.
+          왼쪽 메뉴에서 고르거나, 아래 카드에서 시작하세요. <span class="muted">과거 백테스트이며 투자 자문이 아닙니다.</span></p>
+        <div class="home-cta">
+          <button type="button" class="btn-primary" data-home-go="reco">⭐ 추천 전략 보기</button>
+          <button type="button" class="btn-ghost" data-home-go="guide">📖 처음이라면 가이드</button>
+        </div>
+      </div>
+      <div id="home-cards" class="home-cards"></div>
+    </section>
+    <div id="level-banner" class="level-banner hidden">
+      <span class="lb-msg">
+        <b>초보자용 화면</b>으로 열렸습니다 — 성장곡선·낙폭·핵심 지표만 보여 줍니다.
+        전문가용으로 쓰시던 분이라면 →
+      </span>
+      <button type="button" class="lb-go" data-level-banner="expert">전문가용으로 전환</button>
+      <button type="button" class="lb-x" data-level-banner="dismiss" aria-label="안내 닫기" title="닫기">✕</button>
+    </div>
+    <section class="controls">
+      <div class="control-row">
+        <div class="ctl ctl-nav">
+          <span class="label">영역</span>
+          <div class="cat-tabs" id="super-tabs"></div>
+        </div>
+        <div class="ctl ctl-nav" id="cat-ctl">
+          <span class="label">분류</span>
+          <div class="cat-tabs" id="cat-tabs"></div>
+        </div>
+        <label class="ctl" id="group-ctl">전략 / 프리셋
+          <select id="group"></select>
+        </label>
+        <div class="ctl ctl-cur">
+          <span class="label">통화</span>
+          <div class="cur-toggle" id="cur-toggle">
+            <button type="button" data-cur="krw">원화</button>
+            <button type="button" data-cur="usd">달러</button>
+          </div>
+        </div>
+        <label class="ctl ctl-check" data-adv>
+          <input type="checkbox" id="logscale" checked /> 로그 스케일
+        </label>
+      </div>
+
+      <div class="control-row">
+        <div class="ctl ctl-period">
+          <span class="label">기간</span>
+          <div class="presets" id="presets">
+            <button type="button" data-years="3">3년</button>
+            <button type="button" data-years="5">5년</button>
+            <button type="button" data-years="10">10년</button>
+            <button type="button" data-years="0" class="active">전체</button>
+          </div>
+          <label>시작 <input type="date" id="start" /></label>
+          <label>종료 <input type="date" id="end" /></label>
+        </div>
+      </div>
+
+      <!-- 라오어 탭 전용 보기 전환(초보자용에서도 노출 — 곡선 체크박스는 전문가용 전용이라 이게 진입점) -->
+      <div class="control-row hidden" id="laoer-view-row">
+        <div class="ctl ctl-period">
+          <span class="label">보기</span>
+          <div class="presets" id="laoer-view">
+            <button type="button" data-view="core" class="active" title="무한매수 V4.0(20분할) · VR 5.0 거치식 · QQQ·QLD·TQQQ 매수후보유 + 아래 월 적립 패널">핵심 비교</button>
+            <button type="button" data-view="full" title="무한매수법 V2.0~V4.0 · VR 5.0 4종 · 2주 적립 매수 · 모든 매수후보유">전체 버전</button>
+          </div>
+          <span class="muted">핵심 비교 = 거치식 5개(곡선·성과표) + 월 적립 3개(성과표·아래 적립식 패널) — 성과표는 XIRR 열로 함께 비교</span>
+        </div>
+      </div>
+
+      <!-- 전략 비교 전용: 동일 기간 · 밴드 · MA200 토글 (app.js applyCompareView). 기본은 밴드·MA200 변형 숨김 + CAGR 순 -->
+      <div class="control-row hidden" id="compare-row">
+        <div class="ctl ctl-period">
+          <span class="label">비교</span>
+          <div class="presets cmp-toggles" id="cmp-toggles">
+            <button type="button" data-cmp="common" aria-pressed="false" title="지금 보이는 전략이 모두 존재하는 구간으로 성과 지표를 다시 계산">동일 기간</button>
+            <button type="button" data-cmp="band" aria-pressed="false" title="정적 배분의 '밴드 20%'(비중이 20% 벗어나면 리밸런싱) 변형도 표시">밴드 포함</button>
+            <button type="button" data-cmp="ma" aria-pressed="false" title="정적 배분의 200일선(MA200) 추세 필터 변형도 표시">MA200 포함</button>
+          </div>
+          <span class="muted" id="cmp-hint"></span>
+          <button type="button" class="btn-ghost cmp-back hidden" id="cmp-back" title="랭킹 표로 돌아갑니다 — 고른 전략과 기간은 그대로">← 랭킹으로 돌아가기</button>
+        </div>
+      </div>
+
+      <!-- 정적 배분 리밸런싱 주기 보기(정적 프리셋 탭 · 전략 비교) — 데이터셋에 분기·반기 곡선이 둘 다 있을 때만 (app.js applyRebalView) -->
+      <div class="control-row hidden" id="rebal-view-row">
+        <div class="ctl ctl-period">
+          <span class="label">리밸런싱 주기</span>
+          <div class="presets" id="rebal-view">
+            <button type="button" data-rv="quarterly" aria-pressed="false" title="연 4회(1·4·7·10월) 목표 비중으로 되돌림">분기</button>
+            <button type="button" data-rv="semiannual" class="active" aria-pressed="true" title="연 2회(1·7월) 목표 비중으로 되돌림 — 기본">반기</button>
+            <button type="button" data-rv="both" aria-pressed="false" title="분기·반기 곡선을 함께 표시">둘 다</button>
+          </div>
+          <span class="muted" id="rebal-view-hint"></span>
+        </div>
+      </div>
+
+      <div class="control-row ctl-rebal hidden" data-adv>
+        <div class="ctl">
+          <span class="label">리밸런싱</span>
+          <label><select id="alloc-rebal">
+            <option value="never">없음(Buy&amp;Hold)</option>
+            <option value="monthly">월</option>
+            <option value="quarterly" selected>분기</option>
+            <option value="semiannual">반기</option>
+            <option value="yearly">연</option>
+          </select></label>
+          <label class="band-on"><input type="checkbox" id="alloc-band-on" checked /> 밴드</label>
+          <label>±<input type="number" id="alloc-band" min="0" max="100" step="1" value="20" style="width:3.4rem" />%</label>
+          <label class="ma-on" title="자산별로 가격이 200일 이동평균선 위일 때만 보유, 아래면 그 자산 비중은 현금(0%·무이자)으로. 판단은 리밸 주기와 무관하게 매월(월말). 자세한 설명은 아래 '200일선 필터 A/B' 패널 참조"><input type="checkbox" id="alloc-ma" /> 200일선 필터</label>
+          <span class="muted">밴드 끄면 주기 리밸만(표류 트리거 없음). 바꾸면 즉석 재계산(기본값+필터 OFF면 상세 패널 복원)</span>
+        </div>
+      </div>
+
+      <fieldset id="strategies" class="ctl" data-adv>
+        <legend>전략 선택</legend>
+        <div class="strategy-actions">
+          <button type="button" id="strat-all-off">모두 끄기</button>
+          <button type="button" id="strat-all-on">모두 켜기</button>
+        </div>
+        <div id="strategy-list" class="strategy-list"></div>
+      </fieldset>
+    </section>
+
+    <div id="status" class="status"></div>
+    <p id="strategy-desc" class="strategy-desc hidden"></p>
+    <details id="strategy-explainer" class="theory hidden">
+      <summary>📖 이 전략, 쉽게 풀어보기 (입문자용 자세한 설명)</summary>
+      <div class="theory-body"></div>
+    </details>
+
+    <!-- 정량분석 전용 뷰 (kind=analytics 데이터셋에서만; body.analytics-mode 로 그 외 섹션 숨김) -->
+    <div id="analytics-section">
+      <p id="an-crosslink" class="period-note hidden"></p>
+      <section class="panel">
+        <p class="period-note">상단 <strong>기간</strong> 컨트롤(3년/5년/10년 또는 시작·종료일)을 바꾸면 그 구간의 효율적 전략을 <strong>브라우저에서 즉시 재계산</strong>합니다(사전계산 아님). 무위험 2%. <strong>상관관계·자산별 위험</strong>은 월간 수익률로, <strong>포트폴리오 결과·효율적 프론티어·전략 탐색기</strong>는 아래 '리밸런싱' 주기로 계산합니다(최적 비중을 찾는 공분산은 월간 수익률 기준).</p>
+        <div class="an-select">
+          <div class="an-select-row hidden" id="an-mode-row"><span class="muted">데이터 기간</span><div id="an-mode" class="bt-toggle"></div></div>
+          <div class="an-select-row"><span class="muted">리밸런싱</span><div id="an-rebal" class="bt-toggle">
+            <button type="button" data-rebal="monthly">월간</button><button type="button" data-rebal="quarterly">분기</button><button type="button" data-rebal="semiannual">반기</button>
+          </div></div>
+          <p id="an-mode-note" class="period-note hidden" style="margin:0"></p>
+          <div class="an-select-row"><span class="muted">전통 포트폴리오</span><div id="an-universe" class="exp-quick"></div></div>
+          <div class="an-select-row"><span class="muted">분석 자산</span><div id="an-assets" class="an-assets"></div></div>
+          <p class="period-note" style="margin:0">원하는 자산만 골라 분석하거나, 전통 포트폴리오 버튼으로 자산 묶음을 선택하세요(상관·프론티어·탐색기가 선택 자산만으로 재계산).</p>
+        </div>
+        <p id="an-assets-note" class="period-note hidden"></p>
+        <p id="an-range-note" class="period-note hidden"></p>
+        <details class="theory">
+          <summary>💡 효율적 전략 설계 방법론 (마코위츠·몬테카를로 쉽게)</summary>
+          <div class="theory-body">
+            <h4>분산투자와 효율적 프론티어</h4>
+            <p>자산들이 <strong>똑같이 움직이지 않으면</strong>(상관이 낮으면) 섞었을 때 위험이 부분적으로 상쇄됩니다. 그래서 <em>같은 위험에서 더 높은 수익</em>(또는 같은 수익에서 더 낮은 위험)을 주는 조합이 존재하고, 그 최적 조합들을 이은 경계가 <strong>효율적 프론티어</strong>입니다.</p>
+            <h4>마코위츠 평균-분산 최적화</h4>
+            <p>해리 마코위츠(1952, 노벨상)의 이론. 각 자산의 <strong>기대수익·변동성·상관</strong>으로 “위험 대비 수익이 가장 좋은 비중”을 수학적으로 찾습니다. 이 사이트는 <strong>long-only</strong>(공매도 없이 비중 0~100%, 합 100%) 제약으로 브라우저 안에서 정확히 최적화합니다.</p>
+            <ul>
+              <li><strong>★ 접점(Max Sharpe)</strong> — 무위험수익(2%) 대비 <em>위험 1단위당 초과수익</em>이 가장 큰 포트폴리오. Sharpe = (연수익−2%)/연변동성.</li>
+              <li><strong>◆ 최소분산(GMV)</strong> — 변동성이 가장 낮은 포트폴리오.</li>
+            </ul>
+            <h4>몬테카를로</h4>
+            <p>비중을 <strong>무작위로 수천 번</strong> 뽑아 (위험,수익)을 점으로 흩뿌려 “실현 가능한 조합의 구름”을 보여줍니다. 정밀 경계의 직관적 배경이자 교차검증 역할입니다.</p>
+            <h4>강건 대안 · 한계</h4>
+            <p>평균-분산 접점은 <strong>기대수익 추정오차에 민감</strong>합니다(과거가 미래를 보장하지 않음). 그래서 추정오차에 둔감한 <strong>최소분산·리스크패리티(역변동성)·동일가중</strong>을 함께 제시합니다. 짧은 구간은 표본이 적어 불안정하니 <em>절대값보다 배분 간 상대 비교</em>로 해석하세요.</p>
+          </div>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>자산군 위험·수익 <span class="muted" id="an-period"></span></h2>
+        <p class="period-note">8자산 월별 수익 기준 · 무위험 2% 가정(리밸런서 정합). 프록시 한계는 정적배분의 데이터 신뢰도 참고.</p>
+        <div id="an-riskreturn" class="ext-cards"></div>
+      </section>
+      <section class="panel">
+        <h2>상관관계 히트맵</h2>
+        <p class="period-note">자산군 월수익 Pearson 상관(파랑 +1 ~ 빨강 −1). 상관이 낮을수록 분산 효과가 큽니다.</p>
+        <div id="an-corr" class="chart chart-corr"></div>
+      </section>
+      <section class="panel">
+        <h2>효율적 프론티어 <span class="muted">(마코위츠 + 몬테카를로)</span></h2>
+        <p class="period-note" id="an-frontier-note">마코위츠 경계(정확) · 몬테카를로 구름(실현가능영역) · ★ 접점(Max Sharpe) · ◆ 최소분산(GMV) · ● 단일자산 · ◇ 프리셋. <strong>모두 총수익(거래비용 전) 기준의 비중 최적화</strong> — 실현 백테스트가 아닙니다.</p>
+        <div id="an-frontier" class="chart chart-frontier"></div>
+      </section>
+      <section class="panel">
+        <h2>포트폴리오 결과 <span class="muted">(이렇게 투자했다면 — 접점·최소분산·대안)</span></h2>
+        <p class="period-note">각 최적 포트폴리오로 <strong>매월 리밸런싱</strong> 가정, 공통구간(<span id="an-fstats-period"></span>) 투자 시 결과 — <strong>거래비용 전(총수익)·조합 비교용</strong>입니다. <strong>비용·세금 반영 실현 백테스트</strong>는 같은 비중을 <strong>플레이그라운드</strong>에 넣어 확인하세요(위 '이 조합 백테스트 →' 링크). 평균-분산 접점은 기대수익 추정오차에 민감 → 강건 대안(최소분산·리스크패리티·동일가중)도 함께 보세요.</p>
+        <div id="an-frontier-stats" class="ext-cards"></div>
+        <div id="an-frontier-growth" class="chart" style="height:300px;margin-top:0.6rem"></div>
+      </section>
+      <section class="panel" id="explorer-section">
+        <h2>전략 탐색기 <span class="muted">(위험 성향 → 최적 비중 · 내 비중 점 찍기)</span></h2>
+        <p class="period-note"><strong>위험 성향</strong> 슬라이더를 움직이면 그 위험 수준의 <strong>효율적 최적 비중</strong>이 자동 표시됩니다(보수적=최소분산 ↔ 공격적=고수익). 비중을 직접 바꾸면 <strong>내 포트폴리오</strong>가 위 프론티어에 ◇ 점으로 찍히고, 효율적 경계 대비 갭을 알려줍니다.</p>
+        <div class="exp-risk">
+          <span class="muted">보수적</span>
+          <input type="range" id="exp-risk" min="0" max="100" value="50" />
+          <span class="muted">공격적</span>
+          <span id="exp-risk-readout" class="muted"></span>
+        </div>
+        <div class="exp-quick">
+          <span class="muted">빠른 설정:</span>
+          <button type="button" data-set="tangency">접점(Max Sharpe)</button>
+          <button type="button" data-set="gmv">최소분산</button>
+          <button type="button" data-set="equal">동일가중</button>
+          <button type="button" id="exp-normalize">합계 100%로</button>
+          <span id="exp-sum" class="pg-sum"></span>
+        </div>
+        <div id="exp-weights" class="pg-weights"></div>
+        <div id="exp-result" class="ext-cards"></div>
+      </section>
+      <section class="panel">
+        <h2>리스크 패리티 <span class="muted">(역변동성 비중)</span></h2>
+        <p class="period-note">변동성 역가중 추천 비중 vs 글로벌 분산(귀금속 강화) 목표비중. 변동성 큰 자산일수록 비중↓.</p>
+        <div id="an-riskparity" class="rp-rows"></div>
+      </section>
+    </div>
+
+    <!-- ⭐ 추천 전략 (client-only 큐레이션 — 카드가 런타임에 지표 fetch + 전체 뷰로 딥링크) -->
+    <div id="reco-section" class="hidden">
+      <section class="panel">
+        <h2>추천 전략 <span class="muted">— 어디서 시작할지 고르는 큐레이션</span></h2>
+        <details class="intro"><summary>ℹ️ 이 목록은 뭔가요?</summary>
+        <p class="period-note">이 사이트엔 수십 개의 전략이 있어 처음엔 막막할 수 있습니다. 아래는 <strong>대표적이고 공부하기 좋은 출발점</strong> 몇 가지를 추린 것입니다. 카드의 <em>“자세히 보기”</em>를 누르면 그 전략의 전체 백테스트 화면으로 이동합니다. <strong>특정 전략을 권유하는 것이 아니며, 모든 수치는 과거 백테스트</strong>라 미래 수익을 보장하지 않습니다.</p>
+        </details>
+      </section>
+
+      <!-- 초보자용: 분야별 대표 1개씩 나란히 (app.js renderRecoTab → #reco-basic, 카드 위 분야 이름표) -->
+      <section class="panel" data-basic-only>
+        <h2>분야별 대표 전략</h2>
+        <p class="period-note">분야마다 하나씩, 처음 시작하기 좋은 전략입니다. <strong>자세히 보기</strong>를 누르면 그 전략의 백테스트로 갑니다(원화 기준).</p>
+        <div id="reco-basic" class="reco-cards reco-cards-basic"></div>
+        <p class="period-note">⚠️ 부동산은 원화·월간 데이터이고 전세 레버리지가 수익의 큰 부분이라, 금융자산 전략과 같은 잣대로 직접 비교하지 마세요.</p>
+      </section>
+
+      <section class="panel" data-adv>
+        <h2>핵심 금융자산 전략</h2>
+        <details class="intro"><summary>ℹ️ 어떻게 골랐고, 지표는 무슨 뜻인가요?</summary>
+        <p class="period-note">유동적인 ETF·자산배분 전략을 <strong>원화 기준</strong>으로 봅니다(카드 클릭 후 달러 전환 가능). <strong>원화 위험 대비 수익(Sharpe) 상위 + 성격 다양성</strong>으로 선별했습니다(전체 순위는 상단 🏆 랭킹 탭). 지표는 현재 배포 데이터 기준 자동 표시 — <strong>CAGR</strong> 연복리수익 · <strong>MDD</strong> 최대낙폭 · <strong>Sharpe</strong> 위험 대비 효율.</p>
+        <p class="period-note">⏱ <strong>전략마다 검증 기간이 다릅니다</strong>(예: 영구 포트폴리오 90년+ vs BAA 19년). 기간이 길수록 대공황·오일쇼크 같은 <strong>혹독한 구간</strong>을 포함해 CAGR가 낮고 MDD가 크게 보일 수 있으니, 카드의 <strong>📅 기간 배지</strong>를 함께 보고 같은 기간끼리 비교하세요.</p>
+        </details>
+        <h3 class="reco-presets-title">개별 전략 <span class="muted">(동적·모멘텀)</span></h3>
+        <div id="reco-fin-individual" class="reco-cards"></div>
+        <h3 class="reco-presets-title">정적 배분 + 200일선(MA200) 필터 <span class="muted">— 글로벌 자산배분 · 미국 ETF 조합(SCHD·SPY·QQQ+)</span></h3>
+        <details class="intro"><summary>ℹ️ 200일선 필터가 뭔가요?</summary>
+        <p class="period-note">정적 분산에 “가격이 200일 이동평균선 위일 때만 보유(아래로 내려오면 현금)” 추세 필터를 더한 변형입니다. 수익은 소폭 낮아질 수 있어도 <strong>최대낙폭(MDD)이 크게 줄어</strong> 위험 대비 수익(Sharpe·Calmar)이 개선됩니다. 아래엔 유튜브에서 자주 다루는 <strong>미국 ETF 고정배분(SCHD·SPY·QQQ+금)</strong>도 같은 잣대로 포함 — 전체 전략 랭킹에도 등재됩니다. 비중을 직접 바꿔보려면 <strong>정적 자산배분 › 미국 ETF 조합</strong> 플레이그라운드로, 연금·IRP 구현은 그 안 국내 대체 ETF 안내를 참고하세요. 지표는 원화·MA200 기준(‘자세히 보기’에서 필터 OFF·벤치마크 비교).</p>
+        </details>
+        <div id="reco-fin-ma" class="reco-cards"></div>
+        <h4 class="reco-presets-title" style="font-size:0.95rem" data-adv>이평선 필터 민감도 (과최적화 점검) <span class="muted">— 200일이 특별한가?</span></h4>
+        <p class="period-note" data-adv>여러 이동평균 창(50~300거래일)에서의 낙폭(MDD)·Sharpe. <strong>넓은 범위에서 낙폭이 줄면 200일 과최적화가 아니라 추세필터 자체가 강건</strong>합니다(점선=필터 없는 원배분 낙폭, 원화 기준).</p>
+        <label class="period-note" data-adv>프리셋
+          <select id="reco-ma-preset">
+            <option value="rebal">글로벌 분산(귀금속)</option>
+            <option value="us6040">US 60/40</option>
+            <option value="allweather_full">올웨더(Dalio)</option>
+            <option value="balanced">균형</option>
+          </select>
+        </label>
+        <div id="reco-ma-host" data-adv></div>
+        <h3 class="reco-presets-title" data-adv>큐레이션 조합 (전략 블렌딩)</h3>
+        <details class="intro" data-adv><summary>ℹ️ 조합은 어떻게 쓰나요?</summary>
+        <p class="period-note">여러 전략을 비중 결합한 조합입니다. “블렌딩에서 열기”를 누르면 <strong>전략 블렌딩</strong> 탭에서 비중이 적용된 채로 열려 바로 조정·재실행할 수 있습니다.</p>
+        </details>
+        <div id="reco-fin-blends" class="reco-cards" data-adv></div>
+      </section>
+
+      <section class="panel" data-adv>
+        <h2>부동산 전략 <span class="muted">(국내 아파트)</span></h2>
+        <div class="reco-caveat">⚠️ <strong>부동산은 금융자산과 기준이 다릅니다.</strong> 원화·월간 데이터이고, 지수 종류(시세 vs 실거래)에 따라 수익률이 수 %p씩 갈리며, <strong>전세 무이자 레버리지</strong>가 수익의 상당 부분을 만듭니다. 비유동·평활 특성상 변동성·Sharpe가 낮게 나올 수 있어 — <strong>위 금융자산 전략과 같은 잣대로 직접 비교하지 마세요.</strong></div>
+        <div id="reco-re" class="reco-cards"></div>
+      </section>
+
+      <!-- 초보자용: 분야별 대표 1개만 보이고, 더 보는 길을 안내(전문가용 전환) -->
+      <section class="panel reco-more" data-basic-only>
+        <p>더 많은 전략이 궁금하면 <strong>전문가용</strong>으로 바꾸세요 — 분야별 추천 2~3개, 전략 조합을 볼 수 있습니다. 모든 전략의 순위는 상단 <strong>🏆 랭킹</strong> 탭에 있습니다.
+          왼쪽 메뉴에서 분야별 전략을 직접 골라 볼 수도 있습니다.</p>
+        <button type="button" id="reco-more-expert" class="btn-ghost">전문가용으로 보기 →</button>
+      </section>
+
+      <section class="panel reco-rank-link">
+        <h2>🏆 전체 전략 랭킹 <span class="muted">(독립 탭으로 옮겼습니다)</span></h2>
+        <p class="period-note">모든 전략의 순위는 상단 <strong>🏆 랭킹</strong> 탭에서 — <strong>자산배분 · 주식 · 코인 · 적립식</strong>을 따로 줄 세우고,
+          점그래프·정렬·골라서 비교를 할 수 있습니다.</p>
+        <button type="button" class="btn-ghost" data-goto-id="ranking">🏆 전체 전략 랭킹 보기 →</button>
+      </section>
+    </div>
+
+    <!-- 🏆 랭킹 — 전체 전략 순위(영역별 탭). 예전 추천 탭 맨 아래 패널을 독립 영역으로(2026-12-02). -->
+    <div id="ranking-section" class="hidden">
+      <section class="panel">
+        <h2>전체 전략 랭킹 <span class="muted">(영역별 · 정렬·필터 가능)</span></h2>
+        <p class="period-note" id="reco-lb-intro">이 사이트의 금융 전략을 <strong>영역별로 따로</strong> 줄 세웁니다 — 성격이 다른 자산배분·주식(레버리지 포함)·코인을 한 줄에 놓으면
+          코인이 위를 다 차지해 비교가 안 되기 때문입니다(한 줄로 모아 보려면 맨 오른쪽 <strong>🌐 전체 합쳐 보기</strong>). 통화를 바꾸면 순위가 다시 계산됩니다(위기 때 원화 약세가 달러 자산 낙폭을 방어 → 통화별 순위 상이).
+          무위험수익 0% 가정. <strong>합성(가상) 데이터 구간은 제외</strong>하고 실제 ETF·지수 기간만 씁니다.
+          여러 자산배분 전략의 곡선을 한 그림에서 보려면 <a href="#/compare_krw" data-goto-id="compare_krw">자산배분 › 전략 비교 →</a></p>
+        <details class="lb-glossary-box" open>
+          <summary>📖 지표 뜻 (클릭해 접기)</summary>
+          <div class="lb-glossary">
+            <span><b>CAGR</b> 연복리수익률 — 매년 평균 몇 %씩 불었나 <em>(↑ 높을수록 좋음)</em></span>
+            <span><b>MDD</b> 최대낙폭 — 고점 대비 최악의 하락 <em>(0에 가까울수록 좋음)</em></span>
+            <span><b>변동성</b> 수익이 출렁이는 정도 <em>(↓ 작을수록 안정적)</em></span>
+            <span><b>Sharpe</b> = 연수익 ÷ 연변동성 — 출렁임 1단위당 수익(효율) <em>(↑)</em></span>
+            <span><b>Sortino</b> = Sharpe와 같되 <em>하락</em> 변동만 위험으로 봄 <em>(↑)</em></span>
+            <span><b>Calmar</b> = CAGR ÷ |MDD| — 낙폭 1단위당 수익 <em>(↑)</em></span>
+          </div>
+        </details>
+        <details class="intro"><summary>ℹ️ 표 사용법</summary>
+        <p class="lb-hint">🔀 <strong>열 제목(CAGR · MDD · Sharpe · Sortino · Calmar …)을 클릭</strong>하면 그 지표 기준으로 정렬됩니다(<span class="sort-ind">↕</span> 표시된 열 전부 가능). <strong>행을 클릭</strong>하면 전체 백테스트로 이동하고, <strong>맨 앞 체크박스</strong>로 여러 개를 골라 한 화면에서 겹쳐 볼 수 있습니다. <strong>기간</strong>을 고르면 모든 전략을 같은 기간으로 다시 계산해 줄 세웁니다(적립식은 그 기간에만 매달 넣었다고 다시 적립). <strong>🌐 전체 합쳐 보기</strong>는 영역을 한 줄로 세웁니다 — 거치식 기준(CAGR)과 적립식 기준(모든 전략에 매달 같은 금액 · XIRR) 중 고르세요.</p>
+        </details>
+        <!-- 영역 탭(2026-12-03 사용자 요청: 탭이 나뉜 느낌이 안 든다 → 폴더 탭 + 아래 패널이 한 덩어리로 붙게) -->
+        <div id="reco-lb-area" class="lb-tabs" role="tablist" aria-label="랭킹 영역">
+          <button type="button" role="tab" data-area="alloc" class="active" aria-selected="true"><span class="lb-tab-ic" aria-hidden="true">📊</span>자산배분</button>
+          <button type="button" role="tab" data-area="stock" aria-selected="false"><span class="lb-tab-ic" aria-hidden="true">📈</span>주식 · 레버리지</button>
+          <button type="button" role="tab" data-area="coin" aria-selected="false"><span class="lb-tab-ic" aria-hidden="true">🪙</span>코인</button>
+          <button type="button" role="tab" data-area="dca" aria-selected="false"><span class="lb-tab-ic" aria-hidden="true">💰</span>적립식 <span class="lb-tab-sub">매달 같은 금액</span></button>
+          <!-- 합쳐 보기(2026-12-03 사용자 요청: 모두 합친 전략에서 어떤 것이 가장 좋은지) — 영역 탭은 그대로 두고 하나 더 -->
+          <button type="button" role="tab" data-area="all" aria-selected="false" class="lb-tab-all"><span class="lb-tab-ic" aria-hidden="true">🌐</span>전체 합쳐 보기</button>
+        </div>
+        <div class="lb-tabpanel" role="tabpanel">
+        <h3 class="lb-tab-title" id="lb-tab-title"></h3>
+        <p class="period-note hidden" id="reco-lb-dca-note"></p>
+        <div id="reco-lb">
+          <!-- 🌐 합쳐 보기 전용 — 돈 넣는 방식(거치식 CAGR ↔ 적립식 XIRR 은 다른 잣대라 하나로 맞춰야 한 줄에 세울 수 있다) -->
+          <div class="lb-basis hidden" id="lb-basis-row">
+            <div class="bt-controls">
+              <span class="muted">돈 넣는 방식</span>
+              <div id="lb-basis" class="bt-toggle" role="group" aria-label="돈 넣는 방식"><button type="button" data-basis="lump" class="active" aria-pressed="true">거치식 — 처음에 한 번에</button><button type="button" data-basis="dca" aria-pressed="false">적립식 — 매달 같은 금액</button></div>
+              <label class="lb-coin-label"><input type="checkbox" id="lb-coin" /> 코인 포함</label>
+            </div>
+            <p class="period-note" id="lb-basis-note"></p>
+          </div>
+          <!-- 기간(2026-12-03): '전체' = 전략마다 자기 전체 기간(미리 계산한 값, 1972-01 전은 자름). 기간을 고르면 그 구간을 다 덮는 전략만 다시 계산(web/lbperiod.js).
+               위기 직전부터(#lb-event, app.js LB_EVENTS) = 고점 직전 달 말 ~ 최신. -->
+          <div class="bt-controls lb-period" id="lb-period">
+            <span class="muted">기간</span>
+            <div id="lb-period-presets" class="bt-toggle"><button type="button" data-py="0" class="active" title="전략마다 자기 전체 기간 — 1972년 전부터 자료가 있는 전략은 1972-01부터">전체</button><button type="button" data-py="3">최근 3년</button><button type="button" data-py="5">5년</button><button type="button" data-py="10">10년</button><button type="button" data-py="20">20년</button></div>
+            <select id="lb-event" aria-label="위기 직전부터 지금까지"><option value="">위기 직전부터…</option></select>
+            <label>시작 <input type="date" id="lb-start" /></label>
+            <label>종료 <input type="date" id="lb-end" /></label>
+          </div>
+          <p class="period-note lb-period-note" id="lb-period-note"></p>
+          <div class="bt-controls">
+            <span class="muted">통화</span>
+            <div id="reco-lb-ccy" class="bt-toggle"><button type="button" data-ccy="krw" class="active">원화</button><button type="button" data-ccy="usd">달러</button></div>
+            <label>분류 <select id="reco-lb-cat"></select></label>
+            <div id="reco-lb-var" class="bt-toggle" title="정적 배분은 프리셋마다 밴드(20%/OFF) × 200일선(MA200) 4변형 — 기본은 밴드 OFF·MA200 없음만"><button type="button" data-var="band" aria-pressed="false">밴드 포함</button><button type="button" data-var="ma" aria-pressed="false">MA200 포함</button></div>
+            <span class="muted" id="reco-lb-rebal-label">주기</span>
+            <div id="reco-lb-rebal" class="bt-toggle" title="정적 배분 리밸런싱 주기 — 분기(연 4회) · 반기(연 2회). 동적 전략은 주기와 무관하게 늘 표시"><button type="button" data-rv="quarterly">분기</button><button type="button" data-rv="semiannual">반기</button><button type="button" data-rv="both">둘 다</button></div>
+            <span id="reco-lb-count" class="muted"></span>
+          </div>
+          <!-- 골라서 비교 — 선택은 지금 표에 보이는 전략만(탭을 바꾸거나 다른 화면에 다녀오면 비운다 — 2026-12-03). -->
+          <div id="lb-selbar" class="lb-selbar">
+            <span id="lb-sel-text" class="muted">비교할 전략을 체크하세요 (최대 6개)</span>
+            <label class="lb-sel-common" id="lb-common-label"><input type="checkbox" id="lb-common" checked /> 공통 구간으로 맞추기</label>
+            <span class="lb-common-win" id="lb-common-win"></span>
+            <button type="button" id="lb-use-common" class="lb-clear hidden" title="랭킹 전체를 이 공통 구간으로 다시 계산">이 구간으로 순위 보기</button>
+            <button type="button" id="lb-compare" disabled>선택 비교하기 →</button>
+            <button type="button" id="lb-clear" class="lb-clear" disabled>선택 해제</button>
+          </div>
+          <!-- 적립식 '선택 비교하기'(2026-12-03) — 화면을 옮기지 않고 여기에 '매달 넣었을 때 평가액'을 겹친다(web/app.js _lbDcaCmpSync) -->
+          <div id="lb-dca-cmp" class="lb-dca-cmp hidden">
+            <div class="lb-dca-cmp-head"><span id="lb-dca-cmp-title"></span><button type="button" id="lb-dca-cmp-close" class="lb-clear">닫기</button></div>
+            <div id="lb-dca-cmp-chart" class="chart"></div>
+            <div class="lb-wrap"><table id="lb-dca-cmp-table" class="lb-table"></table></div>
+          </div>
+          <div id="reco-lb-scatter" class="chart"></div>
+          <p class="period-note lb-scatter-note">점 하나 = 아래 표에 보이는 전략 하나(통화·분류·변형·주기 필터 그대로). 점에 올리면 이름·지표가 보이고,
+            <strong>점을 누르면 비교할 전략으로 선택</strong>됩니다(표의 체크박스와 같음 — 고른 전략은 이름이 붙습니다).</p>
+          <div class="lb-wrap"><table id="reco-lb-table" class="lb-table"></table></div>
+          <details class="intro"><summary>⚠️ 읽기 전 주의</summary>
+        <p class="period-note">⚠️ 코인·레버리지 전략은 지표가 높아도 <strong>낙폭(MDD)이 −50%대 이상</strong>일 수 있습니다. 전략마다 검증 기간이 다르니(전기간 기준) 같은 기간·같은 분류끼리 비교하세요.
+          부동산은 기준이 달라 이 표에서 제외했습니다. 적립식 탭은 돈이 매달 들어오므로 CAGR 대신 <strong>세후 XIRR</strong>(금액가중 수익률)로 줄 세웁니다. 거치식 CAGR 과 적립식 XIRR 은 같은 자산이라도 숫자가 달라 한 줄에 세울 수 없습니다 — 합쳐 보기의 <strong>적립식 기준</strong>은 거치식 전략에도 매달 넣었다고 보고 같은 XIRR 로 맞춥니다.</p>
+        </details>
+        </div>
+        </div><!-- /.lb-tabpanel -->
+      </section>
+    </div>
+
+    <!-- 📖 초보자 가이드 (순수 정적 콘텐츠 — 용어·자산배분·전략·사용법) -->
+    <div id="guide-section" class="hidden">
+      <section class="panel">
+        <h2>초보자를 위한 설명 <span class="muted">(용어 · 자산배분 · 전략 · 사용법)</span></h2>
+        <p class="period-note">투자가 처음이거나 “퀀트 백테스트”가 낯설어도 괜찮습니다. 아래 순서대로 읽으면 이 대시보드의 차트와 표를 스스로 해석할 수 있습니다 — <strong>① 기초 용어 → ② 지표 읽는 법 → ③ 왜 자산배분인가 → ④ 전략 분류 → ⑤ 도구·지표 → ⑥ 백테스트의 한계 → ⑦ 대시보드 사용법 → ⑧ 면책·체크리스트</strong>.</p>
+        <details class="theory" open>
+          <summary>💡 이 대시보드는 뭐예요? (1분 요약)</summary>
+          <div class="theory-body">
+            <p>과거의 실제 가격 데이터로 <strong>“이런 규칙으로 투자했다면 결과가 어땠을까?”</strong>를 미리 계산해 둔 <strong>백테스트 결과 탐색 도구</strong>입니다. 주식 · 자산배분 · 코인 · 부동산 전략을 같은 잣대(수익 · 위험 지표)로 비교할 수 있어요.</p>
+            <p>화면 위쪽 <em>영역 → 분류 → 전략/프리셋</em>을 고르면 그 전략의 수익곡선과 성과표가 나타납니다. 숫자가 처음엔 낯설어도 아래 용어·지표 설명을 보면 금방 익숙해집니다.</p>
+            <p><strong>꼭 기억할 점:</strong> 모든 숫자는 <em>과거</em> 기록이며 미래 수익을 보장하지 않습니다. 특정 종목·전략을 권유하는 것이 아니라 공부와 비교를 돕는 교육·연구용 자료입니다.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>① 기초 용어</h2>
+        <p class="period-note">가장 자주 나오는 말들입니다. 뜻만 알아도 화면이 훨씬 잘 읽힙니다.</p>
+        <ul class="guide-terms">
+          <li><strong>퀀트(Quant)</strong> — 감(感)이나 뉴스가 아니라 <em>정해진 규칙·숫자</em>로 사고파는 투자 방식. 이 사이트의 모든 전략은 규칙이 명확합니다.</li>
+          <li><strong>백테스트</strong> — 그 규칙을 <em>과거 데이터</em>에 적용해 “그때 그렇게 했다면” 성과를 시뮬레이션하는 것.</li>
+          <li><strong>수익곡선(NAV)</strong> — 1로 시작한 투자금이 시간에 따라 몇 배가 됐는지 그린 선. 위로 갈수록 좋습니다.</li>
+          <li><strong>리밸런싱(Rebalancing)</strong> — 시간이 지나 흐트러진 자산 비중을 <em>목표 비중으로 되돌리는</em> 것(예: 분기마다). 비싸진 건 팔고 싸진 건 사게 되어 자동 “고점 매도·저점 매수” 효과가 납니다.</li>
+          <li><strong>분산투자</strong> — 한 곳에 몰지 않고 여러 자산에 나눠 담는 것. 서로 다르게 움직이는(상관이 낮은) 자산을 섞으면 전체 <em>위험이 줄어듭니다</em>.</li>
+          <li><strong>모멘텀(Momentum)</strong> — “오르던 게 더 오른다”는 경향. 최근 수익이 좋은 자산을 골라 따라가는 전략의 근거.</li>
+          <li><strong>추세추종 · 이동평균선(200일)</strong> — 가격이 최근 <em>200일 평균선 위</em>면 상승추세로 보고 보유, 아래로 내려오면 현금으로 피하는 방식. 큰 하락을 줄이는 대표적 위험 관리.</li>
+          <li><strong>듀얼모멘텀</strong> — 두 단계로 거릅니다 — ① 여러 자산 중 <em>가장 센 것</em>을 고르고(상대 모멘텀) ② 그것마저 하락세면 <em>안전자산으로 대피</em>(절대 모멘텀).</li>
+          <li><strong>안전자산 · 카나리아(canary) 자산</strong> — 채권·현금처럼 위기에 버티는 자산이 안전자산. 카나리아는 위험을 미리 알려주는 신호용 자산(예: 신흥국·종합채권)으로, 이들이 약해지면 방어 모드로 전환합니다.</li>
+          <li><strong>레버리지(Leverage)</strong> — 빚이나 파생으로 <em>수익·손실을 N배</em>로 키우는 것(예: 3배 ETF). 오를 땐 좋지만 횡보·하락장에선 <strong>변동성 끌림(복리 감쇠)</strong>으로 손실이 더 커질 수 있어 “양날의 검”입니다.</li>
+          <li><strong>DCA(정액적립식)</strong> — 매달 같은 금액을 꾸준히 사 모으는 방식. 진입 시점을 분산해 타이밍 부담을 줄입니다.</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>② 수익 · 위험 지표 읽는 법</h2>
+        <p class="period-note">성과표에 나오는 숫자들의 뜻입니다. <strong>수익만큼 위험(낙폭)도 같이</strong> 보는 게 핵심입니다.</p>
+        <div class="ext-cards">
+          <div class="ext-card"><div class="lab">CAGR · 연복리수익률</div><div class="val">↑ 높을수록</div><div class="sub">매년 평균 몇 % 복리로 불었나. 대표 수익 지표.</div></div>
+          <div class="ext-card"><div class="lab">총수익</div><div class="val">↑ 높을수록</div><div class="sub">전체 기간 누적 수익률(원금 대비 몇 배).</div></div>
+          <div class="ext-card"><div class="lab">MDD · 최대낙폭</div><div class="val">↓ 작을수록</div><div class="sub">고점 대비 최악의 하락폭. −50%면 반토막 — 버틸 수 있는 수준인지 꼭 확인.</div></div>
+          <div class="ext-card"><div class="lab">변동성</div><div class="val">↓ 작을수록</div><div class="sub">수익이 출렁이는 정도(연환산 표준편차).</div></div>
+          <div class="ext-card"><div class="lab">샤프(Sharpe)</div><div class="val">↑ 높을수록</div><div class="sub">위험 1단위당 초과수익 = (수익−무위험)/변동성. 효율성 지표.</div></div>
+          <div class="ext-card"><div class="lab">소르티노(Sortino)</div><div class="val">↑ 높을수록</div><div class="sub">샤프와 비슷하나 <em>하락 변동성</em>만 위험으로 봄.</div></div>
+          <div class="ext-card"><div class="lab">칼마(Calmar)</div><div class="val">↑ 높을수록</div><div class="sub">CAGR ÷ |MDD|. 낙폭 대비 수익 효율.</div></div>
+          <div class="ext-card"><div class="lab">승률</div><div class="val">참고</div><div class="sub">수익이 플러스였던 달의 비율.</div></div>
+          <div class="ext-card"><div class="lab">회전율</div><div class="val">참고</div><div class="sub">얼마나 자주 사고파나(연간). 높을수록 비용↑.</div></div>
+        </div>
+        <details class="theory">
+          <summary>💡 수익률이 두 개(TWR vs XIRR)인 이유</summary>
+          <div class="theory-body">
+            <p><strong>TWR(시간가중수익률)</strong> = 수익곡선의 기울기. 입·출금 영향을 뺀 <em>전략 자체의 성과</em>라서 전략끼리 비교할 때 씁니다.</p>
+            <p><strong>XIRR(현금흐름수익률)</strong> = 매달 적립한 돈의 시점까지 반영한 <em>내 실제 연환산 수익률</em>. 적립식(DCA) 결과를 볼 때 의미가 있습니다.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel">
+        <h2>③ 왜 자산배분이 필요한가</h2>
+        <p class="period-note">“무엇을 살까”보다 “어떻게 나눠 담을까”가 장기 성과의 대부분을 좌우합니다.</p>
+        <h3>분산은 거의 유일한 ‘공짜 점심’</h3>
+        <p>서로 다르게 움직이는 자산(주식·채권·금 등)을 섞으면, 한쪽이 빠질 때 다른 쪽이 버텨 <strong>수익을 크게 희생하지 않고도 낙폭(MDD)과 변동성을 줄일</strong> 수 있습니다. 자산 간 상관이 낮을수록 이 효과가 큽니다.</p>
+        <h3>왜 ‘한 종목 몰빵’이 위험한가</h3>
+        <p>한 자산에 전부 넣으면 그게 −50% 빠질 때 내 자산도 반토막이고, 원금 회복에는 +100%가 필요합니다. 분산은 이런 치명적 낙폭을 완화해 <strong>오래 버티며 복리를 누리게</strong> 해 줍니다.</p>
+        <h3>정적 배분 vs 동적 배분</h3>
+        <p><strong>정적 배분</strong>은 비중을 고정하고 주기적으로 리밸런싱만 합니다(단순·견고). <strong>동적 배분</strong>은 시장 신호(모멘텀·추세)에 따라 비중을 바꿔 하락을 더 피하려 합니다(정교하지만 신호에 민감). 둘 다 장단이 있어 이 사이트에서 직접 비교할 수 있습니다.</p>
+        <h3>눈으로 보기 — 실제 비교 (1997~)</h3>
+        <p><strong>S&amp;P 500</strong>(미국 주식 한 곳, 빨강)과 이 사이트의 <strong>정적 ‘균형’ 자산배분</strong>(주식·채권·금 등으로 분산, 파랑)을 1997년부터 같은 기간 비교한 <strong>실제 백테스트</strong>입니다(USD 기준). 분산한 쪽은 <strong>훨씬 덜 출렁이고 낙폭도 작은데, 최종 수익은 오히려 비슷하거나 더 높습니다</strong> — 큰 폭락(2000·2008)을 덜 맞아 복리가 덜 깨진 덕입니다. <span class="muted">(아래 수치는 현재 배포 데이터 기준 자동 계산)</span></p>
+        <div id="guide-alloc-chart" class="chart" style="height:340px;margin-top:0.5rem"></div>
+        <p class="period-note" id="guide-alloc-stats"></p>
+        <div class="guide-note">👉 <strong>자산배분 → 정량분석</strong> 탭의 “효율적 프론티어”에서, 자산을 섞을수록 위험 대비 수익이 어떻게 좋아지는지 <strong>실제 데이터</strong>로 확인해 보세요.</div>
+      </section>
+
+      <section class="panel">
+        <h2>④ 전략 분류 — 개요와 대표 예시</h2>
+        <p class="period-note">대시보드의 전략은 크게 아래로 나뉩니다. 각 분류의 성격을 알면 “어디서 무엇을 비교할지” 감이 잡힙니다. (상단 <em>영역</em> 탭과 대응)</p>
+
+        <div class="guide-cat">
+          <h3>🟦 정적 자산배분</h3>
+          <p>고정 비중을 정해 두고 주기적으로 리밸런싱(+표류 밴드)만 하는 가장 단순·견고한 방식. <span class="muted">대표 예: 올웨더풍, US 60/40(주식·채권), 영구 포트폴리오.</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🟪 동적 자산배분</h3>
+          <p>모멘텀·추세 신호에 따라 매달 비중을 바꿔 하락장을 피하려는 방식. <span class="muted">대표 예: GEM(글로벌 듀얼모멘텀), BAA(Bold Asset Allocation), 한미 6개월 모멘텀(강환국).</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🟩 모멘텀 · 레버리지 (주식)</h3>
+          <p>개별 시장의 추세를 타거나 레버리지로 수익을 키우는 전략. <span class="muted">대표 예: 한국 대형주 모멘텀, QQQ 200일선 추세추종, LRS(레버리지 로테이션), HFEA(UPRO/TMF 55:45).</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🟨 최적 레버리지 (정량분석)</h3>
+          <p>레버리지 배수를 0~5배까지 훑어 <em>연복리수익(CAGR)·샤프가 가장 높아지는 배수</em>를 찾고, 이동평균·절대모멘텀 필터로 낙폭을 방어하는 분석. <span class="muted">⚠️ 레버리지는 양날의 검 — 변동성 끌림 때문에 “많이 키울수록 좋다”가 아닙니다.</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🪙 코인</h3>
+          <p>BTC·ETH·XRP를 추세·밸류 지표로 매매하는 전략. <span class="muted">대표 예: 골든/데드 크로스, 메이어 멀티플, 파이 사이클 탑. ⚠️ 변동성이 주식보다 훨씬 큽니다.</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🏠 부동산</h3>
+          <p>한국 아파트 지수(KB·한국부동산원·국토부 실거래)로 보는 전략. <span class="muted">대표 예: 매매 매수후보유, 갭투자(전세 레버리지), 지역 모멘텀 로테이션. 취득세·중개·보유세·양도세를 차감하며, 월간·비유동 자료라 변동성 해석에 주의.</span></p>
+        </div>
+        <div class="guide-note">👉 마음에 드는 분류가 보이면 상단 <strong>영역</strong> 탭에서 그 분류로 들어가 기간·통화를 바꿔 가며 직접 백테스트해 보세요.</div>
+      </section>
+
+      <section class="panel">
+        <h2>⑤ 도구·지표 — 계산기와 시장 지표</h2>
+        <p class="period-note">‘도구·지표’ 영역에는 백테스트가 아닌 보조 도구들이 있습니다. 각각 무엇에 쓰는지 짧게 정리합니다.</p>
+        <div class="guide-cat">
+          <h3>🏝️ 낙원계산기 <span class="muted">(은퇴·경제적 자유)</span></h3>
+          <p>지금 자산·매달 저축·기대수익·물가를 넣으면 <strong>몇 년 뒤 얼마가 되고, 그 돈으로 매달 얼마를 쓸 수 있는지</strong>를 계산합니다. <span class="muted">‘결정론’은 단일 시나리오, ‘몬테카를로’는 수천 가지 미래를 굴려 <strong>은퇴 후 돈이 안 마를 확률(생존율)</strong>까지 보여줍니다.</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>😱 시장 심리 <span class="muted">(공포·탐욕·변동성·김프)</span></h3>
+          <p>지금 시장이 공포인지 탐욕인지 보는 종합 지표 — VIX(변동성 지수), 달러 인덱스(DXY), 금/은 비율, 코인 공포탐욕·김치프리미엄 등. <span class="muted">⚠️ 매매의 단일 근거로 쓰지 말고 ‘분위기 참고용’으로. 극단값은 추세 반전 신호가 되기도 하지만 항상 맞진 않습니다.</span></p>
+        </div>
+        <div class="guide-cat">
+          <h3>🚨 추세 경보 <span class="muted">(천장·재진입 신호)</span></h3>
+          <p>오닐·미너비니·와인스타인의 ‘천장(클라이맥스 톱)’ 이론을 6개 신호로 점검합니다 — 단기 급등·거래량 폭증·이동평균선과의 비정상 이격 등이 동시에 켜지면 <strong>과열(매도·감축) 경고</strong>, 반대로 바닥에서 새 상승 추세가 시작되는 <strong>재진입(매수) 신호</strong>도 함께 봅니다.</p>
+        </div>
+        <div class="guide-cat">
+          <h3>🔍 데이터 정확도 <span class="muted">(프록시 출처·신뢰도)</span></h3>
+          <p>오래된 자산은 실제 ETF가 없어 <strong>비슷한 지수로 대체(프록시)</strong>해 옛 구간을 이어붙입니다. 자산별로 어떤 데이터를 썼고 얼마나 믿을 만한지 등급으로 정리 — <span class="muted">백테스트 숫자를 얼마나 곧이곧대로 받아들일지 판단하는 데 중요합니다(특히 위험지표는 보수적으로).</span></p>
+        </div>
+        <div class="guide-note">👉 위 도구들은 상단 <strong>도구·지표</strong> 영역에 있습니다. (※ ‘정량분석 · 최적 레버리지’는 <strong>자산배분</strong> 영역에 있으며 ④의 설명을 참고하세요.)</div>
+      </section>
+
+      <section class="panel">
+        <h2>⑥ 백테스트란, 그리고 한계</h2>
+        <p class="period-note">백테스트는 강력한 학습 도구지만, 결과를 그대로 미래에 대입하면 위험합니다.</p>
+        <ul class="guide-terms">
+          <li><strong>과최적화(curve fitting)</strong> — 과거에 “딱 맞게” 다듬은 규칙은 미래에 잘 안 맞습니다. 너무 화려한 과거 성과는 의심하세요.</li>
+          <li><strong>생존편향</strong> — 사라진(상장폐지된) 종목·전략을 빼고 보면 성과가 부풀려집니다.</li>
+          <li><strong>과거 ≠ 미래</strong> — 시장 환경(금리·인플레이션 등)이 바뀌면 과거에 통한 규칙이 무력화될 수 있습니다(예: 2022년 채권·레버리지).</li>
+          <li><strong>비용·세금·슬리피지</strong> — 수수료·세금·체결 미끄러짐은 실제 수익을 갉아먹습니다. 이 사이트는 가능한 한 반영하지만 현실은 더 복잡합니다.</li>
+          <li><strong>데이터 평활</strong> — 부동산처럼 월간·평활된 지수는 변동성·샤프가 실제보다 좋아 보일 수 있습니다.</li>
+          <li><strong>월말 데이터 해상도</strong> — 자산배분·모멘텀 전략은 대부분 <strong>월말 종가</strong>로 계산됩니다(금·원자재·딥히스토리 지수는 애초에 월간 데이터). 그래서 한 달 안에 급락 후 반등한 구간은 <strong>MDD·변동성이 실제 장중보다 축소</strong>됩니다 — 예: 코로나(2020-03) S&amp;P 500은 <strong>장중 −34%</strong>였지만 월말 기준으론 <strong>−20%</strong>로만 잡힙니다(반대로 2008년처럼 수개월에 걸친 하락은 월말로도 거의 그대로 잡힘). 코인 전략은 일별(日) 데이터라 이 축소가 작습니다.</li>
+        </ul>
+        <p>그래서 절대 수치 한 줄에 매달리기보다 <strong>여러 전략을 같은 기간·같은 잣대로 ‘상대 비교’</strong>하고, <strong>낙폭을 내가 버틸 수 있는지</strong>를 함께 보는 것이 바른 사용법입니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2>⑦ 대시보드 사용법</h2>
+        <ul class="guide-terms">
+          <li><strong>영역 → 분류 → 전략/프리셋</strong> — 위에서부터 좁혀 갑니다. 영역은 큰 갈래(자산배분·주식·코인·부동산·도구), 분류·전략은 그 안의 세부 선택.</li>
+          <li><strong>통화(원화/달러)</strong> — 같은 전략을 원화·달러 기준으로 전환해 환율 효과까지 봅니다.</li>
+          <li><strong>기간</strong> — 3년/5년/10년/전체 또는 시작·종료일로 구간을 바꾸면 그 구간 성과로 다시 계산됩니다.</li>
+          <li><strong>로그 스케일</strong> — 수익곡선 세로축을 로그로 — 장기간 복리 성장을 한눈에 비교할 때 켜세요.</li>
+          <li><strong>차트 3종</strong> — <em>수익곡선</em>(얼마나 불었나) · <em>낙폭(drawdown)</em>(고점 대비 얼마나 빠졌나) · <em>연간수익률</em>(해마다 +/−). 셋을 함께 보면 위험·수익이 입체적으로 보입니다.</li>
+          <li><strong>리밸런싱·밴드·200일선 필터</strong> — 정적 배분에서 주기·표류 밴드·추세 필터를 바꾸면 즉석 재계산됩니다(실험용).</li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h2>⑧ 투자 면책 · 시작 전 체크리스트</h2>
+        <p class="tool-disclaimer">⚠️ 이 자료는 <strong>교육·연구 목적</strong>이며 특정 상품·전략의 매수·매도를 권유하지 않습니다. 모든 백테스트는 과거 기록일 뿐 <strong>미래 수익을 보장하지 않으며</strong>, 투자 손실의 책임은 본인에게 있습니다.</p>
+        <h3>시작하기 전, 스스로 확인</h3>
+        <ul class="guide-terms">
+          <li>한 자산에 몰지 않고 <strong>충분히 분산</strong>했는가?</li>
+          <li>최소 수년 이상 <strong>장기 관점</strong>으로 접근하는가?</li>
+          <li>이 전략의 <strong>최대낙폭(MDD)을 실제로 버틸 수 있는가</strong>? (−50%면 반토막)</li>
+          <li>레버리지·코인 등 <strong>고위험 전략</strong>의 변동성을 이해했는가?</li>
+          <li><strong>수수료·세금</strong>이 실제 수익을 얼마나 줄이는지 따져 봤는가?</li>
+          <li>지금 결정이 <strong>과거 성과에 홀린 것</strong>은 아닌가? (과최적화 경계)</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- 도구·지표: 낙원계산기 (순수 클라이언트 — keep-ones.me 참고) -->
+    <div id="paradise-section" class="hidden">
+      <section class="panel">
+        <h2>낙원계산기 <span class="muted">(은퇴·경제적 자유)</span></h2>
+        <p class="period-note">복리 성장 + 인플레이션 반영 모델.
+          <a href="https://keep-ones.me/#/paradise-calculator2" target="_blank" rel="noopener">keep-ones.me 낙원계산기</a>를 참고했습니다.</p>
+        <div id="para-mode" class="bt-toggle" style="margin-bottom:.6rem">
+          <button type="button" data-mode="det" class="active">결정론 (단일값)</button>
+          <button type="button" data-mode="mc">몬테카를로 (분포·생존율)</button>
+        </div>
+        <div class="pg-controls">
+          <label>보유 자산(원) <input type="text" inputmode="numeric" id="para-asset" value="0" /></label>
+          <label>연간 저축(원) <input type="text" inputmode="numeric" id="para-save" value="18,000,000" />
+            <small class="pg-hint" id="para-save-hint"></small></label>
+          <label>은퇴까지/기간(년) <input type="number" id="para-years" value="20" min="1" /></label>
+          <label>명목 수익률(%) <input type="number" id="para-nom" value="10" step="0.5" /></label>
+          <label>인플레이션(%) <input type="number" id="para-infl" value="2.5" step="0.5" /></label>
+          <label>저축 시점 <select id="para-timing">
+            <option value="begin">연초(기본)</option>
+            <option value="end">연말</option></select></label>
+        </div>
+
+        <div id="para-det">
+          <div id="para-results" class="ext-cards"></div>
+          <div class="tool-explain">
+            <p><strong>공식</strong> <code>자산 × (1+r)^n + 저축 × D × ((1+r)^n − (1+i)^n) / (r − i)</code></p>
+            <p><strong>저축 시점</strong> <code>연초</code>면 그 해 저축이 1년치 수익을 더 받아 <code>D = (1+r)</code>(annuity-due), <code>연말</code>이면 <code>D = 1</code>.</p>
+            <p><strong>전제</strong> 저축액은 오늘 가치 기준이며 매년 인플레이션만큼 증가.</p>
+            <p><strong>월 수입</strong> <code>오늘 가치 환산 자산 × ((1+r)/(1+i) − 1) / 12</code> (r=명목수익률, i=인플레이션, n=연차)</p>
+          </div>
+          <div id="para-chart" class="chart" style="height:360px;margin-top:0.8rem"></div>
+          <p class="period-note">자산 성장 = 시작 자산이 복리로 불어난 부분 · 저축 누적 = 매년 물가만큼 늘린 저축액 + 그 복리.</p>
+        </div>
+
+        <div id="para-mc" class="hidden">
+          <div class="pg-controls">
+            <label>은퇴 후 인출 기간(년) <input type="number" id="mc-wyears" value="30" min="0" /></label>
+            <label>연 인출액(원) <input type="text" inputmode="numeric" id="mc-withdraw" value="24,000,000" />
+              <small class="pg-hint">오늘 가치 → 매년 인플레만큼 증가</small></label>
+            <label>경로 수 <input type="number" id="mc-paths" value="2000" min="200" max="5000" step="500" /></label>
+            <label>수익 분포 <select id="mc-src">
+              <option value="param">모수 (정규: 명목수익·변동성)</option>
+              <option value="boot">부트스트랩 (전략 과거 월수익)</option></select></label>
+            <label>변동성(%) <input type="number" id="mc-sigma" value="15" step="1" /></label>
+            <label id="mc-strat-wrap" class="hidden">부트스트랩 전략 <select id="mc-strat"></select></label>
+          </div>
+          <div id="mc-cards" class="ext-cards"></div>
+          <div id="mc-fan" class="chart" style="height:380px;margin-top:0.6rem"></div>
+          <div class="tool-explain">
+            <p><strong>2단계 모델</strong> ① <strong>축적</strong>(은퇴까지/기간 동안 보유자산 + 연간저축을 무작위 수익으로 불림) → ② <strong>인출</strong>(은퇴 후 인출 기간 동안 매월 수익 적용 후 연 인출액을 인플레만큼 늘려 빼냄). 수천 경로를 돌립니다.</p>
+            <p><strong>자금 생존율</strong> = 인출 단계에서 고갈하지 않은 경로 비율. <strong>은퇴 시점 자산(p50)</strong> = 축적 결과 중앙값(저축+수익 반영). 잔액 백분위(p10·중앙·p90)는 팬차트로.</p>
+            <p><strong>모수</strong> = 명목수익률을 평균, 입력 변동성을 표준편차로 한 정규분포. <strong>부트스트랩</strong> = 선택 전략의 과거 월수익을 복원추출(시드 고정).</p>
+          </div>
+          <p class="tool-disclaimer">⚠️ 과거 분포·정규 근사는 미래를 보장하지 않으며, 수익 시퀀스 위험(초기 폭락)·꼬리위험을 과소평가할 수 있습니다.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- 도구·지표: 시장 심리 (일일 갱신) -->
+    <div id="sentiment-section" class="hidden">
+      <section class="panel">
+        <h2>시장 심리 <span class="muted">(공포·탐욕·변동성·김프)</span></h2>
+        <p class="period-note">시장 참여자들의 공포·탐욕·변동성을 측정한 종합 지표. 주제별 탭으로 나눠 봅니다 — VIX·달러 인덱스(DXY)·금/은 비율은 <strong>5년 추세 차트</strong>, 김프·CNN 공포탐욕은 현재값 카드. 매일 갱신(빌드타임).</p>
+        <div id="senti-subtabs" class="bt-toggle" style="margin-bottom:1rem">
+          <button type="button" data-view="us" class="active">미국 증시</button>
+          <button type="button" data-view="fx">달러·환율</button>
+          <button type="button" data-view="metal">귀금속</button>
+          <button type="button" data-view="coin">코인</button>
+        </div>
+        <div id="senti-us" class="senti-panel">
+          <div id="senti-fg-us"></div>
+          <div id="senti-cards-us" class="senti-cards"></div>
+          <div id="chart-vix" class="chart hidden" style="height:300px;margin-top:0.7rem"></div>
+        </div>
+        <div id="senti-fx" class="senti-panel hidden">
+          <div id="senti-cards-fx" class="senti-cards"></div>
+          <div id="chart-dxy" class="chart hidden" style="height:300px;margin-top:0.7rem"></div>
+        </div>
+        <div id="senti-metal" class="senti-panel hidden">
+          <div id="senti-cards-metal" class="senti-cards"></div>
+          <div id="chart-gsr" class="chart hidden" style="height:300px;margin-top:0.7rem"></div>
+          <div id="chart-metal" class="chart hidden" style="height:300px;margin-top:0.7rem"></div>
+        </div>
+        <div id="senti-coin" class="senti-panel hidden">
+          <div id="senti-fg-coin"></div>
+          <div id="senti-cards-coin" class="senti-cards"></div>
+          <div id="chart-crypto" class="chart hidden" style="height:280px;margin-top:0.7rem"></div>
+        </div>
+        <p id="senti-note" class="period-note"></p>
+        <p class="tool-disclaimer">⚠️ 시장 심리 지표는 참고용. 매수·매도 결정의 단일 근거로 사용 X. 역사적으로 극공포/극탐욕은 추세 반전 시그널이 되기도 하지만 100% 정확하진 않음.</p>
+      </section>
+    </div>
+
+    <!-- 도구·지표: 추세 경보 (일일 갱신) -->
+    <div id="trend-section" class="hidden">
+      <section class="panel">
+        <h2>추세 경보 <span class="muted">(climax-top 6신호)</span></h2>
+        <p class="period-note">윌리엄 오닐·마크 미너비니·스탠 와인스타인의 천장(클라이맥스 톱) 이론에서 도출한 6대 시그널로 주요 자산의 이상 추세를 점검. 빨간 신호 3개 이상이면 추세 이상으로 판정. <strong>②거래량·⑥30주선은 방향 무관</strong>이라 폭락 중인 자산도 잡힘 — <strong>①급등 부호</strong>로 상승 천장(+)과 하락 패닉(−)을 구분하세요.</p>
+        <p id="trend-meta" class="period-note"></p>
+        <h3 class="trend-sub">🚨 천장 (매도/감축 신호) <span class="muted">— 빨강 3개+ = 천장 가능성</span></h3>
+        <div class="table-wrap"><table id="trend-table" class="diag-table"></table></div>
+        <h3 class="trend-sub">🔄 재진입 (매수/추가 신호) <span class="muted">— 초록 3개+ = Stage-2 진입 영역</span></h3>
+        <p class="period-note">하락이 끝나고 새 상승 추세가 시작되는 시점을 6신호로 감지. 각 신호는 “전환 구간”으로 한정해 <strong>이미 한참 오른 종목은 🔴</strong>(천장 신호와 동시에 켜지지 않도록).</p>
+        <div class="table-wrap"><table id="trend-reentry-table" class="diag-table"></table></div>
+
+        <details class="theory">
+          <summary>👨‍🏫 거장들이 정의한 천장(클라이맥스 톱)</summary>
+          <div class="theory-body">
+            <h4>William J. O'Neil <span class="muted">(1933–2023)</span></h4>
+            <p class="muted">IBD(Investor's Business Daily) 창립자 · CAN SLIM 시스템 창시자 · 『How to Make Money in Stocks』(1988)</p>
+            <p>성장주 천장의 원형으로 <strong>클라이맥스 런(Climax Run)</strong>을 정의. 장기 상승 끝 마지막 1~3주간 종가 기준 25~50%로 가속 급등 + 사상 최대 거래량 + 추격 매수가 사라지는 <em>churning(휘저음)</em>·<em>stalling</em>·<em>exhaustion gap</em> 같은 분산 패턴이 동시에 발생한다고 봤음. <strong>분산일(Distribution Day)</strong> 카운트 개념도 그의 발명. <span class="muted">→ 관련 신호: ①급등·②거래량·④갭반전</span></p>
+            <h4>Mark Minervini <span class="muted">(1965–)</span></h4>
+            <p class="muted">1997 US Investing Champion · 『Trade Like a Stock Market Wizard』(2013)</p>
+            <p>오닐의 시스템을 정량 매매 규칙으로 정제. 핵심은 <strong>Trend Template</strong> — 정상 상승 추세라면 200일선이 우상향이고 가격이 <strong>50d MA &gt; 150d MA &gt; 200d MA</strong> 순으로 정렬돼야 한다는 조건. 200일선 대비 <strong>+70~100% 이상 이격</strong>되면 <em>blow-off top</em> 진입으로 보고 즉시 차익 실현 영역으로 분류. <span class="muted">→ 관련 신호: ⑤이격도·①급등 각도</span></p>
+            <h4>Stan Weinstein</h4>
+            <p class="muted">『Secrets for Profiting in Bull and Bear Markets』(1988) · The Professional Tape Reader 편집자</p>
+            <p><strong>4단계 사이클(Stage Analysis)</strong>의 원조. 모든 자산은 <strong>Stage 1(바닥 베이스) → 2(상승) → 3(천장 분산) → 4(하락)</strong>을 반복. <strong>30주 이동평균선(≈150 거래일)</strong>의 기울기·위치로 단계를 판정하며, 가격이 30주선을 깨고 30주선 자체가 우하향으로 돌면 <strong>Stage 3 → 4 전환 확정</strong>(상승추세 완전 종료). <span class="muted">→ 관련 신호: ⑥30주선</span></p>
+            <p class="theory-synth">세 이론은 시기·강조점이 조금씩 다르지만 핵심은 같음: <strong>“천장은 가속 + 거래량 + 이동평균선과의 비정상적 이격으로 미리 보인다.”</strong> 이 탭은 그 세 줄기를 6개 정량 시그널로 자동 점검합니다.</p>
+          </div>
+        </details>
+
+        <details class="theory">
+          <summary>📏 6신호 임계값 (정의 · 🔴🟡🟢)</summary>
+          <div class="table-wrap"><table class="diag-table sig-thresh">
+            <thead><tr><th class="name">신호</th><th>정의</th><th>🔴</th><th>🟡</th><th>🟢</th></tr></thead>
+            <tbody>
+              <tr><td class="name">①급등</td><td class="muted">3주(15거래일) 종가 변화율</td><td>≥25%</td><td>15~25%</td><td>&lt;15%</td></tr>
+              <tr><td class="name">②거래량</td><td class="muted">최근 5일 평균 / 이전 45일 평균</td><td>≥2.5×</td><td>1.5~2.5×</td><td>&lt;1.5×</td></tr>
+              <tr><td class="name">③연속상승</td><td class="muted">최근 10거래일 중 상승일 수</td><td>≥8</td><td>6~7</td><td>≤5</td></tr>
+              <tr><td class="name">④갭반전</td><td class="muted">갭상승 후 전일저가 이탈 횟수(10일)</td><td>≥2</td><td>1</td><td>0</td></tr>
+              <tr><td class="name">⑤MA200이격</td><td class="muted">200일선 대비 현재가 이격도</td><td>≥+70%</td><td>+30~70%</td><td>&lt;+30%</td></tr>
+              <tr><td class="name">⑥30주선</td><td class="muted">150일선 대비 위치(Stage 분석)</td><td>&lt;−2%</td><td>±2% 이내</td><td>&gt;+2%</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted" style="margin-top:.5rem">종합 경보 = 빨간 신호 개수(0개 🟢 안전 / 1~2개 🟡 주의 / 3개+ 🔴 경보).</p>
+        </details>
+
+        <details class="theory">
+          <summary>👨‍🏫 재진입 — 거장들의 Stage 2 정의</summary>
+          <div class="theory-body">
+            <h4>Stan Weinstein — Stage 1 → Stage 2 전환</h4>
+            <p>하락 종료(Stage 4) 후 횡보 베이스(Stage 1)에 들어감. 가격이 <strong>30주선 위로 다시 복귀</strong>하고 그 30주선 기울기가 <strong>우하향 → 평탄 → 우상향</strong>으로 바뀌면 <strong>Stage 2(상승) 진입 확정</strong>. 보통 breakout 당일 거래량이 증가하는 게 정상. <span class="muted">→ ①30주↗·②30주위·⑤거래량</span></p>
+            <h4>William O'Neil — Follow-Through Day</h4>
+            <p>하락장 반등 시도 후 <strong>4~7일째</strong> 주요 지수가 <strong>+1.25% 이상 상승 + 전일보다 거래량 증가</strong>를 동반하면 새 강세장 출발 신호. 그 이전엔 신규 매수 보류. IBD가 매일 FTD 발표. <span class="muted">→ ⑤거래량(breakout 검증)</span></p>
+            <h4>Mark Minervini — Trend Template 충족</h4>
+            <p>가장 보수적 매수 영역: <strong>가격 &gt; 50d &gt; 150d &gt; 200d</strong> 정렬, 200d MA 1개월 이상 우상향, 52주 고점 −25% 이내, 52주 저점 +30% 이상. 모두 충족 시 신규 진입 검토. <span class="muted">→ ④저점·⑥200d↗</span></p>
+            <p class="theory-synth">공통 핵심: <strong>“30주선이 바닥을 다지고 우상향 + 가격이 그 위로 breakout + 거래량 동반.”</strong> 재진입 6신호는 이 골격을 정량화했고, 상한을 둬 이미 오른 종목은 제외합니다.</p>
+          </div>
+        </details>
+
+        <details class="theory">
+          <summary>📏 재진입 6신호 임계값 (정의 · 🟢🟡🔴)</summary>
+          <div class="table-wrap"><table class="diag-table sig-thresh">
+            <thead><tr><th class="name">신호</th><th>정의</th><th>🟢</th><th>🟡</th><th>🔴</th></tr></thead>
+            <tbody>
+              <tr><td class="name">①30주↗</td><td class="muted">30주선(150MA) 4주 슬로프</td><td>+0.3~+2.0%</td><td>−0.5~+0.3% · +2~+5%</td><td>그 외(파라볼릭/하락)</td></tr>
+              <tr><td class="name">②30주위</td><td class="muted">30주선 대비 현재가</td><td>0~+10%</td><td>−2~0% · +10~+20%</td><td>그 외(아래 · +20%↑ 늦음)</td></tr>
+              <tr><td class="name">③베이스</td><td class="muted">최근 40일 (max−min)/min</td><td>≤15%</td><td>15~25%</td><td>&gt;25%</td></tr>
+              <tr><td class="name">④저점</td><td class="muted">52주 저점 대비 상승률</td><td>+20~+50%</td><td>+10~20% · +50~100%</td><td>그 외(바닥 근처 · +100%↑)</td></tr>
+              <tr><td class="name">⑤거래량</td><td class="muted">5일평균 / 직전 20일평균</td><td>≥1.5×</td><td>1.0~1.5×</td><td>&lt;1.0×</td></tr>
+              <tr><td class="name">⑥200d↗</td><td class="muted">200일선 4주 슬로프</td><td>+0.3~+1.5%</td><td>−0.5~+0.3% · +1.5~+4%</td><td>그 외(파라볼릭/하락)</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted" style="margin-top:.5rem">상한선 설계 이유: 천장 신호와 재진입이 동시에 켜지지 않게 “이미 한참 오른 상태”를 재진입에서 제외(①②④⑥에 상한).</p>
+        </details>
+
+        <!-- 시그널 정확도 백테스트 (고정 유니버스 사전계산) -->
+        <div id="backtest-block">
+          <h3 class="trend-sub">🧪 알고리즘 백테스트 <span class="muted">(시그널 정확도)</span></h3>
+          <p class="period-note">과거 시계열에 sliding window로 알고리즘을 반복 호출 → 트리거 신호가 떴던 날의 forward return을 베이스라인과 비교해 정확도를 평가합니다. <strong>🔴 천장</strong>은 베이스라인 대비 음수 방향이면 천장을 잘 잡는 것, <strong>🟢 바닥</strong>은 양수 방향이면 바닥을 잘 잡는 것. 고정 유니버스 사전계산 · 디바운서로 한 사이클 1건만 카운트 · 정보·교육용.</p>
+          <div class="bt-controls">
+            <div id="bt-mode" class="bt-toggle">
+              <button type="button" data-mode="climax_top" class="active">🔴 천장(매도)</button>
+              <button type="button" data-mode="reentry">🟢 바닥(재진입)</button>
+            </div>
+            <label>자산 <select id="bt-asset"></select></label>
+          </div>
+          <p id="bt-meta" class="period-note"></p>
+          <div id="bt-chart" class="chart" style="height:330px"></div>
+          <div class="table-wrap"><table id="bt-summary" class="diag-table"></table></div>
+          <h4 class="bt-h">트리거 이벤트</h4>
+          <div class="table-wrap"><table id="bt-events" class="diag-table"></table></div>
+        </div>
+
+        <p class="tool-disclaimer">신호·백테스트는 정보·교육용이며 투자 권유가 아닙니다. KRX 개별 ETF 대신 지수·yfinance 티커로 계산합니다.</p>
+      </section>
+    </div>
+
+    <!-- 도구·지표: 데이터 정확도 (자산군 신뢰도·프록시 출처·오차추정) -->
+    <div id="reliability-section" class="hidden">
+      <section class="panel">
+        <h2>데이터 정확도 <span class="muted">(자산군 신뢰도·프록시 출처·오차추정)</span></h2>
+        <p class="period-note">백테스트에 쓰는 8자산은 실제 ETF 상장이 늦어 <strong>유사 익스포저의 인덱스·공개 시계열로 대체(프록시)</strong>하고 오래된 구간을 이어붙입니다. 자산별 신뢰도 등급·실측 범위·기간별 출처·오차추정을 정리했습니다. <strong>절대값보다 ‘배분 간 상대 비교’가 신뢰도 높으며</strong>, 위험지표(MDD·변동성)는 보수적으로 해석하세요.</p>
+        <div id="reliability-body"></div>
+        <p id="reliability-meta" class="period-note"></p>
+      </section>
+    </div>
+
+    <!-- 최적 레버리지 (leverage): S&P500·나스닥100 일별 상수레버리지 스윕 + 슬라이더 + 관리변동성 -->
+    <div id="leverage-section" class="hidden">
+      <section class="panel">
+        <h2>최적 레버리지 <span class="muted">(S&P500 · 나스닥100 — Tony Cooper 2010 재현, 최신 데이터)</span></h2>
+        <p class="period-note" id="lev-intro"></p>
+        <div class="bt-controls">
+          <span class="muted">지수</span><div id="lev-under" class="bt-toggle"></div>
+          <span class="muted" style="margin-left:.4rem">시나리오</span><div id="lev-scn" class="bt-toggle"></div>
+        </div>
+        <div class="bt-controls lev-period-row">
+          <span class="muted">기간</span><div id="lev-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="lev-start" /></label>
+          <label>종료 <input type="date" id="lev-end" /></label>
+          <span id="lev-period-range" class="muted"></span>
+        </div>
+        <div class="exp-risk">
+          <span class="muted">레버리지</span>
+          <input type="range" id="lev-slider" min="0.5" max="5" step="0.1" value="2" style="flex:1" />
+          <span id="lev-slider-readout" class="lev-readout"></span>
+        </div>
+        <div class="lev-quick exp-quick">
+          <span class="muted">바로가기:</span>
+          <button type="button" data-lev="1">1× (무레버리지)</button>
+          <button type="button" data-lev="2">2×</button>
+          <button type="button" data-lev="3">3× (TQQQ/UPRO)</button>
+          <button type="button" id="lev-set-opt">CAGR 최적으로</button>
+        </div>
+        <div id="lev-cards" class="ext-cards"></div>
+        <p class="tool-disclaimer">⚠️ 일별 리밸런싱 상수 레버리지 가정(변동성 감쇠 자동 반영). 과거 최적이 미래 최적을 보장하지 않으며, 고레버리지는 −90%대 낙폭을 동반합니다. 정보·교육용.</p>
+      </section>
+      <section class="panel">
+        <h2>CAGR vs 레버리지 <span class="muted">(역-U 곡선 — 변동성 감쇠로 과레버리지는 오히려 손해)</span></h2>
+        <p class="period-note">선택 기간·시나리오의 모든 레버리지(0~5×)에서 연복리수익(CAGR)을 <strong>브라우저에서 즉석 재계산</strong>. ▲=CAGR 최적, 점선=현재 슬라이더 L, ◇=Cooper(2010) 논문 참고치.</p>
+        <div id="lev-curve" class="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>위험 vs 레버리지 <span class="muted">(MDD·연변동성 — 레버리지의 대가)</span></h2>
+        <p class="period-note">최대낙폭(MDD)과 연변동성은 레버리지에 거의 비례~초선형으로 폭증합니다. CAGR 최적 부근에서도 −90%대 낙폭이 흔합니다.</p>
+        <div id="lev-risk" class="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>자산곡선 <span class="muted">(현재 슬라이더 L · 1× · CAGR 최적 L 비교)</span></h2>
+        <div id="lev-equity" class="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>관리 변동성 — 리스크 스무딩 <span class="muted">(논문 핵심: 목표변동성 동적 레버리지)</span></h2>
+        <p class="period-note" id="lev-managed-note">Cooper(2010)의 핵심 주장 — 고정 레버리지 대신 <strong>목표 변동성(예: 연 15·20%)</strong>을 정하고 최근 변동성에 반비례해 레버리지를 매일 조절(σ↑이면 레버리지↓)하면, 비슷하거나 나은 수익을 훨씬 낮은 낙폭으로 얻습니다('risk smoothing'). 선택 기간 기준 즉석 재계산.</p>
+        <div id="lev-managed-cards" class="ext-cards"></div>
+        <div id="lev-managed" class="chart"></div>
+      </section>
+      <section class="panel">
+        <h2>낙폭 방어 전략 비교 <span class="muted">(레버리지 낙폭을 줄이는 퀀트 오버레이)</span></h2>
+        <p class="period-note">현재 선택한 <strong>지수·기간·시나리오</strong>와 <strong>슬라이더 레버리지(L)</strong> 기준으로, 레버리지의 최대낙폭(MDD)을 줄이는 대표 전략들을 즉석 비교합니다. 추세 이탈 시 <strong>현금(무위험)</strong>으로 회피 — 신호는 기초지수로 산출하고 1일 시프트(룩어헤드 차단). ⚠ 전환 거래비용은 미반영(추세필터는 연 수 회 전환이라 영향 작음).</p>
+        <div class="table-wrap"><table id="lev-defense-table" class="diag-table"></table></div>
+        <div id="lev-defense" class="chart"></div>
+        <p class="period-note">🧪 위 비교는 지수 × L배 <strong>이론 곡선</strong>입니다. 같은 방법들을 <strong>실제 TQQQ 매매</strong>(매매비용·현금 이자·원화 환율·양도세)로
+          라오어 무한매수법·VR·9-Sig 와 나란히 비교한 결과는 <a href="#/us_levdef_tqqq_real_krw" data-goto-id="us_levdef_tqqq_real_krw">주식 › 레버리지 + 낙폭 방어 →</a></p>
+        <details class="theory">
+          <summary>💡 낙폭 방어 전략 설명 (Gayed 200일선 · 변동성 타기팅 · 절대 모멘텀)</summary>
+          <div class="theory-body">
+            <h4>① 200·60일 이동평균 추세 필터 — Gayed &amp; Bilello, "Leverage for the Long Run" (2016)</h4>
+            <p>기초지수가 <strong>N일 이동평균(SMA) 위</strong>일 때만 레버리지(L배)를 보유하고, 아래로 내려가면 <strong>전액 현금(단기국채)</strong>으로 회피합니다. 대형 하락장(닷컴·금융위기 등)은 대부분 200일선 아래에서 진행되므로, 추세 이탈 시 빠져나가면 레버리지의 치명적 복리 손실(−90%대)을 피하면서 상승 추세는 그대로 탑니다. 역사적으로 <strong>MDD를 크게 줄이면서 CAGR은 오히려 높였습니다</strong>(레버리지 변동성 감쇠를 추세장에 집중). 200일선은 휩쏘(거짓신호)가 적고, 60일선은 더 빠르게 반응하지만 횡보장 휩쏘가 많습니다.</p>
+            <h4>② 변동성 타기팅(관리 변동성)</h4>
+            <p>목표 변동성(예: 연 20%)을 정하고 최근 실현변동성에 반비례해 레버리지를 매일 조절합니다(σ↑→레버리지↓). 위험을 일정하게 '스무딩'해 MDD·꼬리위험을 줄이고 위험대비수익(Sharpe)을 높입니다. 위 '관리 변동성' 패널과 동일 엔진.</p>
+            <h4>③ 절대(시계열) 모멘텀 — 12개월</h4>
+            <p>기초지수의 직전 12개월(252거래일) 수익률이 <strong>양(+)일 때만</strong> 레버리지 보유, 음(−)이면 현금. 추세필터와 비슷하나 더 느리게 반응(긴 룩백) — 급락 초기엔 늦지만 장기 약세장은 확실히 회피.</p>
+            <h4>④ 결합: 200일선 + 변동성 타기팅</h4>
+            <p>변동성 타기팅으로 평소 위험을 조절하면서, 추세 이탈(200일선 아래) 시엔 전액 현금화. 두 방어가 겹쳐 <strong>MDD를 무레버리지(1×) 수준(~−30%)까지</strong> 낮추면서 추세장 레버리지 상승은 유지 — 표본 기준 가장 견고한 낙폭 방어.</p>
+            <p class="muted">참고: M. Gayed &amp; C. Bilello, "Leverage for the Long Run" (2016); T. Cooper (2010, 변동성 타기팅).</p>
+          </div>
+        </details>
+      </section>
+      <section class="panel">
+        <h2>기간별 최적 레버리지 요약 <span class="muted">(논문 시점 ≤2009 vs 전체 vs 최근)</span></h2>
+        <div class="table-wrap"><table id="lev-summary" class="diag-table"></table></div>
+        <p class="period-note" id="lev-findings"></p>
+        <p class="period-note" id="lev-validation"></p>
+        <details class="theory">
+          <summary>💡 방법론 · 합성 레버리지 공식 · 켈리 직관</summary>
+          <div class="theory-body">
+            <h4>일별 상수 레버리지</h4>
+            <p>매일 목표 배수 L을 유지하도록 리밸런싱한 수익률:
+              <code>r_L = L·r − (L−1)·rf/252 − [ETF] (보수 + L·스왑스프레드)/252</code>.
+              (L−1)배 명목을 단기금리 rf로 차입합니다. 일별 복리이므로 <strong>변동성 감쇠(volatility decay)</strong>가 자동 발생 — 변동성이 큰 자산일수록 같은 L에서 손실이 큽니다.</p>
+            <h4>왜 역-U인가 · 켈리</h4>
+            <p>근사적으로 <code>CAGR(L) ≈ L·μ − ½·L²·σ²</code> 라서 <strong>최적 L* ≈ (μ−rf)/σ²</strong>(켈리/기하성장 최대화). 수익 μ가 클수록·변동성 σ가 작을수록 최적 레버리지가 높습니다. 그래서 변동성 높은 나스닥이 S&P보다 최적 L이 낮고, 저변동성 강세장(2010년대)에선 최적 L이 일시적으로 치솟습니다(레짐 의존·함정).</p>
+            <h4>두 시나리오</h4>
+            <ul>
+              <li><strong>이론</strong> — ETF 마찰 0, 차입만 rf. 레버리지의 이론적 최적.</li>
+              <li><strong>현실 ETF</strong> — 실제 3x ETF(TQQQ·UPRO)의 운용보수·스왑 스프레드 반영 → 최적 L과 CAGR이 소폭 하향.</li>
+            </ul>
+            <h4>데이터 · 합성 검증</h4>
+            <p>나스닥100 = ^NDX 지수(1985~, 배당 미반영)⊕QQQ(1999~ 총수익), S&P500 = ^GSPC(1980~)⊕SPY(1995~ 총수익) 스티칭. ETF 이전 가격수익률 구간은 배당 미반영(보수적). 합성 3×를 실제 TQQQ/UPRO와 대조해 일간 상관·누적비·추적오차로 신뢰성을 점검합니다(아래 검증 수치).</p>
+            <p class="muted">참고: Tony Cooper, "Alpha Generation and Risk Smoothing Using Managed Volatility" (2010).</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 적립식 시뮬레이터 서브탭 줄(① 기본 · ② VIX 연동 · ③ 이평 필터 전환) — app.js _syncDcaSubtabs -->
+    <div id="dca-subtabs" class="bt-toggle dca-subtabs hidden" role="tablist" aria-label="적립식 시뮬레이터 서브탭"></div>
+    <!-- 적립식(DCA) 시뮬레이터: 월 적립금·기간·종목을 직접 입력 → web/dca.js 가 브라우저에서 즉석 재계산 -->
+    <div id="dca-section" class="hidden">
+      <section class="panel">
+        <h2>적립식(DCA) 시뮬레이터 <span class="muted">(미국 ETF에 매달 일정액씩 넣었다면?)</span></h2>
+        <p class="period-note" id="dca-intro"></p>
+        <div class="bt-controls dca-controls">
+          <label>매달 적립
+            <input type="text" id="dca-amount" inputmode="numeric" value="1,000,000" />
+            <span id="dca-amount-unit">원</span>
+          </label>
+          <div id="dca-amount-quick" class="dca-quick"></div>
+          <span class="muted">통화</span>
+          <div id="dca-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="dca-source" class="bt-toggle">
+            <button type="button" data-source="mixed" class="active">합성 확장 포함</button>
+            <button type="button" data-source="real">실제 ETF만</button>
+          </div>
+          <span class="muted">비교 기준</span>
+          <div id="dca-basis" class="bt-toggle">
+            <button type="button" data-basis="nominal">명목 고정</button>
+            <button type="button" data-basis="real" class="active">실질 고정</button>
+            <button type="button" data-basis="cash">현금 이자</button>
+          </div>
+        </div>
+        <p class="period-note" id="dca-basis-note"></p>
+        <div class="bt-controls lev-period-row">
+          <span class="muted">기간</span><div id="dca-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="dca-start" /></label>
+          <label>종료 <input type="date" id="dca-end" /></label>
+          <span id="dca-range" class="muted"></span>
+        </div>
+        <div class="dca-picks">
+          <span class="muted">종목</span>
+          <div id="dca-assets" class="dca-chips"></div>
+        </div>
+        <div id="dca-cards" class="ext-cards"></div>
+        <p class="tool-disclaimer">⚠️ 과거 가격 기록일 뿐 미래 수익을 보장하지 않습니다. 매수 수수료·슬리피지만 반영하며 <strong>세금(양도소득세 22%)·환전 스프레드·배당세는 미반영</strong>입니다. 레버리지 ETF(QLD·TQQQ·SSO·UPRO·SOXL)는 −60~−90%대 낙폭을 동반합니다. 정보·교육용.</p>
+      </section>
+
+      <section class="panel">
+        <h2>평가액 vs 납입원금 <span class="muted">(계단선 = 내가 넣은 돈, 곡선 = 그 돈의 현재 가치)</span></h2>
+        <p class="period-note">적립식은 원금이 계속 늘어나므로 <strong>“얼마를 넣었는지”와 “지금 얼마인지”를 같이 봐야</strong> 합니다. 곡선이 계단선 아래에 있는 구간이 <strong>원금 손실 상태</strong>입니다. <strong>거치식(일시불)</strong>을 켜면 <strong>같은 총액을 첫 달에 한 번에</strong> 넣고 그대로 보유했을 때의 평가액이 점선으로 겹쳐집니다(같은 색 = 같은 종목).</p>
+        <div class="bt-controls">
+          <span class="muted">거치식(일시불) 곡선</span>
+          <div id="dca-lump" class="bt-toggle">
+            <button type="button" data-lump="on" class="active">함께 보기</button>
+            <button type="button" data-lump="off">숨기기</button>
+          </div>
+        </div>
+        <div id="dca-equity" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>종목 비교 <span class="muted">(같은 금액·같은 기간을 각 종목에 넣었다면)</span></h2>
+        <div class="table-wrap"><table id="dca-table" class="diag-table"></table></div>
+        <p class="period-note" id="dca-table-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>적립식 vs 거치식 <span class="muted">(매달 나눠 넣기 vs 처음에 한 번에 넣기)</span></h2>
+        <p class="period-note">같은 기간에 <strong>총액도 똑같이</strong> 넣되 <strong>넣는 시점만</strong> 다르게 한 비교입니다 — 거치식(일시불)은 적립식이 그 기간에 넣게 될 <strong>총 납입원금 전액을 첫 달에 한 번</strong> 넣고 끝까지 보유합니다. 수수료·환전 규약은 적립식과 동일해 차이는 오직 <strong>“언제 넣었는가”</strong>에서만 옵니다. <span class="muted">목돈이 이미 있는 사람의 선택지이며, 매달 버는 돈만 있다면 애초에 적립식뿐입니다.</span></p>
+        <details class="theory">
+          <summary>⚖️ 이 비교가 공정한가? — 돈의 시간가치와 비교 기준 3택</summary>
+          <div class="theory-body">
+            <p><strong>문제</strong>: 거치식은 첫 달에 전액을 넣습니다. 1990년의 1억과 2020년의 1억은 다른 돈인데, 같은 <strong>명목</strong> 총액을 비교하는 게 공정할까요? 이 질문에는 서로 다른 두 답이 있고, 위 컨트롤의 <strong>‘비교 기준’ 3택</strong>이 그 둘을 갈라 놓습니다 — 무엇을 <strong>고정하고</strong> 비교할 것인가의 문제입니다.</p>
+            <p><strong>① 실질 고정 (기본값)</strong> — 적립식이 매달 넣는 것을 같은 <em>금액</em>이 아니라 같은 <strong>구매력</strong>으로 봅니다. 납입액이 물가만큼 증액되고(<code>입력액 × CPI<sub>t</sub> ÷ CPI<sub>시작</sub></code>), 거치식은 그 흐름을 <strong>시작 시점 가치로 환산한 합</strong>(= 입력액 × 매수 횟수)을 첫 달에 넣습니다. 그래서 <strong>두 사람이 같은 구매력을 투입</strong>한 셈이 됩니다. 월급의 일정 비율을 넣는 현실과도 가깝습니다 — 월급은 물가만큼 오르니까요. 결정적으로 <strong>적립식은 계속 100% 주식</strong>이라 “월 적립 투자”라는 이 탭의 질문이 그대로 유지됩니다.</p>
+            <p><strong>② 명목 고정</strong> — 매달 똑같은 금액을 넣습니다. 시간가치를 일부러 무시하고 <strong>순수한 시점 효과</strong>만 보는 기준입니다.</p>
+            <p><strong>③ 현금 이자</strong> — 같은 총액을 처음부터 가진 사람이 적립식을 택했다면 <strong>아직 넣지 않은 돈은 예금·MMF에서 이자를 벌었을</strong> 겁니다. t=0에 총액을 현금으로 갖고 매달 꺼내 사며 잔액을 <strong>적립통화의 단기금리</strong>로 굴립니다(원화면 한국 금리 — 1990년대 평균 연 12%대). 두 사람의 <strong>출발 부(富)가 같아지는</strong> DCA vs 일시불 문헌(Constantinides 1979 · Rozeff 1994 · Vanguard 2012)의 표준 설계입니다. 덤으로 적립식도 <strong>현금흐름이 1건</strong>이 되어 <strong>XIRR = CAGR</strong>이라, ‘최종액 기준 승패’와 ‘연율 기준 승패’가 <strong>일치</strong>합니다(①·②에서는 이 둘이 갈립니다 — 적립식 돈은 평균적으로 절반의 기간만 일하므로).</p>
+            <p><strong>③을 기본에서 내린 이유</strong>: 이자를 반영하면 적립식은 전반부가 상당 부분 <strong>현금인 포트폴리오</strong>가 됩니다. 낙폭이 얕게 나오는 건 당연하고(위험이 실제로 낮으니까), 최종액 승패가 그 기간 <strong>금리가 주식 수익을 넘었는지</strong>에도 좌우됩니다. 즉 “같은 자산, 넣는 시점만 다름”이 아니라 <strong>“같은 출발 부, 자산배분 경로가 다름”</strong>의 비교입니다 — 그것대로 유효한 질문이지만, 이 탭이 답하려는 “월 적립 투자를 하면 어떻게 되나”는 아닙니다. ①은 적립식을 100% 주식으로 유지한 채 시간가치를 반영하므로 이 탭의 질문에 맞습니다.</p>
+            <p><strong>읽을 때 주의</strong>: 실질 고정에서 적립식의 <strong>명목</strong> 납입 합계는 거치식 투입액보다 큽니다(물가만큼 증액했으니까). 같은 것은 ‘시작 시점 가치’입니다 — 그래서 카드·표에 <strong>명목 합계와 시작시점 가치를 나란히</strong> 적어 둡니다. 금액 표기는 모두 <strong>구간 시작 시점 기준</strong>이며, 기준을 옮겨도 배수·XIRR·승패는 달라지지 않습니다.</p>
+            <p><strong>남은 한계</strong>: 실질 고정은 “<strong>얼마를 넣었나</strong>”의 시간가치를 교정할 뿐, 최종 평가액을 오늘 돈으로 환산해 보여주지는 않습니다(XIRR도 <strong>명목</strong>입니다 — 실질은 대략 ‘명목 − 인플레’). 그리고 <strong>‘목돈이 처음부터 있었다’</strong>는 전제는 세 기준 모두에 그대로 남습니다.</p>
+          </div>
+        </details>
+        <div id="dca-cmp-cards" class="ext-cards"></div>
+        <div id="dca-cmp" class="chart"></div>
+        <div class="table-wrap"><table id="dca-cmp-table" class="diag-table"></table></div>
+        <div id="dca-cmp-verdict" class="lab-verdict"></div>
+        <h3 class="dca-sub">이 결론은 시작 시점 운인가? <span class="muted">(같은 길이 창을 이력 전체에서 굴려본 결과)</span></h3>
+        <p class="period-note">위 숫자는 <strong>시작 월 하나에 달린 추첨 한 번</strong>입니다. 그래서 선택한 기간의 <strong>길이는 그대로 둔 채 시작 월만 한 달씩 밀며</strong> 같은 비교를 이력 전체에서 반복합니다 — 적립식 승률, 성과비 분포, 그리고 <strong>지금 고른 구간이 그 분포의 어디쯤인지</strong>(백분위)를 함께 봅니다. <span class="muted">이력이 창을 다 못 채우는 끝부분 구간은 제외합니다(잘린 창이 섞이면 분포가 오염되므로).</span></p>
+        <div id="dca-sens-cards" class="ext-cards"></div>
+        <div id="dca-sens-verdict" class="lab-verdict"></div>
+        <p class="tool-disclaimer">⚠️ 거치식이 이겼다고 “목돈을 지금 전액 넣으라”는 뜻이 아닙니다 — 거치식은 <strong>시작 시점의 운을 전부 떠안는</strong> 방식이라, 아래 ‘언제 시작했느냐’ 패널의 <strong>시작 시점별 승패</strong>를 함께 보세요. 또한 이 비교는 <strong>목돈이 처음부터 있었다</strong>고 가정합니다(대부분의 월급 투자자에게는 없는 전제).</p>
+      </section>
+
+      <section class="panel">
+        <h2>적립식 최적 레버리지 <span class="muted">(QQQ 1배 · QLD 2배 · TQQQ 3배 중 무엇이 맞나)</span></h2>
+        <p class="period-note">선택한 기간에 대해 레버리지를 <strong>0~5배로 연속 스윕</strong>해 적립식 최종 평가액이 최대가 되는 배수를 찾습니다. <strong>같은 총액을 첫 달에 한 번에 넣은 거치식(일시불) 곡선을 같은 축에 겹쳐</strong> 그리므로, 배수마다 <strong>어느 쪽이 얼마나 앞섰는지</strong>를 금액 그대로 비교할 수 있습니다 — 적립식은 하락장에서 더 많은 주수를 담기 때문에 최적 배수가 대개 더 높게 나옵니다. 브라우저에서 즉석 재계산됩니다.</p>
+        <div class="bt-controls">
+          <span class="muted">기초</span><div id="dca-sweep-fam" class="bt-toggle"></div>
+          <span class="muted" style="margin-left:.4rem">세로축</span>
+          <div id="dca-sweep-metric" class="bt-toggle">
+            <button type="button" data-metric="final" class="active">최종 평가액</button>
+            <button type="button" data-metric="xirr">XIRR(연수익률)</button>
+            <button type="button" data-metric="calmar">위험조정(Calmar)</button>
+          </div>
+        </div>
+        <div class="bt-controls">
+          <span class="muted">견딜 수 있는 평가액 낙폭</span>
+          <div id="dca-mdd-cap" class="bt-toggle">
+            <button type="button" data-cap="0.3">−30%</button>
+            <button type="button" data-cap="0.5">−50%</button>
+            <button type="button" data-cap="0.7">−70%</button>
+            <button type="button" data-cap="0.9">−90%</button>
+            <button type="button" data-cap="0" class="active">제약 없음</button>
+          </div>
+        </div>
+        <p class="period-note">무제약 최적은 대개 <strong>−95~−99% 낙폭</strong>을 동반합니다. 위에서 <strong>견딜 수 있는 낙폭</strong>을 고르면 그 범위 안에서 가장 좋은 배수를 찾아줍니다 — “수익이 최대”와 “버틸 수 있다”를 분리해 보는 장치입니다. <span class="muted">세로축 <strong>위험조정(Calmar)</strong>은 XIRR ÷ |평가액 MDD| 입니다. Sharpe 는 레버리지에 거의 불변이라(초과수익·변동성이 같은 배수로 늘어남) 이 문제에 쓸 수 없어 낙폭 기준을 씁니다.</span></p>
+        <div id="dca-sweep-cards" class="ext-cards"></div>
+        <div id="dca-sweep" class="chart"></div>
+        <div id="dca-sweep-risk" class="chart"></div>
+        <div id="dca-sweep-verdict" class="lab-verdict"></div>
+        <div class="lev-quick exp-quick">
+          <span class="muted">함께 보기:</span>
+          <button type="button" id="dca-goto-leverage">일시불 기준 최적 레버리지 분석 자세히 보기 →</button>
+        </div>
+        <p class="tool-disclaimer">⚠️ “적립식 최적 배수가 더 높다”는 결과를 <strong>고배수 권유로 읽으면 안 됩니다</strong>. 최적점 부근의 평가액 최대낙폭과 ‘원금 하회 최장 기간’을 위 카드에서 반드시 확인하세요 — 최적 배수가 높게 나오는 이유가 대개 <strong>초기 납입분이 −99%로 소각되고 후반 납입분만 살아남아서</strong>입니다.</p>
+      </section>
+
+      <section class="panel">
+        <h2>언제 시작했느냐 <span class="muted">(적립식이면 아무 때나 시작해도 될까?)</span></h2>
+        <p class="period-note">시작 월을 한 달씩 밀어가며 <strong>같은 기간(N년) 적립</strong>을 반복한 결과 분포입니다. 적립식은 투입 시점을 분산할 뿐 <strong>“어느 10년을 살았는가”라는 위험은 없애지 못합니다</strong>. 각 창마다 <strong>같은 총액을 그 창 첫 달에 한 번에 넣은 거치식</strong>도 같이 돌려 <strong>시작 시점별 승패</strong>를 함께 보여줍니다 — 적립식이 이기는 창은 대개 <strong>시작 직후 크게 빠진 구간</strong>입니다.</p>
+        <div class="bt-controls">
+          <span class="muted">적립 기간</span>
+          <div id="dca-roll-years" class="bt-toggle">
+            <button type="button" data-y="5">5년</button>
+            <button type="button" data-y="10" class="active">10년</button>
+            <button type="button" data-y="20">20년</button>
+          </div>
+          <span class="muted" style="margin-left:.4rem">종목</span>
+          <select id="dca-roll-asset"></select>
+        </div>
+        <div id="dca-roll-cards" class="ext-cards"></div>
+        <div id="dca-roll" class="chart"></div>
+        <h3 class="dca-sub">시작 월별 승패 <span class="muted">(적립식 ÷ 거치식 — 1.0 위면 적립식 승)</span></h3>
+        <p class="period-note">같은 창에서 <strong>적립식 최종 평가액이 거치식의 몇 배</strong>였는지입니다. 1.0 기준선 위로 올라간 구간이 적립식이 이긴 시작 월이고, 대체로 <strong>시작 직후 크게 빠진 시기</strong>에 몰려 있습니다.</p>
+        <div id="dca-roll-ratio" class="chart"></div>
+        <h3 class="dca-sub">적립 기간이 길어지면? <span class="muted">(창 길이별 승률 — 짧으면 적립식, 길면 거치식)</span></h3>
+        <div class="table-wrap"><table id="dca-roll-horizon" class="diag-table"></table></div>
+        <p class="period-note" id="dca-roll-horizon-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>데이터 신뢰도 <span class="muted">(합성 확장 구간은 얼마나 믿을 수 있나)</span></h2>
+        <p class="period-note" id="dca-valid-note"></p>
+        <div class="table-wrap"><table id="dca-valid-table" class="diag-table"></table></div>
+        <details class="theory">
+          <summary>💡 적립식 이해하기 — DCA란? · 일시불과 비교 · 왜 XIRR인가 · 레버리지 적립식의 함정</summary>
+          <div class="theory-body">
+            <h4>① 적립식(DCA)이란</h4>
+            <p><strong>정액분할매수(Dollar-Cost Averaging)</strong>는 시점을 예측하지 않고 <strong>매달 같은 금액</strong>을 기계적으로 사는 방법입니다. 가격이 비쌀 땐 적은 주수를, 쌀 땐 많은 주수를 사게 되어 <strong>평균 매수단가가 기간 평균가보다 낮아지는</strong> 효과가 있습니다(위 비교표의 ‘평균단가 이득’ 열). 월급에서 자동이체하는 대부분의 개인 투자자가 실제로 하는 방식입니다.</p>
+            <h4>② 적립식 vs 거치식(일시불) — 무엇이 유리한가</h4>
+            <p>위 <strong>‘적립식 vs 거치식’ 패널</strong>이 이 질문을 선택한 기간·종목으로 직접 계산해 줍니다(같은 총액, 넣는 시점만 다르게). 목돈이 이미 있다면 <strong>역사적으로는 일시불이 대체로 유리</strong>합니다. 시장이 오르는 날이 내리는 날보다 많아서, 늦게 넣을수록 상승분을 놓치기 때문입니다. 그런데도 적립식이 의미 있는 이유는 두 가지입니다 — <strong>(a)</strong> 대부분의 사람에게는 애초에 목돈이 없고 매달 버는 돈만 있습니다(선택지가 적립식뿐), <strong>(b)</strong> 고점에 전액을 넣는 최악의 경우를 피하게 해 <strong>끝까지 버틸 확률</strong>을 높입니다. 적립식은 수익률을 올리는 기법이 아니라 <strong>행동을 유지시키는 장치</strong>에 가깝습니다.</p>
+            <h4>③ 왜 CAGR이 아니라 XIRR로 봐야 하나</h4>
+            <p>적립식은 돈이 <strong>시점마다 나눠서</strong> 들어갑니다. 20년 전에 넣은 100만원과 지난달에 넣은 100만원은 일한 기간이 전혀 다릅니다. CAGR(연복리수익률)은 “처음에 한 번에 넣었다”를 가정하므로 적립식에 쓰면 <strong>수익률을 크게 부풀립니다</strong>. <strong>XIRR(금액가중수익률)</strong>은 각 납입액이 실제로 일한 기간을 반영해 계산한 <strong>내 돈의 진짜 연수익률</strong>입니다. 예를 들어 총 3.3억을 넣어 48억이 됐다면 “14.7배!”지만, 그 돈이 평균 14년쯤 일한 것이라 XIRR은 연 16%대입니다.</p>
+            <h4>④ 레버리지 적립식의 함정</h4>
+            <p>적립식은 하락장에서 싸게 담기 때문에, 백테스트를 돌리면 <strong>적립식의 최적 레버리지가 일시불보다 높게</strong> 나오는 경우가 많습니다. 하지만 그 숫자를 그대로 믿으면 안 됩니다. 3배 이상에서 최적점이 잡히는 이유는 대개 <strong>초기 몇 년치 납입분이 −99%로 사실상 소각되고, 폭락 이후에 넣은 돈만 살아남아 폭발</strong>했기 때문입니다. 그 경로를 실제로 걸으려면 <strong>평가액이 −90% 넘게 빠진 상태로 몇 년간 매달 새 돈을 계속 넣어야</strong> 합니다. 위 ‘원금 하회 최장 기간’이 6~7년으로 나오는 게 그 뜻입니다. 또한 레버리지 ETF는 <strong>일별 리밸런싱</strong>이라 횡보장에서 변동성 감쇠(volatility decay)로 기초자산×배수보다 못한 성과를 냅니다.</p>
+            <p class="muted">참고: 이 계산의 정본은 <code>src/strategies/us/dca_sim.py</code>이며 <code>web/dca.js</code>가 이를 미러합니다(배포 전 패리티 테스트로 두 결과가 같은지 강제 검증).</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 🧪 실험실 · 전략 로테이션(메타 모멘텀): 클라이언트 즉석 재계산(web/lab.js) -->
+    <div id="lab_rotation-section" class="hidden">
+      <section class="panel">
+        <h2>🧪 전략 로테이션은 왜 잘 안 되는가 <span class="muted">(메타 모멘텀 실험)</span></h2>
+        <p class="period-note">자산이 아니라 <strong>전략 자체</strong>에 모멘텀을 적용해 봅니다 — "최근 L개월 가장 잘나간 전략으로 매월 갈아타기". 직접 설정을 바꿔보며 이게 <strong>그냥 전부 균등보유</strong>를 이기는지 확인하세요. <span class="muted">동적·정적 자산배분 전략들의 월별 NAV로 브라우저에서 즉석 재계산.</span></p>
+        <p class="period-note" style="border-left:3px solid var(--warn-fg);padding-left:.55rem;color:var(--warn-fg)">⚠️ 실험·교육용 — 투자 권유 아님. 공통구간·월말·사후(in-sample) 기준, 스위치비용만 단순 반영(세금·슬리피지 제외).</p>
+
+        <div class="bt-controls">
+          <span class="muted">유니버스</span>
+          <label class="lab-radio"><input type="radio" name="lab-uni" value="dynamic" checked /> 동적만</label>
+          <label class="lab-radio"><input type="radio" name="lab-uni" value="static" /> 정적만</label>
+          <label class="lab-radio"><input type="radio" name="lab-uni" value="both" /> 동적+정적</label>
+        </div>
+        <div class="bt-controls">
+          <label>“잘나가는” 지표
+            <select id="lab-metric"><option value="ret">최근 수익률</option><option value="sharpe">위험조정(수익/변동성)</option></select>
+          </label>
+          <label>상위 <select id="lab-topk"><option value="1">1개</option><option value="2">2개</option><option value="3">3개</option></select> 보유</label>
+          <label class="lab-check"><input type="checkbox" id="lab-abs" checked /> 절대모멘텀 필터(마이너스면 현금)</label>
+          <label>스위치비용 <input type="number" id="lab-cost" min="0" max="2" step="0.05" value="0.20" style="width:4.2rem" />%/교체</label>
+        </div>
+        <div class="exp-risk">
+          <span class="muted">룩백(최근 N개월 성과로 랭킹)</span>
+          <input type="range" id="lab-L" min="3" max="12" step="1" value="6" style="flex:1" />
+          <span id="lab-L-readout" class="lev-readout"></span>
+        </div>
+
+        <div id="lab-verdict" class="lab-verdict"></div>
+        <div id="lab-chart" class="chart"></div>
+        <div class="table-wrap"><table id="lab-metrics" class="diag-table"></table></div>
+
+        <details class="theory" open>
+          <summary>💡 왜 전략 로테이션은 균등보유를 못 이기나</summary>
+          <div class="theory-body">
+            <p>어떤 설정(룩백·지표·상위K)으로 바꿔봐도 <strong>위험조정 수익(Sharpe)이 "전부 균등보유"를 좀처럼 못 넘습니다.</strong> CAGR이 오를 땐 대개 짧은 룩백으로 최근 급등 전략에 <strong>집중</strong>한 것이라 <strong>낙폭(MDD)이 깊어지고 Sharpe는 떨어집니다</strong> — 수익이 는 게 아니라 리스크를 더 진 것이죠.</p>
+            <h4>이유 ① 전략들이 서로 상관이 높다</h4>
+            <p>동적 전략은 위기 때 다 같이 방어로 돌고, 정적 전략은 다 같은 분산 롱온리입니다. 상관 높은 것끼리 갈아타면 <strong>회전율(교체 비용·세금)만 늘고 분산 이득은 거의 없습니다.</strong></p>
+            <h4>이유 ② 모멘텀 엣지는 이미 자산 레벨에서 뽑혔다</h4>
+            <p>이 전략들 자체가 이미 자산에 모멘텀·추세를 적용한 결과물입니다. 그 위에 모멘텀을 한 겹 더 얹으면 <strong>중복 + 잡음</strong>(최근 승자 추격 → 평균회귀 휩쏘)이 되어 오히려 성과를 갉아먹습니다. 펀드·전략 "핫핸드 추격"이 잘 안 되는 알려진 현상과 일치합니다.</p>
+            <p class="muted">→ 실전 시사점: 성과 좇아 갈아타기보다 <strong>여러 전략을 고정 비중으로 분산 보유</strong>(대시보드의 '전략 블렌딩' 탭)가 더 낫습니다. 설정별 결과는 위 표·곡선에서 직접 확인하세요.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 🧪 실험실 · 리밸 주기 민감도 -->
+    <div id="lab_rebal-section" class="hidden">
+      <section class="panel">
+        <h2>🧪 리밸런싱, 자주 할수록 좋을까? <span class="muted">(리밸 주기 민감도)</span></h2>
+        <p class="period-note">전략들을 <strong>균등비중으로 고정 보유</strong>하되 리밸런싱 주기만 매수후보유↔연↔반기↔분기↔월로 바꿔봅니다. "부지런히 리밸런싱하면 유리하다"는 통념이 실제로 성과를 얼마나 바꾸는지 확인하세요. <span class="muted">통화는 상단 토글.</span></p>
+        <p class="period-note" style="border-left:3px solid var(--warn-fg);padding-left:.55rem;color:var(--warn-fg)">⚠️ 실험·교육용. 공통구간·월말 기준, 거래비용·세금 미반영(잦은 리밸일수록 실제 비용은 더 커짐 → 유리함이 더 줄어듦).</p>
+        <div class="bt-controls">
+          <span class="muted">유니버스</span>
+          <label class="lab-radio"><input type="radio" name="lab2-uni" value="dynamic" /> 동적만</label>
+          <label class="lab-radio"><input type="radio" name="lab2-uni" value="static" /> 정적만</label>
+          <label class="lab-radio"><input type="radio" name="lab2-uni" value="both" checked /> 동적+정적</label>
+        </div>
+        <div id="lab2-verdict" class="lab-verdict"></div>
+        <div id="lab2-chart" class="chart"></div>
+        <div class="table-wrap"><table id="lab2-metrics" class="diag-table"></table></div>
+        <details class="theory" open>
+          <summary>💡 왜 리밸 주기는 생각보다 안 중요한가</summary>
+          <div class="theory-body">
+            <p>여러 전략을 섞은 블렌드는 이미 서로 상쇄돼 <strong>표류(drift)가 작습니다.</strong> 그래서 리밸 주기를 바꿔도 CAGR·Sharpe가 거의 안 변합니다(대개 <strong>Sharpe 차이 0.1 미만</strong>). 오히려 <strong>자주 리밸할수록 거래비용·세금이 쌓여</strong> 실제로는 불리해질 수 있습니다. 리밸은 "규율(비중 유지)" 목적이면 충분하고, 성과를 짜내려 주기를 튜닝하는 건 과최적화에 가깝습니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 🧪 실험실 · 고정 블렌드 최적화 -->
+    <div id="lab_blend-section" class="hidden">
+      <section class="panel">
+        <h2>🧪 최적의 고정 블렌드가 균등가중을 이길까? <span class="muted">(블렌드 최적화 · 과최적화 점검)</span></h2>
+        <p class="period-note">전략들을 <strong>고정 비중</strong>으로 섞을 때, 최대 Sharpe·최소분산 조합을 무작위 표본(몬테카를로)으로 찾아 <strong>균등가중</strong>과 비교합니다. 그리고 <strong>훈련구간에서 뽑은 최적 비중이 검정구간(미래)에서도 통하는지</strong>로 과최적화를 점검합니다. <span class="muted">통화는 상단 토글.</span></p>
+        <p class="period-note" style="border-left:3px solid var(--warn-fg);padding-left:.55rem;color:var(--warn-fg)">⚠️ 실험·교육용. '사후(in-sample) 최대 Sharpe'는 과거에 맞춘 값이라 미래를 보장하지 않습니다 — 아래 훈련/검정 판정을 꼭 보세요.</p>
+        <div class="bt-controls">
+          <span class="muted">유니버스</span>
+          <label class="lab-radio"><input type="radio" name="lab3-uni" value="dynamic" /> 동적만</label>
+          <label class="lab-radio"><input type="radio" name="lab3-uni" value="static" /> 정적만</label>
+          <label class="lab-radio"><input type="radio" name="lab3-uni" value="both" checked /> 동적+정적</label>
+        </div>
+        <div id="lab3-verdict" class="lab-verdict"></div>
+        <div id="lab3-chart" class="chart"></div>
+        <div class="table-wrap"><table id="lab3-metrics" class="diag-table"></table></div>
+        <p class="period-note" id="lab3-weights"></p>
+        <details class="theory" open>
+          <summary>💡 왜 '최적' 블렌드가 균등가중을 못 이기나</summary>
+          <div class="theory-body">
+            <p>과거 데이터에 <strong>딱 맞춘(사후) 최대 Sharpe 비중</strong>은 그래프상 균등가중보다 살짝 위에 있습니다. 하지만 그 비중은 <strong>특정 전략에 쏠린 베팅</strong>이라, 추정오차에 민감하고 <strong>미래(검정구간)엔 대개 균등가중을 못 이깁니다</strong>(위 훈련/검정 판정). 상관·기대수익 추정이 조금만 틀려도 최적해가 크게 흔들리기 때문입니다. 그래서 실무에선 <strong>균등가중·최소분산·리스크패리티</strong> 같은 <strong>강건한(추정 덜 타는) 규칙</strong>을 선호합니다 — "정교한 최적화"보다 "단순한 분산"이 이기는 흔한 사례입니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 🧪 실험실 · 일별 vs 월별 위험 렌즈 -->
+    <div id="lab_dailyrisk-section" class="hidden">
+      <section class="panel">
+        <h2>🧪 월말 데이터는 위험을 얼마나 감출까? <span class="muted">(일별 vs 월별 낙폭)</span></h2>
+        <p class="period-note">정적·동적 배분 전략을 <strong>일별로 재구성</strong>해(일별 환율 반영), 같은 포트폴리오의 낙폭을 <strong>일별(정밀) vs 월말(축소)</strong> 해상도로 대비합니다. 월말 데이터가 코로나 같은 <strong>한 달 안의 급락</strong>을 얼마나 얕게 보이게 하는지 직접 확인하세요. <span class="muted">통화는 상단 토글(원화·달러 각각 산출).</span></p>
+        <p class="period-note" style="border-left:3px solid var(--warn-fg);padding-left:.55rem;color:var(--warn-fg)">⚠️ 정적=일별 위험자산 정밀 재구성(저변동·중국은 근사). 동적=월별 보유 시퀀스 + 계기자산 ETF 일별(딥히스토리 프록시가 아닌 실 ETF라 헤드라인 월별과 소폭 차이 가능). 신호는 월 1회.</p>
+        <div class="bt-controls">
+          <label>배분 전략 <select id="lab4-preset"></select></label>
+        </div>
+        <div id="lab4-verdict" class="lab-verdict"></div>
+        <div id="lab4-chart" class="chart"></div>
+        <div class="table-wrap"><table id="lab4-metrics" class="diag-table"></table></div>
+        <details class="theory" open>
+          <summary>💡 왜 월말 데이터는 급락을 얕게 보이나 — 그리고 언제 괜찮은가</summary>
+          <div class="theory-body">
+            <p>월말 종가만 보면 <strong>월 안에서 바닥을 찍고 회복한 급락은 사라집니다.</strong> 코로나(2020-03)는 3월 안에 폭락→반등해서, 월말 기준으론 낙폭이 실제의 몇 분의 1로 줄어 보입니다. <strong>방어적·분산된 배분일수록 이 착시가 큽니다</strong> — 채권·금이 완충해 월말엔 "거의 안 빠진 것"처럼 보이지만, 일별로는 두 자릿수 스트레스가 있었습니다.</p>
+            <p>반대로 <strong>2008년처럼 수개월에 걸친 느린 하락은 월말로도 거의 정확</strong>합니다. 그래서 <strong>전체기간 최악 낙폭은 월별≈일별</strong>이고, <strong>긴-역사 월별 백테스트 헤드라인은 그대로 신뢰</strong>할 수 있습니다. 일별의 실익은 "최근의 빠른 급락 스트레스를 정직하게 드러내는 것"에 집중됩니다.</p>
+            <p class="muted">→ 해석 요령: 월별 MDD는 <strong>느린 하락엔 정확, 빠른 급락엔 하한(下限)</strong>으로 읽으세요. "우리 배분은 위기에도 −3%밖에 안 빠진다"는 월말 착각을 일별이 교정합니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 적립식 ② VIX 연동 적립(현금풀) — dca.json 을 그대로 재사용(마스터 축 공유) -->
+    <div id="dca_vix-section" class="hidden">
+      <section class="panel">
+        <h2>공포에 더 사면 유리할까? <span class="muted">(VIX 연동 적립 · 과최적화 점검)</span></h2>
+        <p class="period-note">주식에 넣을 <strong>총액을 먼저 고정</strong>하고, 매달 그 예산에서 <strong>VIX에 따라 다른 금액</strong>을 넣습니다 — 기본값인 <strong>현금 미보유</strong> 모드는 현금을 한 푼도 들지 않고 <strong>매달 전액을 주식에 넣되 금액만</strong> 바꿉니다. 같은 총액을 첫날 한 번에 넣는 <strong>거치식</strong>, 매달 똑같이 나눠 넣는 <strong>단순 적립식</strong>과 주식 투입 총액이 정확히 같아 최종 평가액을 그대로 나란히 놓을 수 있습니다.</p>
+        <p class="period-note">⚠️ <strong>이 화면에서 가장 중요한 숫자는 '÷ 시간기울기 대조군'입니다.</strong> 공포 달에 앞당겨 넣으면 총액이 같아도 <strong>돈이 시장에 머문 기간 자체가 늘어납니다</strong> — 그 이득은 "싸게 샀다"가 아니라 "일찍 넣었다"입니다. 그래서 <strong>VIX를 전혀 보지 않으면서 같은 기간만큼 앞당긴</strong> 스케줄을 대조군으로 함께 돌리고, 그 대비 성과를 결론으로 씁니다.</p>
+        <p class="period-note" style="border-left:3px solid var(--warn-fg);padding-left:.55rem;color:var(--warn-fg)">⚠️ 실험·교육용. VIX 최상위 구간은 1990년 이후를 다 써도 <strong>대여섯 개 사건</strong>(1998·2001~02·2008~09·2011·2020·2022)에 뭉쳐 있습니다. 거래일이 수천 개여도 <strong>독립 관측은 그 사건 수</strong>에 가깝습니다 — 맨 아래 <strong>사건 분해</strong> 표를 반드시 함께 보세요.</p>
+        <div class="bt-controls dca-controls">
+          <label>월 적립금
+            <input type="text" id="vx-amount" inputmode="numeric" value="1,000,000" />
+            <span id="vx-amount-unit">원</span>
+          </label>
+          <div id="vx-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="vx-source" class="bt-toggle">
+            <button type="button" data-source="real" class="active">실제 ETF만</button>
+            <button type="button" data-source="mixed">합성 확장 포함</button>
+          </div>
+          <span class="muted">시작 시드</span>
+          <div id="vx-seed" class="bt-toggle">
+            <button type="button" data-seed="0" class="active">없음</button>
+            <button type="button" data-seed="3">3개월</button>
+            <button type="button" data-seed="6">6개월</button>
+            <button type="button" data-seed="12">12개월</button>
+          </div>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">무엇을 같게 두나</span>
+          <div id="vx-basis" class="bt-toggle">
+            <button type="button" data-basis="flex" class="active">현금 미보유(월납입 변동)</button>
+            <button type="button" data-basis="budget">주식 투자액 고정(현금풀)</button>
+            <button type="button" data-basis="inflow">납입액 고정(현금풀)</button>
+          </div>
+          <span class="muted">물가</span>
+          <div id="vx-price" class="bt-toggle">
+            <button type="button" data-price="real" class="active">실질 고정</button>
+            <button type="button" data-price="nominal">명목 고정</button>
+          </div>
+        </div>
+        <p class="period-note" id="vx-basis-note"></p>
+        <div class="bt-controls">
+          <span class="muted">배수 규칙</span>
+          <div id="vx-preset" class="bt-toggle"></div>
+        </div>
+        <p class="period-note" id="vx-preset-note"></p>
+        <div class="bt-controls">
+          <span class="muted">기간</span><div id="vx-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="vx-start" /></label>
+          <label>종료 <input type="date" id="vx-end" /></label>
+          <span id="vx-range" class="muted"></span>
+        </div>
+        <div class="dca-picks">
+          <span class="muted">종목</span>
+          <div id="vx-assets" class="dca-chips"></div>
+        </div>
+        <div id="vx-verdict" class="lab-verdict"></div>
+        <div id="vx-cards" class="ext-cards"></div>
+        <p class="period-note" id="vx-pool-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>세 방식 나란히 <span class="muted">(같은 총액 · 같은 기간 — VIX 연동 vs 단순 적립 vs 거치식)</span></h2>
+        <p class="period-note" id="vx-equity-note"></p>
+        <div id="vx-equity" class="chart"></div>
+        <h3 class="dca-sub">매달 실제로 얼마를 넣었나 <span class="muted" id="vx-flow-sub">(막대 = 그달 투입액, 점선 = 단순 적립이었다면 넣었을 금액)</span></h3>
+        <div id="vx-flow" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>종목별 3파전 <span class="muted">(선택한 종목 각각에 같은 규칙을 적용하면)</span></h2>
+        <div class="table-wrap"><table id="vx-table" class="diag-table"></table></div>
+        <p class="period-note" id="vx-table-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>그래서 VIX 몇에서 더 넣나 <span class="muted">(매수시점 VIX 구간별 이후 수익률)</span></h2>
+        <p class="period-note">전략·예산 규칙을 전부 걷어내고 <strong>원천 질문</strong>만 봅니다: 그 VIX에서 산 돈은 이후 몇 년 동안 얼마가 됐나. 매수일마다 <strong>전일 종가 VIX</strong>로 구간을 나눠, 그날부터 1·3·5년 뒤까지의 연율수익률 중앙값을 냅니다.</p>
+        <div class="table-wrap"><table id="vx-buckets" class="diag-table"></table></div>
+        <p class="period-note" id="vx-buckets-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>임계 × 배수 격자 <span class="muted">("VIX ≥ T 면 k배" 를 전부 쓸어 보면)</span></h2>
+        <p class="period-note">단일 임계 규칙을 격자로 훑습니다. <strong>앞 숫자는 단순 적립 대비, 괄호는 시간기울기 대조군 대비</strong>입니다 — 앞 숫자만 보면 "임계는 낮을수록, 배수는 클수록 좋다"는 결론이 나오는데, 그건 규칙이 좋아서가 아니라 <strong>예산을 앞으로 당겨 거치식에 가까워졌기</strong> 때문입니다. 괄호가 그 몫을 걷어낸 값입니다.</p>
+        <div class="table-wrap"><table id="vx-thresholds" class="diag-table"></table></div>
+        <p class="period-note" id="vx-thresholds-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>이 결론은 사건 몇 개에 달려 있나 <span class="muted">(leave-one-episode-out · 과최적화 점검)</span></h2>
+        <p class="period-note">고VIX 사건을 <strong>하나씩 빼고</strong>(그 구간만 배수 1배로 되돌리고) 다시 계산합니다. 성과비가 사건 하나를 빼는 것만으로 1.00 근처로 무너진다면, 그 전략의 근거는 "공포에 더 사기"가 아니라 <strong>그 사건 한 번</strong>입니다.</p>
+        <div class="table-wrap"><table id="vx-episodes" class="diag-table"></table></div>
+        <div id="vx-loo-verdict" class="lab-verdict"></div>
+      </section>
+
+      <section class="panel">
+        <h2>규칙을 바꿔 보면 <span class="muted">(프리셋 × 종목 격자 — 어디서든 통하는가)</span></h2>
+        <p class="period-note">같은 기간에 <strong>모든 배수 규칙</strong>을 <strong>모든 선택 종목</strong>에 적용한 성과비(VIX 연동 ÷ 단순 적립)입니다. 한두 칸만 1.00을 넘고 나머지가 아래라면 그건 규칙의 효과가 아니라 <strong>격자를 훑어 찾아낸 우연</strong>입니다.</p>
+        <div class="table-wrap"><table id="vx-grid" class="diag-table"></table></div>
+        <p class="period-note" id="vx-grid-note"></p>
+        <details class="theory" open>
+          <summary>💡 왜 "공포에 더 사기"는 생각보다 잘 안 통하는가</summary>
+          <div class="theory-body">
+            <p><strong>⓪ 이득의 대부분은 '싸게 샀다'가 아니라 '일찍 넣었다'입니다.</strong> <strong>현금 미보유</strong> 모드는 공포 달에 예산을 앞당겨 씁니다. 총액이 같아도 <strong>돈이 시장에 머문 기간(달러가중 보유기간)이 늘어나고</strong>, 시장은 오르는 날이 더 많으므로 그것만으로 성과가 좋아집니다. 게다가 고VIX 구간은 1999~2002·2008처럼 <strong>표본의 앞쪽</strong>에 몰려 있어 이 효과가 특히 큽니다. 그래서 이 화면은 VIX를 전혀 보지 않으면서 같은 보유기간을 갖는 <strong>시간기울기 대조군</strong>을 함께 돌리고, 그 대비 성과만을 신호의 기여로 셉니다. 참고로 배수를 매수 횟수만큼 키우면 첫날 전액 투입, 곧 <strong>거치식</strong>이 됩니다 — 배수의 <em>수준</em>은 적립식↔거치식 손잡이일 뿐이고 배수의 <em>모양</em>만이 VIX 신호입니다.</p>
+            <p><strong>① (현금풀 모드에서) 재원이 공짜가 아닙니다.</strong> 고VIX에 3배를 넣으려면 평소에 1배 미만으로 아껴야 합니다. 그 아낀 돈은 <strong>주식 대신 현금</strong>으로 있었고, 시장은 오르는 날이 더 많았습니다. 공포 구간의 이득이 평상시의 <strong>기회비용</strong>을 넘어야 비로소 이깁니다.</p>
+            <p><strong>② 임계값이 이미 사후정보입니다.</strong> "VIX 30이면 공포"라는 감각은 VIX의 장기 분포를 <strong>지나고 나서</strong> 알기 때문에 생긴 것입니다. 1990년의 투자자는 그 분포를 몰랐습니다. 그래서 이 화면의 정본은 <strong>확장창 백분위</strong>(그 시점까지 관측된 VIX만 사용)이고, 고정 임계(20/30/40)는 대조군으로만 둡니다.</p>
+            <p><strong>③ 레버리지에선 역풍이 더 셉니다.</strong> 고VIX = 고변동성이고, 일별 리밸런싱 레버리지 ETF(QLD·TQQQ)의 <strong>변동성 감쇠가 가장 심한 구간</strong>이 바로 거기입니다. "무서울 때 2배로 담기"가 감쇠와 정면으로 부딪힙니다.</p>
+            <p><strong>④ 그래도 의미 있는 지점.</strong> 최종 평가액이 비슷하더라도 <strong>평균 매수단가</strong>는 대개 내려갑니다. 그리고 현금풀은 정의상 하락장에 현금을 들고 있어 <strong>평가액 낙폭(MDD)이 얕아지는</strong> 경향이 있습니다 — 수익이 아니라 <strong>견딜 수 있는가</strong>를 사는 셈입니다. 위 표의 MDD 열을 함께 보세요.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 적립식 ③ 이평 필터 전환 — 매도·수수료·양도세가 있는 유일한 서브탭(엔진 src/strategies/us/dca_switch.py ↔ web/dca.js switchSimulate) -->
+    <!-- 적립식 ⑥ 낙폭 방어 적립 — 레버리지 ETF 적립 + 200일선·관리 변동성 방어를 계좌 전체에 매일(dca_defense.py ↔ web/dca.js) -->
+    <div id="dca_defense-section" class="hidden">
+      <section class="panel">
+        <h2>적립하면서 낙폭을 막을까? <span class="muted">(레버리지 ETF 적립 + 낙폭 방어 · 수수료·양도세 반영 세후 비교)</span></h2>
+        <p class="period-note">레버리지 ETF를 매달 같은 금액 적립하면서, <strong>레버리지 + 낙폭 방어</strong> 비교에서 쓴 방어 규칙을
+          <strong>계좌 전체(쌓인 돈 + 새 돈)</strong>에 <strong>매일</strong> 적용합니다 — 기초지수가 200일선 아래면 현금으로,
+          변동성이 커지면 비중을 줄이는 식입니다. 신호는 <strong>전일 종가</strong>까지로 정하고 그날 종가에 맞춥니다(목표와 5%p 넘게 벌어질 때만 거래).
+          빠진 비중은 <strong>달러 현금</strong>(단기금리 이자)으로 둡니다. 팔면 세금이 생기므로 모든 금액은 <strong>세후 청산가치</strong>입니다(③과 같은 원장·토스 비용).</p>
+        <div class="bt-controls dca-controls">
+          <label>월 적립금
+            <input type="text" id="dd-amount" inputmode="numeric" value="1,000,000" />
+            <span id="dd-amount-unit">원</span>
+          </label>
+          <div id="dd-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="dd-source" class="bt-toggle">
+            <button type="button" data-source="real" class="active">실제 ETF만</button>
+            <button type="button" data-source="mixed">합성 확장 포함</button>
+          </div>
+          <span class="muted">물가</span>
+          <div id="dd-price" class="bt-toggle">
+            <button type="button" data-price="real" class="active">실질 고정</button>
+            <button type="button" data-price="nominal">명목 고정</button>
+          </div>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">적립 종목</span>
+          <div id="dd-risk" class="bt-toggle">
+            <button type="button" data-risk="qld">QLD (나스닥 2배)</button>
+            <button type="button" data-risk="tqqq" class="active">TQQQ (나스닥 3배)</button>
+            <button type="button" data-risk="sso">SSO (S&amp;P 2배)</button>
+            <button type="button" data-risk="upro">UPRO (S&amp;P 3배)</button>
+            <button type="button" data-risk="soxl">SOXL (반도체 3배)</button>
+          </div>
+          <span class="muted">비중 맞추는 기준</span>
+          <div id="dd-band" class="bt-toggle" title="목표 비중과 현재 비중이 이만큼 넘게 벌어질 때만 사고판다 — 클수록 거래가 줄지만 대응이 늦다">
+            <button type="button" data-band="0.05" class="active">5%p</button>
+            <button type="button" data-band="0.1">10%p</button>
+          </div>
+          <span class="muted">방어 대상</span>
+          <div id="dd-view" class="bt-toggle" title="계좌 전체 = 새 적립금도 방어 규칙대로(현금 신호면 새 돈도 현금) · 기존 적립분만 = 새 적립금은 늘 전액 매수하고, 방어 매매는 목표가 바뀐 날에만 그때까지 쌓인 보유분에">
+            <button type="button" data-view="both" class="active">둘 다 비교</button>
+            <button type="button" data-view="all">계좌 전체(새 돈 포함)</button>
+            <button type="button" data-view="keep">기존 적립분만(새 돈은 늘 매수)</button>
+          </div>
+          <span class="muted">공제 리셋</span>
+          <div id="dd-harvest" class="bt-toggle">
+            <button type="button" data-harvest="off" class="active">끄기</button>
+            <button type="button" data-harvest="on" title="12월 마지막 거래일에 그해 실현이익이 250만원에 못 미치면, 모자란 만큼 팔고 같은 날 다시 사서 취득가를 올린다">켜기</button>
+          </div>
+        </div>
+        <div class="bt-controls">
+          <span class="muted">기간</span><div id="dd-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="dd-start" /></label>
+          <label>종료 <input type="date" id="dd-end" /></label>
+          <span id="dd-range" class="muted"></span>
+        </div>
+        <div id="dd-verdict" class="lab-verdict"></div>
+        <h3>위험 대비 수익 <span class="muted">(적립 계좌 기준 · 왼쪽 위일수록 좋음 · 세후 · 초록 점선 = 효율선)</span></h3>
+        <div id="dd-scatter" class="chart"></div>
+        <div class="table-wrap"><table id="dd-table" class="diag-table"></table></div>
+      </section>
+      <section class="panel">
+        <h2>세후 청산가치 <span class="muted">(오늘 전부 팔아 찾으면 손에 쥐는 돈 · 회색 점선 = 넣은 돈)</span></h2>
+        <div id="dd-equity" class="chart"></div>
+        <h3>위험자산 비중 <span class="muted">(월평균 — 방어 규칙이 언제 얼마나 줄였나)</span></h3>
+        <div id="dd-weight" class="chart"></div>
+        <details class="theory">
+          <summary>💡 방어 규칙 · 계산 규약</summary>
+          <div class="theory-body">
+            <p><strong>200일선</strong>: 기초지수(나스닥은 QQQ, S&amp;P는 SPY, 반도체는 SOXX — 상장 전은 지수) 전일 종가가 200일 이동평균 위면 위험자산 100%, 아래면 0%(Gayed &amp; Bilello 2016).
+              <strong>관리 변동성 15·20%</strong>: 목표 변동성 ÷ 기초지수 직전 20일 변동성 = 목표 레버리지(0~3배) → 위험자산 비중 = 목표 레버리지 ÷ ETF 배수(최대 100%) (Cooper 2010).
+              <strong>200일선 + 관리 변동성 20%</strong>: 200일선 위일 때만 관리 변동성 20% 비중.</p>
+            <p><strong>방어 대상</strong> — <strong>계좌 전체</strong>: 새 적립금도 그날 목표 비중대로 나눠 사고(현금 신호면 새 돈도 현금), 매일 목표와 밴드 넘게 벌어지면 맞춥니다.
+              <strong>기존 적립분만</strong>: 새 적립금은 신호와 무관하게 <strong>늘 전액 매수</strong>하고, 방어 매매는 <strong>목표가 바뀐 날에만</strong> 합니다 —
+              목표가 내려가면 그때까지 쌓인 보유분 전체를 목표 비중으로 줄이고, 올라가면 현금을 다시 넣습니다. 목표가 그대로인 동안 새 돈 때문에 비중이 올라가도 팔지 않습니다.
+              예: 200일선이 깨진 날 그때까지 쌓인 것을 현금화 → 아래에 있는 동안 매달 적립은 계속 사서 보유 → 회복하면 현금 재투입 → 다음에 깨지면 그동안 산 것까지 다시 현금화.</p>
+            <p>납입일(매달 첫 거래일)에는 적립금을 그날 목표 비중대로 나눠 사고, 다른 날은 목표와 <strong>밴드(5%p)</strong> 넘게 벌어질 때만 사고팝니다.
+              회계(수수료·환전·양도세 연도별 손익통산·이듬해 5월 보유분 매도 납부·세후 청산가치·공제 리셋)는 ③ 이평 필터 전환과 <strong>같은 원장</strong>입니다.
+              평가액 MDD 와 '원금 밑돈 최장'은 세전 평가액 기준입니다(③과 같음). 계산 정본: <code>src/strategies/us/dca_defense.py</code> — 브라우저 엔진과 패리티 테스트로 일치.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <div id="dca_switch-section" class="hidden">
+      <section class="panel">
+        <h2>이평선 아래면 갈아탈까? <span class="muted">(레버리지 적립 + QQQ 이평 필터 · 수수료·양도세 반영 세후 비교)</span></h2>
+        <p class="period-note">QLD·TQQQ를 매달 적립하되, <strong>QQQ가 N일 이동평균선 아래</strong>면 안전자산(QQQ 또는 달러 현금)으로 갈아탑니다. 판정·전환은 <strong>월 1회</strong>(매달 첫 거래일, <strong>전일 종가</strong> 기준)뿐입니다. 갈아타려면 <strong>팔아야 하고, 팔면 세금</strong>이 생깁니다 — 그래서 이 화면의 모든 금액은 <strong>세후 청산가치</strong>(오늘 전부 팔아 원화로 찾으면 손에 쥐는 돈)입니다. 그냥 보유한 쪽도 <strong>마지막에 팔 때 세금을 낸다고 보고</strong> 똑같이 뺍니다.</p>
+        <div class="bt-controls dca-controls">
+          <label>월 적립금
+            <input type="text" id="sw-amount" inputmode="numeric" value="1,000,000" />
+            <span id="sw-amount-unit">원</span>
+          </label>
+          <div id="sw-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="sw-source" class="bt-toggle">
+            <button type="button" data-source="real" class="active">실제 ETF만</button>
+            <button type="button" data-source="mixed">합성 확장 포함</button>
+          </div>
+          <span class="muted">물가</span>
+          <div id="sw-price" class="bt-toggle">
+            <button type="button" data-price="real" class="active">실질 고정</button>
+            <button type="button" data-price="nominal">명목 고정</button>
+          </div>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">적립 종목</span>
+          <div id="sw-risk" class="bt-toggle">
+            <button type="button" data-risk="qld" class="active">QLD (2배)</button>
+            <button type="button" data-risk="tqqq">TQQQ (3배)</button>
+          </div>
+          <span class="muted">이평선 아래면</span>
+          <div id="sw-safe" class="bt-toggle">
+            <button type="button" data-safe="asset" class="active">QQQ로</button>
+            <button type="button" data-safe="cash">달러 현금으로</button>
+          </div>
+          <span class="muted">QQQ 이평</span>
+          <div id="sw-window" class="bt-toggle">
+            <button type="button" data-window="60">60일</button>
+            <button type="button" data-window="120">120일</button>
+            <button type="button" data-window="200" class="active">200일</button>
+          </div>
+          <span class="muted">버퍼</span>
+          <div id="sw-band" class="bt-toggle" title="이평선 ±밴드(엔벨로프) — 상단 위로 올라와야 위험자산 복귀, 하단 아래로 내려가야 안전자산 전환. 밴드 안에서는 직전 상태 유지(가짜 신호 감소)">
+            <button type="button" data-band="0" class="active">없음</button>
+            <button type="button" data-band="0.01">±1%</button>
+            <button type="button" data-band="0.03">±3%</button>
+            <button type="button" data-band="0.05">±5%</button>
+          </div>
+          <span class="muted">공제 리셋</span>
+          <div id="sw-harvest" class="bt-toggle">
+            <button type="button" data-harvest="off" class="active">끄기</button>
+            <button type="button" data-harvest="on" title="12월 마지막 거래일에 그해 실현이익이 250만원에 못 미치면, 모자란 만큼 팔고 같은 날 다시 사서 취득가를 올린다">켜기</button>
+          </div>
+        </div>
+        <div class="bt-controls">
+          <span class="muted">기간</span><div id="sw-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="sw-start" /></label>
+          <label>종료 <input type="date" id="sw-end" /></label>
+          <span id="sw-range" class="muted"></span>
+        </div>
+        <details class="theory sw-costs">
+          <summary>💸 비용·세금 가정 <span class="muted" id="sw-costs-sum"></span></summary>
+          <div class="theory-body">
+            <div class="bt-controls sw-cost-grid">
+              <label>매매 수수료(편도) <input type="number" id="sw-c-commission" step="0.01" min="0" /> %</label>
+              <label>슬리피지(편도) <input type="number" id="sw-c-slippage" step="0.01" min="0" /> %</label>
+              <label>SEC fee(매도) <input type="number" id="sw-c-sec_fee" step="0.00001" min="0" /> %</label>
+              <label>환전 스프레드 <input type="number" id="sw-c-fx_spread" step="0.01" min="0" /> %</label>
+              <label>양도세율 <input type="number" id="sw-c-cgt_rate" step="0.1" min="0" /> %</label>
+              <label>기본공제 <input type="text" id="sw-c-exemption_krw" inputmode="numeric" /> 원/년</label>
+              <label>이자소득세 <input type="number" id="sw-c-interest_tax" step="0.1" min="0" /> %</label>
+              <button type="button" id="sw-c-reset">토스증권 기본값</button>
+            </div>
+            <p class="period-note">기본값 = <strong>토스증권 해외주식(미국)</strong> 가정(2026-09 확인): 매매 수수료 <strong>0.1%</strong>(매수·매도 각각) · SEC fee <strong>매도금액의 0.00206%</strong>(2026-04-02 체결분부터) · 환전 <strong>0.05%</strong>(평일 09:00~15:30 정규시간 95% 우대 기준 — 그 외 시간은 0.5%). 슬리피지 0.05%는 수수료가 아니라 <strong>체결가 불리분</strong> 추정입니다. 수수료 이벤트·우대율은 자주 바뀌니 <strong>본인 계좌 조건으로 고쳐 넣으세요</strong>. API 주문이어도 요율은 같다고 가정합니다.</p>
+            <p class="period-note"><strong>양도소득세</strong> — 연도별(1~12월) 실현손익을 <strong>모든 종목 합산</strong>(손익통산) → <strong>기본공제 250만원</strong> 차감 → <strong>22%</strong>(지방세 포함), <strong>이듬해 5월</strong>에 냅니다. 손실 이월공제는 없습니다. 양도차익(원화) = 순매도대금 × <strong>매도일 환율</strong> − 취득가액(총매수금액 × <strong>매수일 환율</strong>) — 환차익도 과세됩니다. 세금은 <strong>보유 자산을 팔아서</strong> 냅니다(외부 돈으로 내면 전략마다 납입 총액이 달라져 비교가 안 되므로). 그 매도도 다시 그해 과세 대상입니다.</p>
+          </div>
+        </details>
+        <div id="sw-verdict" class="lab-verdict"></div>
+        <div id="sw-cards" class="ext-cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2>네 방식 나란히 <span class="muted">(같은 돈 · 같은 달 적립 — 세후 청산가치)</span></h2>
+        <p class="period-note" id="sw-equity-note"></p>
+        <div id="sw-equity" class="chart"></div>
+        <h3 class="dca-sub">신호는 언제 켜졌나 <span class="muted" id="sw-signal-sub"></span></h3>
+        <div id="sw-signal" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>세전 → 세후 <span class="muted">(수익을 누가 가져갔나 — 수수료·환전·양도세)</span></h2>
+        <div class="table-wrap"><table id="sw-table" class="diag-table"></table></div>
+        <p class="period-note" id="sw-table-note"></p>
+        <h3 class="dca-sub">연도별 양도세 <span class="muted">(그해 실현손익에 대한 세액 · 마지막 막대 = 종료일 가상 청산분)</span></h3>
+        <div id="sw-tax" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>이 결론은 시작 시점 운인가? <span class="muted">(같은 길이 창을 이력 전체에서 굴려본 결과 · 세후 기준)</span></h2>
+        <p class="period-note">위 숫자는 시작 월 하나에 달린 <strong>추첨 한 번</strong>입니다. 시작 월을 한 달씩 밀며 같은 길이로 반복해 <strong>필터 전략이 그냥 보유를 이긴 비율</strong>을 봅니다. <span class="muted">연 250만원 공제가 고정 금액이라 이 분포는 <strong>월 적립금에 따라 달라집니다</strong>(적립금이 작을수록 공제의 비중이 커집니다).</span></p>
+        <div class="bt-controls">
+          <span class="muted">창 길이</span>
+          <div id="sw-roll-years" class="bt-toggle">
+            <button type="button" data-years="5">5년</button>
+            <button type="button" data-years="10" class="active">10년</button>
+            <button type="button" data-years="15">15년</button>
+          </div>
+        </div>
+        <div id="sw-roll-cards" class="ext-cards"></div>
+        <div id="sw-roll" class="chart"></div>
+        <div id="sw-roll-verdict" class="lab-verdict"></div>
+        <details class="theory">
+          <summary>💡 읽는 법 · 한계</summary>
+          <div class="theory-body">
+            <p><strong>① 필터는 수익을 사는 게 아니라 낙폭을 줄이는 장치입니다.</strong> 이평 필터는 추세가 꺾인 뒤에야 반응하므로 급락의 앞부분은 그대로 맞고, 반등 초입은 놓칩니다. 추세가 길게 이어진 구간(2009~2021)에선 대개 그냥 보유에 지고, <strong>길고 깊은 하락</strong>(2000~2002·2008·2022)이 포함될 때 이깁니다. 그래서 '실제 ETF만'(2006~ 또는 2010~)과 '합성 확장 포함'(1985~)의 결론이 뒤집힐 수 있습니다.</p>
+            <p><strong>② 전환은 공짜가 아닙니다.</strong> 전량 전환은 매번 보유분 전체를 팔고 사므로 왕복 수수료·슬리피지가 계좌 전체에 붙고, <strong>그때까지 쌓인 이익이 한꺼번에 실현</strong>돼 세금이 앞당겨집니다. 과세이연(그냥 보유)의 이득 — 낼 세금을 굴려서 불리는 효과 — 을 포기하는 셈입니다. '신규분만 전환'은 매도가 없어 이 비용이 없는 대신 기존 보유분은 하락을 그대로 맞습니다.</p>
+            <p><strong>③ 가정과 한계.</strong> 취득가는 <strong>총평균(이동평균)</strong>으로 계산합니다 — 전량 매도에서는 선입선출과 같고, 세금 납부·공제 리셋 같은 부분 매도에서만 차이가 납니다. 세법(250만원 공제·22%)은 <strong>현행 규정을 과거 전 구간에 그대로</strong> 적용했습니다. 공제 리셋은 한국 해외주식에 워시세일 규정이 없다는 가정입니다. 신호용 QQQ는 1999-03 이전을 나스닥100 지수로 잇고(배당 미반영), 이후는 수정종가(배당 포함)입니다. 달러 현금은 미국 3개월 국채금리에서 이자소득세 15.4%를 뗀 이자를 받습니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+
+    <!-- 적립식 ④ 9-Sig 분기 리밸런싱 — 엔진 src/strategies/us/dca_sig.py ↔ web/dca.js sigSimulate (③과 세후 원장 공유) -->
+    <div id="dca_sig-section" class="hidden">
+      <section class="panel">
+        <h2>9-Sig — 분기마다 목표에 맞춰 사고팔기 <span class="muted">(Jason Kelly · TQQQ 60/채권 40 · 수수료·양도세 반영 세후)</span></h2>
+        <p class="period-note">TQQQ(또는 QLD) 잔고의 <strong>목표액(시그널 라인)을 분기 +9%씩</strong> 올려 두고, 분기 첫 거래일마다 잔고가 목표보다 <strong>많으면 초과분을 팔아 채권으로, 모자라면 채권을 팔아 채웁니다</strong>. 월 적립금은 채권 쪽에 쌓입니다(매수 실탄). 상승장에선 이익을 실현해 쌓고, 폭락 뒤엔 채권을 털어 물타기하는 <strong>기계식 리밸런싱</strong>입니다. 매도가 있으므로 ③과 같은 <strong>세후 청산가치</strong>로 비교합니다.</p>
+        <p class="period-note">⚠️ 뉴스레터 원규칙(The Kelly Letter)은 유료·비공개라, 이 화면은 <strong>공개 소개와 제3자 정밀 재현이 문서화한 규칙</strong>을 따릅니다 — 재현 범위와 미구현 밸브는 아래 '읽는 법 · 한계'에 명시합니다.</p>
+        <div class="bt-controls dca-controls">
+          <label>월 적립금
+            <input type="text" id="sg-amount" inputmode="numeric" value="1,000,000" />
+            <span id="sg-amount-unit">원</span>
+          </label>
+          <div id="sg-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="sg-source" class="bt-toggle">
+            <button type="button" data-source="real" class="active">실제 ETF만</button>
+            <button type="button" data-source="mixed">합성 확장 포함</button>
+          </div>
+          <span class="muted">물가</span>
+          <div id="sg-price" class="bt-toggle">
+            <button type="button" data-price="real" class="active">실질 고정</button>
+            <button type="button" data-price="nominal">명목 고정</button>
+          </div>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">위험자산</span>
+          <div id="sg-risk" class="bt-toggle">
+            <button type="button" data-risk="qld">QLD (2배)</button>
+            <button type="button" data-risk="tqqq" class="active">TQQQ (3배)</button>
+          </div>
+          <span class="muted">안전자산</span>
+          <div id="sg-safe" class="bt-toggle">
+            <button type="button" data-safe="asset" class="active">종합채권(AGG)</button>
+            <button type="button" data-safe="cash">달러 현금</button>
+          </div>
+          <span class="muted">분기 성장률</span>
+          <div id="sg-growth" class="bt-toggle" title="시그널 라인이 분기마다 자라는 비율 — 3Sig·6Sig·9Sig">
+            <button type="button" data-growth="0.03">3%</button>
+            <button type="button" data-growth="0.06">6%</button>
+            <button type="button" data-growth="0.09" class="active">9%</button>
+          </div>
+          <span class="muted">30-down 규칙</span>
+          <div id="sg-down30" class="bt-toggle" title="위험자산이 2년 최고 종가의 70% 이하로 마감하면 다음 매도 신호 2회를 건너뛴다(폭락 직후 반등분을 너무 일찍 파는 것을 방지)">
+            <button type="button" data-down30="on" class="active">켬</button>
+            <button type="button" data-down30="off">끔</button>
+          </div>
+          <span class="muted">납입 신호선 반영</span>
+          <div id="sg-cw" class="bt-toggle" title="새로 넣는 돈의 일부를 시그널 라인에도 가산 — 신규 자금이 주식 목표에 반영되는 서적(The 3% Signal) 방식">
+            <button type="button" data-cw="0.5" class="active">50%</button>
+            <button type="button" data-cw="0">0%</button>
+          </div>
+        </div>
+        <div class="bt-controls">
+          <span class="muted">기간</span><div id="sg-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="sg-start" /></label>
+          <label>종료 <input type="date" id="sg-end" /></label>
+          <span id="sg-range" class="muted"></span>
+        </div>
+        <p class="period-note" id="sg-costs-note"></p>
+        <div id="sg-verdict" class="lab-verdict"></div>
+        <div id="sg-cards" class="ext-cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2>네 방식 나란히 <span class="muted">(같은 돈 · 같은 달 적립 — 세후 청산가치)</span></h2>
+        <p class="period-note" id="sg-equity-note"></p>
+        <div id="sg-equity" class="chart"></div>
+        <h3 class="dca-sub">시그널 라인 vs 잔고 <span class="muted" id="sg-line-sub">(USD — 전략이 실제로 보는 판)</span></h3>
+        <p class="period-note">파란 선(위험자산 잔고)이 주황 계단(시그널 라인)보다 <strong>위면 분기에 판다(▼), 아래면 산다(▲)</strong>. 폭락 뒤 라인이 잔고보다 한참 위로 달아나면 채권이 바닥날 때까지 사들이는 구간이 생깁니다 — 그때 회색 음영(채권 비중)이 0으로 붕괴하는지 함께 보세요.</p>
+        <div id="sg-line" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>세전 → 세후 <span class="muted">(수익을 누가 가져갔나 — 수수료·환전·양도세)</span></h2>
+        <div class="table-wrap"><table id="sg-table" class="diag-table"></table></div>
+        <p class="period-note" id="sg-table-note"></p>
+        <h3 class="dca-sub">연도별 양도세 <span class="muted">(그해 실현손익에 대한 세액 · 마지막 막대 = 종료일 가상 청산분)</span></h3>
+        <div id="sg-tax" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>이 결론은 시작 시점 운인가? <span class="muted">(같은 길이 창을 이력 전체에서 굴려본 결과 · 세후 기준)</span></h2>
+        <p class="period-note">위 숫자는 시작 월 하나에 달린 <strong>추첨 한 번</strong>입니다. 시작 월을 한 달씩 밀며 같은 길이로 반복해 <strong>9-Sig 가 그냥 적립을 이긴 비율</strong>을 봅니다 — <strong>60/40 고정비중(분기 리밸) 대조군</strong>을 같이 굴려, 이긴 몫이 시그널 라인 덕인지 그냥 리밸런싱 덕인지 가릅니다. <span class="muted">연 250만원 공제가 고정 금액이라 이 분포는 월 적립금에 따라 달라집니다.</span></p>
+        <div class="bt-controls">
+          <span class="muted">창 길이</span>
+          <div id="sg-roll-years" class="bt-toggle">
+            <button type="button" data-years="5">5년</button>
+            <button type="button" data-years="10" class="active">10년</button>
+            <button type="button" data-years="15">15년</button>
+          </div>
+        </div>
+        <div id="sg-roll-cards" class="ext-cards"></div>
+        <div id="sg-roll" class="chart"></div>
+        <div id="sg-roll-verdict" class="lab-verdict"></div>
+        <details class="theory">
+          <summary>💡 읽는 법 · 한계 · 재현 범위</summary>
+          <div class="theory-body">
+            <p><strong>① 이 화면이 재현하는 규칙</strong> — 시작 60/40 · 월 적립금은 채권으로 · 시그널 라인 분기 +9%(복리, 하향 없음) · 납입액의 50%를 라인에 가산(서적 The 3% Signal 방식, 토글로 끔) · 분기 첫 거래일에 초과 매도/부족 매수(채권 잔고 한도, 신용 없음) · <strong>30-down</strong>(2년 최고 종가의 70% 이하로 마감 시 다음 매도 2회 스킵, 회복·8분기 경과로 해제). 출처: jasonkelly.com 공개 소개 + bestfolio.app 의 정밀 재현. <strong>미구현</strong>: 재현자가 자체 추가한 '채권 30% 초과 시 60/40 리셋'과 '매수를 채권 잔고의 90%로 제한' — Kelly 공개 자료에 없는 밸브라 뺐습니다.</p>
+            <p><strong>② 라인의 함정</strong> — 시그널 라인은 <strong>절대 내려가지 않습니다</strong>. 큰 폭락 뒤엔 라인이 잔고보다 한참 위로 달아나 <strong>채권이 바닥날 때까지 분기마다 전액 매수</strong>가 이어지고, 그 후로는 사실상 레버리지 100% 보유와 같아집니다(위 채권 비중 음영이 0인 구간). "리밸런싱 전략"이라는 인상과 달리 하락 방어는 채권이 남아 있는 동안만 작동합니다.</p>
+            <p><strong>③ 대조군을 보는 법</strong> — 9-Sig 가 <strong>고정비중 60/40</strong>을 크게 이기는 건 대부분 시그널 라인이 상승장에서 주식 비중을 훨씬 높게 유지하기 때문입니다(위험을 더 졌다는 뜻이기도 합니다 — MDD 열을 같이 보세요). 세금 관점에서는 분기 매도가 이익을 <strong>해마다 실현</strong>시켜 과세이연을 포기하는 대신 연 250만원 공제를 매년 씁니다.</p>
+            <p><strong>④ 채권 데이터</strong> — AGG(2003-09~) 이전은 같은 지수 계열의 뮤추얼펀드 VBMFX(1986-12~) 일별 NAV로 확장했습니다(분배금 재투자 총수익). '합성 확장 포함'을 켜면 위험자산도 지수+레버리지 공식 합성이라 1986-12까지 열립니다. 세법(250만원 공제·22%)은 현행 규정을 과거 전 구간에 소급 적용한 반사실입니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 적립식 ⑤ 신호 연동 적립 — 엔진 src/strategies/us/dca_signal.py ↔ web/dca.js signalCompare/rollingSignal -->
+    <div id="dca_signal-section" class="hidden">
+      <section class="panel">
+        <h2>신호 연동 적립 — 무서울 때 더 넣기 <span class="muted">(VIX · 고점 대비 낙폭 · 200일선 이격 · 급락일 · 매일/매월)</span></h2>
+        <p class="period-note">평소엔 정해진 금액을 넣다가, <strong>신호가 '공포'를 가리키면 배수만큼 더</strong> 넣습니다(예: QLD가 고점 대비 −20%면 1.4배, −40%면 1.8배). 판단은 언제나 <strong>전일 종가</strong>로 하고, 파는 일은 없습니다. 더 넣은 돈이 이득의 대부분일 수 있어서 <strong>같은 총액을 고르게 넣은 적립</strong>과 <strong>신호를 안 보고 같은 기간만큼 앞당긴 시간대조군</strong>을 함께 놓습니다. 시간대조군을 이긴 몫이 <strong>신호의 순수 기여</strong>입니다.</p>
+        <div class="bt-controls dca-controls">
+          <label>월 적립금
+            <input type="text" id="sn-amount" inputmode="numeric" value="500,000" />
+            <span id="sn-amount-unit">원</span>
+          </label>
+          <div id="sn-ccy" class="bt-toggle">
+            <button type="button" data-ccy="krw" class="active">원화 적립</button>
+            <button type="button" data-ccy="usd">달러 적립</button>
+          </div>
+          <span class="muted">데이터</span>
+          <div id="sn-source" class="bt-toggle">
+            <button type="button" data-source="real" class="active">실제 ETF만</button>
+            <button type="button" data-source="mixed">합성 확장 포함</button>
+          </div>
+          <span class="muted">금액</span>
+          <div id="sn-price" class="bt-toggle" title="실질 고정 = 매달 같은 구매력(물가 연동, ①~④와 같은 기본값) · 명목 고정 = 매달 같은 금액">
+            <button type="button" data-price="real" class="active">실질 고정</button>
+            <button type="button" data-price="nominal">명목 고정</button>
+          </div>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">종목</span>
+          <div id="sn-asset" class="bt-toggle"></div>
+          <span class="muted">매수 빈도</span>
+          <div id="sn-freq" class="bt-toggle" title="매일 적립의 1회 금액 = 월 적립금 × 12 ÷ 252">
+            <button type="button" data-freq="M" class="active">매월 첫 거래일</button>
+            <button type="button" data-freq="D">매 거래일</button>
+          </div>
+          <span class="muted">투입 기준</span>
+          <div id="sn-basis" class="bt-toggle" title="추가 투입 = 신호 때 그만큼 더 넣는다(총 납입이 늘어남) · 같은 총액 = 주식에 넣는 총액은 고정하고 시점만 바꾼다">
+            <button type="button" data-basis="extra" class="active">추가 투입</button>
+            <button type="button" data-basis="flex">같은 총액</button>
+          </div>
+        </div>
+        <div class="bt-controls">
+          <span class="muted">기간</span><div id="sn-period" class="bt-toggle"></div>
+          <label>시작 <input type="date" id="sn-start" /></label>
+          <label>종료 <input type="date" id="sn-end" /></label>
+          <span id="sn-range" class="muted"></span>
+        </div>
+        <div class="bt-controls dca-controls">
+          <span class="muted">신호</span>
+          <div id="sn-kind" class="bt-toggle">
+            <button type="button" data-kind="drawdown" class="active">고점 대비 낙폭</button>
+            <button type="button" data-kind="vix">VIX</button>
+            <button type="button" data-kind="ma_gap">200일선 아래</button>
+            <button type="button" data-kind="crash">급락일</button>
+          </div>
+          <label>구간 경계 <input type="text" id="sn-edges" size="10" /> <span id="sn-edges-unit" class="muted"></span></label>
+          <label>배수 <input type="text" id="sn-mults" size="12" /></label>
+          <button type="button" id="sn-reset">기본값</button>
+          <span id="sn-ddref-wrap">
+            <span class="muted">기준 고점</span>
+            <span id="sn-ddref" class="bt-toggle" title="낙폭을 잴 최고점 — 상장 이후 / 합성 포함 전체 역사(2x 나스닥은 2000년 고점을 2020-09에야 회복)">
+              <button type="button" data-ddref="listing" class="active">상장 이후</button>
+              <button type="button" data-ddref="history">전체 역사(합성 포함)</button>
+            </span>
+          </span>
+        </div>
+        <p class="period-note" id="sn-tier-note"></p>
+        <div id="sn-verdict" class="lab-verdict"></div>
+        <div id="sn-cards" class="ext-cards"></div>
+      </section>
+
+      <section class="panel">
+        <h2>신호 네 가지 나란히 <span class="muted">(같은 종목·기간·기준액 — 각 신호는 자기 구간표로)</span></h2>
+        <p class="period-note">행을 누르면 그 신호로 바뀝니다. 핵심 열은 <strong>÷ 시간대조군</strong>입니다. 공포 때 더 넣으면 돈이 시장에 일찍 들어가는데, 시장이 대체로 오르니 그것만으로도 성과가 좋아집니다. 그 효과를 뺀 값이 이 열입니다.</p>
+        <div class="table-wrap"><table id="sn-board" class="diag-table"></table></div>
+        <p class="period-note" id="sn-board-note"></p>
+      </section>
+
+      <section class="panel">
+        <h2>평가액 <span class="muted">(전략 · 단순 적립 · 같은 총액 균등 · 시간대조군)</span></h2>
+        <div id="sn-equity" class="chart"></div>
+        <h3 class="dca-sub">신호와 배수 <span class="muted">(공포 깊이 · 점선 = 구간 경계 · 음영 = 그날 매수 배수)</span></h3>
+        <div id="sn-signal" class="chart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>이 결론은 시작 시점 운인가? <span class="muted">(같은 길이 창을 이력 전체에서 굴려본 결과)</span></h2>
+        <p class="period-note">시작 월을 밀며 같은 길이로 반복합니다(매일 적립은 3개월 간격). 창은 서로 겹치고 독립적인 하락장은 몇 번뿐이라, <strong>승률을 확률로 읽으면 안 됩니다</strong>.</p>
+        <div class="bt-controls">
+          <span class="muted">창 길이</span>
+          <div id="sn-roll-years" class="bt-toggle">
+            <button type="button" data-years="5">5년</button>
+            <button type="button" data-years="10" class="active">10년</button>
+          </div>
+        </div>
+        <div id="sn-roll-cards" class="ext-cards"></div>
+        <div id="sn-roll" class="chart"></div>
+        <div id="sn-roll-verdict" class="lab-verdict"></div>
+        <details class="theory">
+          <summary>💡 읽는 법 · 한계</summary>
+          <div class="theory-body">
+            <p><strong>① 공포 깊이</strong>: 네 신호를 모두 '클수록 무서움'으로 맞췄습니다.</p>
+            <ul>
+              <li>VIX: 수준 그대로</li>
+              <li>낙폭: 그때까지 최고점 대비 하락률(%)</li>
+              <li>200일선: 기초지수가 200일 이동평균보다 몇 % 아래인지. 0 = 이평선, 음수 = 이평 위</li>
+              <li>급락일: 그날 하락률(%)</li>
+            </ul>
+            <p>구간 경계값은 위 구간에 속하고, 판단은 항상 전일 종가로 합니다. 신호가 없는 날(VIX 1990년 이전, 이평 준비 기간)은 배수 1입니다.</p>
+            <p><strong>② 투입 기준</strong></p>
+            <ul>
+              <li><strong>추가 투입</strong>: 질문하신 그대로입니다. 신호가 오면 그날 지갑에서 더 나가고, 총 납입이 늘어납니다. 그래서 '÷ 단순 적립'은 대부분 더 넣은 돈의 효과입니다.</li>
+              <li><strong>같은 총액</strong>: 주식에 넣을 총액을 고정하고 남은 예산을 배수대로 당겨 씁니다(② VIX 탭 '현금 미보유'와 같은 규칙).</li>
+            </ul>
+            <p>추가로 넣을 돈을 현금으로 쌓아 두고 기다리는 방식은 이 화면에 없습니다. ② VIX 탭의 현금풀 모드에서 보듯, 노는 현금의 비용 때문에 대체로 집니다.</p>
+            <p><strong>③ 고점 기준</strong>: 2배 나스닥 합성 시리즈는 2000년 고점을 2020-09에야 회복합니다. '전체 역사' 기준으로 잡으면 20년 동안 계속 공포 신호가 켜져 사실상 "늘 더 넣기"가 됩니다. 그러면 시간대조군을 이기지 못합니다.</p>
+            <p><strong>④ MDD</strong>: 평가액 MDD는 신호와 거의 무관합니다. 같은 자산을 100% 들고 있기 때문입니다. 낙폭을 줄이려면 보유분을 줄여야 하고, 문서 <code>docs/us_dca.md</code>의 '변동성 타기팅' 절에 그 결과를 정리했습니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 시군구 조회 (molit_explore): 거래량·전세가율 추이 + 최근 실거래 상세표 -->
+    <div id="molit_explore-section" class="hidden">
+      <section class="panel">
+        <h2>시군구 조회 <span class="muted">(거래량·전세가율·월세·전월세전환율·최근 실거래)</span></h2>
+        <p id="me-desc" class="period-note"></p>
+        <div id="me-volume" style="height:340px"></div>
+        <div id="me-jeonse" style="height:340px;margin-top:12px"></div>
+        <div id="me-wolse" style="height:340px;margin-top:12px"></div>
+        <div id="me-convr" style="height:340px;margin-top:12px"></div>
+        <p id="me-recent-cap" class="period-note" style="margin-top:14px"></p>
+        <div id="me-recent" class="table-wrap"></div>
+      </section>
+    </div>
+
+    <!-- 단지 조회 (molit_apt): 개별 아파트 가격추이·전세가율 + 매수후보유 백테스트(브라우저 계산) -->
+    <div id="molit_apt-section" class="hidden">
+      <section class="panel">
+        <h2>단지 조회 <span class="muted">(개별 아파트 — 추이·전세가율·백테스트)</span></h2>
+        <p id="ma-desc" class="period-note"></p>
+        <div class="pg-controls">
+          <label>구 <select id="ma-gu"></select></label>
+          <label>단지 <input type="text" id="ma-apt" list="ma-apt-list" placeholder="단지명 검색"
+                            autocomplete="off" style="min-width:15rem" />
+            <datalist id="ma-apt-list"></datalist></label>
+          <span id="ma-bands" class="bt-toggle"></span>
+        </div>
+        <div id="ma-top" class="exp-quick"></div>
+        <p id="ma-meta" class="period-note"></p>
+        <div id="ma-price" style="height:380px"></div>
+        <div id="ma-jr" style="height:300px;margin-top:12px"></div>
+        <div id="ma-wolse" style="height:300px;margin-top:12px"></div>
+        <h2 style="margin-top:18px">매수후보유 백테스트 <span class="muted" id="ma-bt-cost"></span></h2>
+        <div class="bt-controls">
+          <label>매수 시점 <select id="ma-bt-start"></select></label>
+        </div>
+        <p id="ma-bt-note" class="period-note"></p>
+        <div id="ma-bt-cards" class="ext-cards"></div>
+        <div id="ma-bt" style="height:330px;margin-top:10px"></div>
+        <p id="ma-tx-cap" class="period-note" style="margin-top:14px"></p>
+        <div id="ma-tx" class="table-wrap"></div>
+        <h2 style="margin-top:18px">구 내 단지 선택 전략 <span class="muted">(연구용 — 거래 가능 전략 아님)</span></h2>
+        <p id="ma-sel-note" class="period-note"></p>
+        <div id="ma-sel-cards" class="ext-cards"></div>
+        <div id="ma-sel" style="height:330px;margin-top:10px"></div>
+      </section>
+    </div>
+
+    <!-- 플레이그라운드: 임의 비중 즉석 백테스트 (panel.json 데이터셋에서만 표시) -->
+    <section id="playground" class="panel hidden">
+      <h2>사용자 입력 — 임의 비중 백테스트 <span class="muted">(브라우저에서 즉석 실행)</span></h2>
+      <p id="pg-crosslink" class="period-note hidden"></p>
+      <details id="pg-pension" class="theory hidden">
+        <summary>🏦 연금저축·IRP에서 이 전략 구현하기 — 국내 상장 대체 ETF</summary>
+        <div class="theory-body">
+          <p>연금저축·IRP·DC는 <strong>국내 상장 ETF만</strong> 매수 가능(미국 상장 SPY·QQQ·SCHD 직접 매수 불가). 위 미국 ETF는 아래 <strong>같은 지수의 국내 ETF</strong>로 대체합니다. <span class="muted">여기서 분석은 이력이 긴 미국 원본으로, 실제 매수는 연금계좌에서 국내 대체로 — 2단 접근.</span></p>
+          <div class="table-wrap"><table class="diag-table">
+            <thead><tr><th>미국</th><th>국내 대체(대표·티커)</th><th>지수</th><th>환</th></tr></thead>
+            <tbody>
+              <tr><td><b>SCHD</b></td><td>TIGER 미국배당다우존스 <b>458730</b> · ACE 402970 · SOL 446720</td><td>✅ 동일(DJ US Dividend 100)</td><td>환노출</td></tr>
+              <tr><td>SPY/VOO</td><td>TIGER 미국S&amp;P500 360750 · KODEX 379800 · ACE 360200</td><td>✅ 동일 S&amp;P500</td><td>환노출</td></tr>
+              <tr><td>QQQ</td><td>TIGER 미국나스닥100 133690 · KODEX 379810 · ACE 367380</td><td>✅ 동일 나스닥100</td><td>환노출</td></tr>
+              <tr><td>VTI</td><td>(직접 대체 없음) → 미국S&amp;P500로 근사</td><td>△ 대형주만</td><td>환노출</td></tr>
+              <tr><td>XLK</td><td>KODEX 미국S&amp;P500테크놀로지 <b>463680</b></td><td>✅ 동일</td><td>환노출</td></tr>
+              <tr><td>XLV</td><td>KODEX 미국S&amp;P500헬스케어 <b>453640</b></td><td>✅ 동일</td><td>환노출</td></tr>
+              <tr><td>XLE</td><td>KODEX 미국S&amp;P500에너지(합성) 218420</td><td>✅ 동일 계열</td><td>환노출·합성</td></tr>
+              <tr><td>VNQ</td><td>TIGER 미국MSCI리츠(합성H) 182480 · KODEX 미국부동산리츠(H) 352560</td><td>≈ 유사(리츠)</td><td>환헤지</td></tr>
+              <tr><td>JEPI</td><td>KODEX 미국배당커버드콜액티브 441640 · TIGER 미국S&amp;P500타겟데일리커버드콜 482730</td><td>△ 커버드콜 인컴</td><td>환노출</td></tr>
+              <tr><td><b>GLD</b></td><td>ACE KRX<b>금현물</b> <b>411060</b> <span class="muted">(금선물 ETF는 연금 불가)</span></td><td>✅ 금(원화)</td><td>환노출</td></tr>
+              <tr><td>TLT</td><td>ACE 미국30년국채액티브 476760(환노출) · 453850(H) · KODEX 484790(H)</td><td>✅ 동일(20년+ 국채)</td><td>환노출/헤지</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>연금계좌 3대 주의</strong> — ① 금은 <strong>'현물'(KRX금현물)만</strong> 가능(선물 ETF 불가). ② <strong>IRP는 위험자산 70% 한도</strong>(안전자산 30% 의무 = 채권형 ETF 등) → 채권 포함 조합이 적합. 연금저축펀드는 한도 없음. ③ 미국 원본과 <strong>노출이 같은 건 환노출(UH)형</strong>(환헤지(H)형은 원/달러 효과 제거 → 성과 차이).</p>
+          <p class="muted">※ 티커·보수·상장일은 자주 바뀝니다 — 매수 전 운용사/네이버금융에서 재확인. 국내판은 상장이 최근이라 이력이 짧으니 백테스트는 이 미국 원본으로. 투자 자문 아님.</p>
+        </div>
+      </details>
+      <details id="pg-proxy" class="theory proxy-info hidden">
+        <summary id="pg-proxy-summary">📎 상장 전 기간은 대체(합성) 데이터 — 무엇을 어떻게 썼나</summary>
+        <div id="pg-proxy-body" class="theory-body"></div>
+      </details>
+      <div id="pg-presets" class="presets"></div>
+      <div id="pg-weights" class="pg-weights"></div>
+      <div class="pg-controls">
+        <span id="pg-sum" class="pg-sum"></span>
+        <button type="button" id="pg-normalize">합계 100%로 정규화</button>
+        <label>리밸런싱 <select id="pg-rebalance"></select></label>
+        <label>밴드 ±<input type="number" id="pg-band" min="0" max="100" step="1" value="0" style="width:3.5rem" />%</label>
+        <label class="ma-on" title="가격 > 200일선일 때만 보유, 아니면 그 자산 비중은 현금(0%)"><input type="checkbox" id="pg-ma" /> 200일선 필터</label>
+        <label title="포트폴리오 전체에 레버리지 배수 적용 — (L−1)배를 단기금리로 차입(월별 근사). 1.0=무레버리지">레버리지
+          <input type="range" id="pg-leverage" min="1" max="3" step="0.1" value="1" style="width:7rem;vertical-align:middle" />
+          <span id="pg-lev-readout" class="lev-readout">1.0×</span></label>
+      </div>
+      <p class="period-note">비중·주기·밴드·기간·통화·<strong>레버리지</strong>를 바꾸면 <strong>엔진을 새로 돌려</strong> 곡선·지표를 다시 계산합니다(진짜 재백테스트). 레버리지는 월별 포트폴리오 수익에 <code>r_L=L·r−(L−1)·rf/12</code>로 적용한 근사이며, 일별 정확 분석은 <strong>정량분석 · 최적 레버리지</strong> 탭을 참고하세요.</p>
+    </section>
+
+    <!-- 전략 블렌딩 · 적립식 (body.blend-mode 일 때만 표시; 결과는 아래 표준 차트/패널로 렌더) -->
+    <section id="blend-section" class="panel">
+      <h2>전략 블렌딩 · 적립식</h2>
+      <p class="period-note">여러 전략을 비중 결합(일시불 또는 주기 리밸런싱)한 곡선·지표를 계산하고, 월 적립식(XIRR)도 모델링.
+        같은 통화의 전략끼리만 합성됩니다(전략 NAV를 월말 정렬·공통구간 리베이스). 비교용 <strong>벤치마크(S&amp;P 500 · KOSPI)</strong>가 같은 통화·시작=1로 곡선·결과표에 함께 표시됩니다(전략 목록에서 체크 해제 가능).</p>
+      <h3 class="reco-presets-title">추천 전략</h3>
+      <p class="period-note">기존 전략들을 큐레이션한 조합입니다. 카드를 누르면 아래 블렌드 입력에 자동 적용·실행됩니다(수치는 원화 기준 참고치).</p>
+      <div id="blend-reco-presets" class="reco-cards"></div>
+      <div class="bt-controls">
+        <span class="muted">통화</span>
+        <div id="blend-ccy" class="bt-toggle"><button type="button" data-ccy="krw" class="active">원화</button><button type="button" data-ccy="usd">달러</button></div>
+        <label>리밸런싱 <select id="blend-rebal">
+          <option value="none">없음(일시불 가중합)</option><option value="monthly">월</option>
+          <option value="quarterly" selected>분기</option><option value="semiannual">반기</option><option value="yearly">연</option></select></label>
+        <div id="blend-mode-toggle" class="bt-toggle"><button type="button" data-bm="lump" class="active">일시불</button><button type="button" data-bm="dca">월적립</button></div>
+        <label id="blend-amount-wrap" class="hidden">월 적립액(원) <input type="text" inputmode="numeric" id="blend-amount" value="1,000,000" /></label>
+      </div>
+      <div id="blend-pick"></div>
+      <div class="blend-actions">
+        <button type="button" id="blend-add" class="btn">+ 전략 추가</button>
+        <span id="blend-sum" class="pg-sum"></span>
+        <button type="button" id="blend-run" class="btn">블렌드 실행</button>
+      </div>
+      <div id="blend-dca" class="hidden">
+        <div id="blend-dca-cards" class="ext-cards"></div>
+        <div id="blend-invested" class="chart" style="height:300px;margin-top:0.4rem"></div>
+      </div>
+    </section>
+
+    <!-- 블렌딩 효율적 프론티어 · 상관 (선택 전략 ≥2개일 때 표시; 정량분석 엔진 재사용) -->
+    <section id="blend-frontier-section" class="panel hidden">
+      <h2>블렌딩 효율적 프론티어 · 상관 <span id="blend-fr-period" class="muted"></span></h2>
+      <p class="period-note">선택한 전략들의 월수익률로 상관관계와 효율적 프론티어를 계산합니다. 별(★)=Max Sharpe,
+        ◆=최소분산(GMV), ◇=현재 내 블렌드 비중. 추천 비중은 "이 비중 적용"으로 바로 반영됩니다(무위험 2% 가정).</p>
+      <div id="blend-reco" class="reco-cards"></div>
+      <h3>상관관계</h3>
+      <div id="blend-corr" class="chart"></div>
+      <h3>효율적 프론티어</h3>
+      <div id="blend-frontier" class="chart"></div>
+    </section>
+
+    <p id="multi-note" class="period-note hidden"></p>
+    <!-- 한눈에 보는 승자 — 기준별 1등 카드(레버리지 + 낙폭 방어 · 전략 비교). app.js renderBestCards · web/best.js -->
+    <section id="best-section" class="panel hidden" data-toc="기준별 승자">
+      <h2>기준별 승자 <span class="muted" id="best-meta"></span></h2>
+      <p class="period-note">'가장 좋은 전략'은 무엇을 중요하게 보느냐에 따라 다릅니다. 기준마다 1등을 따로 보여 줍니다 — 카드를 누르면 아래 성과표가 그 기준으로 정렬됩니다.</p>
+      <div id="best-cards" class="best-cards"></div>
+      <p id="best-foot" class="period-note"></p>
+    </section>
+    <section class="charts" data-toc="수익곡선 · 낙폭">
+      <div id="chart-equity" class="chart"></div>
+      <div id="chart-dd" class="chart"></div>
+      <p id="freq-note-dd" class="period-note freq-note hidden"></p>
+      <div id="chart-annual" class="chart" data-adv></div>
+    </section>
+
+    <!-- 코인 전용: 적립식(DCA) 납입 vs 평가액 + XIRR — 메인 곡선(TWR)이 매수후보유와 겹치는 이유 해설 -->
+    <section id="cryptodca-section" class="panel hidden" data-adv>
+      <h2>적립식(DCA) <span class="muted">(납입 누계 vs 평가액 · 금액가중)</span></h2>
+      <p class="period-note">위 수익곡선은 <strong>TWR(시간가중)</strong>이라 매수후보유와 DCA가 자산 수익률만 따라 거의 겹칩니다.
+        적립의 실제 효과는 <strong>매월 동일액을 꾸준히 넣었을 때</strong>의 평가액과 <strong>XIRR(금액가중 수익률)</strong>로 드러납니다(현재 토글 통화 기준).</p>
+      <div id="cryptodca-cards" class="ext-cards"></div>
+      <div id="chart-cryptodca" class="chart"></div>
+    </section>
+
+    <!-- 라오어 '핵심 비교' 보기 전용: QQQ·QLD·TQQQ 월 적립(시드 없음) — 매수후보유 곡선으로 브라우저 계산(app.js renderLaoerDca) -->
+    <section id="laoer-dca-section" class="panel hidden">
+      <h2>적립식 비교 <span class="muted">(QQQ · QLD · TQQQ 매월 적립 · 시드 없음)</span></h2>
+      <div class="ctl ctl-period" style="margin:.1rem 0 .5rem">
+        <span class="label">납입 기준</span>
+        <div class="presets" id="laoer-dca-basis">
+          <button type="button" data-real="1" class="active">실질 고정</button>
+          <button type="button" data-real="0">명목 고정</button>
+        </div>
+        <span class="muted">실질 고정 = 물가만큼 늘려 매달 같은 구매력(적립식 시뮬레이터 기본값) · 명목 고정 = 매달 같은 금액</span>
+      </div>
+      <p class="period-note">위 곡선·성과표는 <strong>거치식</strong>(처음에 한 번에 넣기)입니다. 매달 나눠 넣는 <strong>적립식</strong>은
+        돈이 들어오는 날짜가 달라서 CAGR이나 수익곡선(시간가중)으로는 비교할 수 없습니다. 그래서 여기서는 <strong>XIRR(금액가중 연수익률)</strong>과
+        <strong>평가액 ÷ 납입 원금</strong>으로 봅니다. 거치식은 XIRR이 CAGR과 같으므로, 같은 줄의 <strong>거치식 CAGR</strong>과 견주면
+        '한 번에 넣기 vs 나눠 넣기'가 됩니다. 같은 3행이 위 성과표에도 들어 있어 라오어 전략과 XIRR로 함께 정렬해 볼 수 있습니다
+        (원화 탭은 세후 XIRR 포함 — 마지막 날 전량 청산 가정). 계산 규약은 적립식 시뮬레이터와 같습니다 — 매월 첫 거래일 매수, 끝까지 보유,
+        패널은 세전, 납입 기준 기본값은 <strong>실질 고정</strong>(달러 탭 = 미국 CPI, 원화 탭 = 한국 CPI 기준으로 원화 금액을 늘림).
+        <span id="laoer-dca-meta" class="muted"></span></p>
+      <div class="table-wrap"><table id="laoer-dca-table" class="diag-table"></table></div>
+      <div id="chart-laoer-dca" class="chart"></div>
+    </section>
+
+    <!-- 코인 포트폴리오 · 비율 탐색 전용(extras.coinmix — scripts/crypto/run_portfolio.py) -->
+    <section id="coinmix-section" class="panel hidden">
+      <h2>코인 비율 탐색 <span class="muted">(BTC·ETH·XRP 를 10% 단위로 나눈 66개 비율 · 개별 코인과 같은 구간)</span></h2>
+      <p id="coinmix-intro" class="period-note"></p>
+      <p id="coinmix-links" class="period-note"></p>
+      <div class="bt-controls"><span class="muted">리밸런싱</span>
+        <div id="coinmix-rebal" class="bt-toggle"><button type="button" data-rb="monthly" class="active">매월</button><button type="button" data-rb="quarterly">분기마다</button><button type="button" data-rb="none">안 함(처음 비율로 사서 보유)</button></div>
+      </div>
+      <div id="coinmix-verdict" class="lab-verdict"></div>
+      <h3>위험 대비 수익 <span class="muted">(점 하나 = 비율 하나 · 왼쪽 위일수록 좋음 · 주황 별 = 5:3:2 · 초록 점선 = 효율선)</span></h3>
+      <div id="coinmix-scatter" class="chart"></div>
+      <h3>비율 지도 <span class="muted">(삼각형 꼭짓점 = 한 코인 100% · 색 = Sharpe, 초록일수록 위험 대비 수익이 좋음)</span></h3>
+      <div id="coinmix-ternary" class="chart"></div>
+      <h3>비율별 성적 <span class="muted">(지금 선택한 리밸런싱 · 전체 구간)</span></h3>
+      <div class="table-wrap"><table id="coinmix-table" class="diag-table"></table></div>
+      <h3>'최적 비율'은 기간마다 바뀐다 <span class="muted">(구간마다 따로 고른 최고 Sharpe 비율 · 매월 리밸런싱)</span></h3>
+      <div class="table-wrap"><table id="coinmix-periods" class="diag-table"></table></div>
+      <p class="period-note">'최고 Sharpe·최소 낙폭' 비율은 이 구간을 <strong>다 보고 나서</strong> 고른 것이라(사후 최적) 앞으로도 최적이라는 보장이 없습니다.
+        구간마다 최적 비율이 크게 바뀌므로, 정확한 비율보다 <strong>한 코인에 몰지 않기 + 정기적으로 되돌리기</strong>가 더 중요합니다.
+        코인은 서로 같이 폭락하는 경우가 많아 섞어도 최대 낙폭은 크게 줄지 않습니다.</p>
+    </section>
+
+    <!-- 레버리지 + 낙폭 방어 · 전략 비교 전용(extras.levdef — scripts/us/run_leverage_defense.py) -->
+    <section id="levdef-section" class="panel hidden">
+      <h2><span id="levdef-title">레버리지 + 낙폭 방어 — 같은 조건 비교</span> <span class="muted" id="levdef-asset">(TQQQ 기준)</span></h2>
+      <p id="levdef-intro" class="period-note"></p>
+      <p id="levdef-links" class="period-note"></p>
+      <h3>위험 대비 수익 <span class="muted" id="levdef-scatter-sub">(지금 선택한 기간 · 세전 — 수수료만 반영 · 왼쪽 위일수록 좋음)</span></h3>
+      <div id="levdef-scatter" class="chart"></div>
+      <p id="levdef-frontier-note" class="period-note"></p>
+      <h3>전략 규칙과 평균 노출 <span class="muted">(전체 기간 · 효율선 = 다른 전략이나 두 전략 조합도 같은 낙폭에서 더 벌지 못함)</span></h3>
+      <div class="table-wrap"><table id="levdef-rules" class="diag-table levdef-table"></table></div>
+      <h3>위기별 성적표 <span class="muted">(구간 수익 / 구간 최대 낙폭 · 낙폭이 가장 작은 칸 강조)</span></h3>
+      <div class="table-wrap"><table id="levdef-crises" class="diag-table levdef-table"></table></div>
+      <p class="period-note" id="levdef-note"></p>
+    </section>
+
+    <!-- 라오어 전략 탭 전용: 무한매수법 사이클·소진모드·현금비중 + VR 진단 + 버전 규칙표 (scripts/us/run_laoer.py) -->
+    <section id="laoer-section" class="panel hidden">
+      <h2>라오어 전략 진단 <span class="muted">(사이클 · 소진모드 · 현금 비중 — 전체 기간)</span></h2>
+      <p class="period-note">위 수익곡선은 <strong>계좌 전체</strong>(주식+현금)의 시간가중 수익입니다. 무한매수법은 원금을 나눠 넣고
+        평단 위에서 익절하는 구조라 <strong>현금이 늘 크게 남아</strong> 있고(현금 이자는 미국 3개월 국채금리로 가정), 원금을 다 쓰면
+        <strong>소진모드</strong>(V2.x·V3.0 쿼터손절 / V4.0 리버스)로 들어갑니다. 아래 표·차트는 그 동작을 보여줍니다.
+        <span id="laoer-meta" class="muted"></span></p>
+      <div class="table-wrap"><table id="laoer-table" class="diag-table"></table></div>
+      <div class="table-wrap" style="margin-top:.5rem"><table id="laoer-vr-table" class="diag-table"></table></div>
+      <p class="period-note">VR <strong>적립식</strong>과 <strong>'2주 적립 매수'</strong>는 2주마다 돈을 더 넣습니다. 이들의 수익곡선·CAGR·총수익은
+        시간가중이라 '첫날 넣은 1달러'의 성적 = 자산 매수후보유와 같은 숫자가 나옵니다(예: 합성 1999~에서 TQQQ 2주 적립 매수 CAGR ≈ 1.5%인데
+        XIRR ≈ 23%). 그래서 성과표에서 이 행들의 CAGR·총수익은 <strong>'—'</strong>로 가렸고, 맨 앞 <strong>XIRR(금액가중)</strong> 열로 비교합니다.
+        VR 적립식의 공정한 비교 대상은 같은 날 같은 금액을 그냥 사서 들고 있는 '2주 적립 매수'입니다.</p>
+      <div id="chart-laoer-cash" class="chart"></div>
+      <details class="theory">
+        <summary>📋 버전별 규칙 요약 (출처: quantstack.app 해설 — 버전 이름을 누르면 해설 페이지, 원문·전체 링크는 맨 아래 '📚 규칙 원문과 해설')</summary>
+        <div class="theory-body">
+          <div class="table-wrap"><table class="diag-table">
+            <thead><tr><th class="name">버전</th><th>분할</th><th>별%(TQQQ / SOXL)</th><th>매수</th><th>매도</th><th>소진 시</th></tr></thead>
+            <tbody>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/infinite/v2-0/" target="_blank" rel="noopener noreferrer">V2.0</a></td><td>40</td><td>— (평단·평단+5%)</td><td>전반: ½ 평단 LOC + ½ 평단+5% LOC / 후반: 1회 평단 LOC</td><td>전반: 전량 +10% 지정가 / 후반: ½ +5%, ½ +10% 지정가</td><td>쿼터손절(V2.2 절차로 대체 적용)</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/infinite/v2-1/" target="_blank" rel="noopener noreferrer">V2.1</a></td><td>40</td><td>— (V2.0과 동일)</td><td>V2.0과 동일</td><td>전반: ¼ +5% LOC, ¾ +10% 지정가 / 후반: ½ +10%, ¼ +5% 지정가, ¼ 평단 LOC</td><td>쿼터손절(V2.2 절차로 대체 적용)</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/infinite/v2-2/" target="_blank" rel="noopener noreferrer">V2.2</a></td><td>40</td><td>10−T/2 / 12−0.6T</td><td>전반: ½ 평단 LOC + ½ 별 LOC / 후반: 1회 별 LOC</td><td>¼ 별 LOC + ¾ +10%(SOXL +12%) 지정가</td><td>T&gt;39: ¼ MOC → (잔금)/10로 −10% LOC 10회 → ¼ MOC, 회복 시 후반전 복귀</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/infinite/v3-0/" target="_blank" rel="noopener noreferrer">V3.0</a></td><td>20</td><td>15−1.5T / 20−2T</td><td>V2.2와 같은 구조</td><td>¼ 별 LOC + ¾ +15%(SOXL +20%) 지정가</td><td>T&gt;19: ¼ MOC(그날 매수 없음) 후 계속. 반복리 = 수익의 ½을 1회매수금에 분할 반영</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/infinite/v4-0-normal/" target="_blank" rel="noopener noreferrer">V4.0</a><br><span class="muted"><a class="ext" href="https://quantstack.app/infinite/v4-0-reverse/" target="_blank" rel="noopener noreferrer">리버스</a></span></td><td>20 / 40</td><td>15−1.5T(40분할 15−0.75T) / 20−2T(20−T)</td><td>1회매수금 = 잔금/(분할−T), T는 가산식(+1, +0.5, 쿼터매도 ×0.75)</td><td>V3.0과 같음</td><td>리버스: 첫날 1/10(40분할 1/20) MOC → 5일 평균 위 LOC 매도·아래 잔금/4 LOC 매수, 종가가 평단 −15%(SOXL −20%) 위면 일반모드 복귀</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/vr/lumpsum/" target="_blank" rel="noopener noreferrer">VR 5.0 거치식</a></td><td>2주</td><td>밴드 ±15%</td><td>평가금 &lt; 0.85V → 하단까지 매수(사이클당 Pool의 50% 한도)</td><td>평가금 &gt; 1.15V → 상단까지 매도</td><td>V ← V + Pool/G. 초기 주식 = 원금/1.15</td></tr>
+              <tr><td class="name"><a class="ext" href="https://quantstack.app/vr/installment/" target="_blank" rel="noopener noreferrer">VR 5.0 적립식</a></td><td>2주</td><td>밴드 ±15%</td><td>매 사이클 적립금을 Pool에 입금, 매수 한도 = 적립 후 Pool의 75%</td><td>거치식과 같음</td><td>V ← V + Pool(입금 전)/G + 적립금</td></tr>
+              <tr><td class="name">G 상향</td><td colspan="5">G를 /10에서 시작해 1년마다 /11, /12, /13 …으로 올린다(원문 권장). V 상승 속도가 느려져 Pool이 더 쌓인다.</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted">공통 가정: 체결 = LOC·MOC는 종가, 지정가는 장중 고가가 닿으면 체결(합성 구간은 기초지수 장중값×3으로 합성), 첫 매수는 MOC,
+            소수점 주식, 수수료+슬리피지 편도 0.12%, 사이클이 끝나면 다음 날 바로 새 사이클(V2.x·V4.0은 그때 잔고 기준으로 1회매수금 재설정).
+            원문 규칙: <a href="https://quantstack.app/infinite/v4-0-normal/" target="_blank" rel="noopener">quantstack.app 무한매수법</a> ·
+            <a href="https://quantstack.app/vr/overview/" target="_blank" rel="noopener">VR 5.0</a> (비공식 해설 — 원 방법론은 라오어 카페).</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 분석 강화: 롤링 수익률 · 최대 낙폭 Top-N · 월별 수익률 히트맵 (모든 백테스트 데이터셋, 브라우저 계산) -->
+    <section id="rolling-section" class="panel hidden" data-adv>
+      <h2>롤링 수익률 <span class="muted">(N년 이동창 CAGR 분포)</span></h2>
+      <p class="period-note">선택 구간의 모든 N년 이동창 CAGR — <strong>단일 CAGR은 시작 시점의 운에 좌우</strong>되므로,
+        창별 분포(최저~최고)가 전략의 기간 의존성을 드러냅니다.
+        <label style="margin-left:.5rem">창 길이
+          <select id="rolling-window"><option value="0">자동</option><option value="1">1년</option>
+          <option value="3">3년</option><option value="5">5년</option><option value="10">10년</option></select></label>
+      </p>
+      <div id="rolling-cards" class="ext-cards"></div>
+      <div id="chart-rolling" class="chart"></div>
+    </section>
+
+    <section id="topdd-section" class="panel hidden" data-adv>
+      <h2>최대 낙폭 Top-5 <span class="muted" id="topdd-for"></span></h2>
+      <p class="period-note">선택 구간에서 가장 깊은 고점→저점 낙폭 에피소드(회복일·수중 기간 포함). 위험은 평균이 아니라 꼬리에서 옵니다.</p>
+      <div id="topdd-curvewrap" class="hidden" style="margin-bottom:.5rem">곡선 <select id="topdd-curve"></select>
+        <span class="muted">(아래 월별 히트맵과 연동)</span></div>
+      <div class="table-wrap"><table id="topdd-table" class="diag-table"></table></div>
+    </section>
+
+    <section id="monthly-hm-section" class="panel hidden" data-adv>
+      <h2>월별·연간 수익률 히트맵 <span class="muted" id="monthly-hm-for"></span></h2>
+      <p class="period-note">연×월 월수익(초록 +, 빨강 −). 일별 데이터는 월말 종가로 리샘플, 첫 부분월은 공백. 맨 오른쪽 <strong>연간</strong> 열은 그 해 월수익을 복리로 합친 연간 수익률(색 스케일은 월과 별도 — 첫 해는 부분연도일 수 있음).</p>
+      <div id="monthly-hm-curvewrap" class="hidden" style="margin-bottom:.5rem">곡선 <select id="monthly-hm-curve"></select>
+        <span class="muted">(위 최대 낙폭 Top-5와 연동)</span></div>
+      <div id="chart-monthly-hm" class="chart"></div>
+    </section>
+
+    <!-- 인라인 일별 위험 렌즈 — 정적/동적 배분 뷰에서 daily_risk.json 이 커버하면 자동 표시(월별 헤드라인은 위에 그대로) -->
+    <section id="inline-daily-lens" class="panel hidden" data-adv>
+      <h2>이 배분의 일별 낙폭 <span class="muted">(월말이 감춘 급락 · 정밀 재구성)</span></h2>
+      <p class="period-note">위 낙폭 차트는 <strong>월말 기준</strong>이라 한 달 안의 급락(코로나 등)을 얕게 보여줍니다. 아래는 같은 배분을 <strong>일별로 정확 재구성</strong>(일별 환율 반영)해 실제 장중 스트레스를 드러낸 것입니다. <span class="muted">헤드라인·순위는 비교 공정성을 위해 월별 유지 · 통화는 상단 토글.</span></p>
+      <div id="idl-verdict" class="lab-verdict"></div>
+      <div id="idl-chart" class="chart"></div>
+      <div class="table-wrap"><table id="idl-metrics" class="diag-table"></table></div>
+    </section>
+
+    <!-- 글로벌 자산배분 전용 패널 (해당 데이터셋에만 표시) -->
+    <section id="target-comp-section" class="panel hidden">
+      <h2>목표 자산배분 구성</h2>
+      <p class="period-note">고정 비중(리밸런싱 목표). 자산군별 목표 %.</p>
+      <div id="target-comp" class="comp-bars"></div>
+    </section>
+
+    <!-- 대체(합성) 데이터 설명 — 상장 전 기간을 다른 데이터로 채운 데이터셋(proxy_info)에만. 초보자용에도 보인다. -->
+    <section id="proxy-section" class="panel hidden">
+      <details class="theory proxy-info">
+        <summary id="proxy-summary">📎 상장 전 기간은 대체(합성) 데이터 — 무엇을 어떻게 썼나</summary>
+        <div id="proxy-body" class="theory-body"></div>
+      </details>
+    </section>
+
+    <section id="alloc-section" class="charts hidden">
+      <div id="chart-alloc" class="chart chart-wide"></div>
+    </section>
+
+    <section id="current-section" class="panel hidden">
+      <h2>현재 포지션</h2>
+      <p id="current-meta" class="period-note"></p>
+      <div id="current-pos" class="pills"></div>
+    </section>
+
+    <section id="ext-section" class="panel hidden" data-adv>
+      <h2>확장 지표 <span class="muted" id="ext-for"></span></h2>
+      <div id="ext-cards" class="ext-cards"></div>
+    </section>
+
+    <section id="bandab-section" class="panel hidden" data-adv>
+      <h2>밴드 트리거 A/B</h2>
+      <p class="period-note">같은 비중에 밴드 트리거만 토글한 전체기간 비교 (초록 = 밴드가 더 나음)</p>
+      <div class="table-wrap"><table id="bandab-table"></table></div>
+    </section>
+
+    <section id="maab-section" class="panel hidden" data-adv>
+      <h2>200일선 필터 A/B</h2>
+      <p class="period-note">같은 비중·주기·밴드에 200일 이동평균선 필터만 토글한 전체기간 비교 (초록 = 필터가 더 나음).
+        필터 ON이면 자산별로 월말 가격이 200일선 아래일 때 그 비중을 0%·무이자 현금으로 이동.</p>
+      <p id="maab-note" class="period-note"></p>
+      <details class="theory">
+        <summary>💡 200일선 필터는 어떻게 작동하나 (판단 시점·리밸런싱 관계)</summary>
+        <div class="theory-body">
+          <h4>매월 판단 — 리밸런싱 주기와 별개</h4>
+          <p>200일선 위/아래 판단은 <strong>선택한 리밸런싱 주기(분기·반기·연)와 무관하게 매월(월말) 이뤄집니다.</strong>
+            어떤 자산이 200일선을 <strong>아래로 돌파하면 그 달에 즉시 현금화</strong>하고, 다시 위로 올라오면 그 달에 다시 매수합니다 —
+            다음 분기/반기를 기다리지 않습니다. (추세 이탈 시 빨리 빠져나와 낙폭을 줄이는 것이 추세 필터의 목적입니다.)</p>
+          <h4>리밸런싱 주기의 역할</h4>
+          <p>주기(분기·반기·연)는 <strong>보유 중인 자산들의 비중을 목표 비율로 되돌리는(표류 보정) 일정</strong>만 정합니다.
+            현금↔자산 전환은 그 일정과 무관하게 매달 반응합니다.</p>
+          <h4>신호가 바뀐 달엔 전체 리밸런싱</h4>
+          <p>어떤 자산이든 200일선을 돌파한 달에는 <strong>그 자산만이 아니라 포트폴리오 전체를 목표비중으로 다시 맞춥니다</strong>(밴드 트리거와 같은 방식).
+            따라서 시장이 출렁여 신호가 자주 뒤집히면 <strong>경우에 따라 매월 리밸런싱이 되는 격</strong>이고, 추세가 안정적이면(돌파 없음) 고른 주기대로만 돕니다.
+            거래비용은 실제 매매분에만 부과됩니다.</p>
+          <h4>신호 산출 · 폴백</h4>
+          <p>자산별 <strong>일봉 종가 &gt; 200일 단순이동평균</strong>을 그 달 마지막 거래일 기준으로 평가합니다(미래 정보 미사용).
+            일봉이 없는 자산(한국채)·일봉 시작 이전 구간은 <strong>월봉 10개월 이동평균</strong>으로 대체하고, 데이터가 부족하면 보유로 둡니다. 현금은 필터 대상에서 제외(상시 보유).
+            아래 표의 자산별 ‘보유율·소스’로 각 자산이 어떤 신호를 썼는지 확인할 수 있습니다.</p>
+        </div>
+      </details>
+      <div class="table-wrap"><table id="maab-table"></table></div>
+    </section>
+
+    <section id="sweep-section" class="panel hidden" data-adv>
+      <h2>리밸런싱 민감도 스윕 <span id="sweep-ma-note" class="muted"></span></h2>
+      <p class="period-note">현재 정적 비중을 <strong>주기(없음~연) × 밴드(OFF~30%)</strong> 격자(약 20개)로 브라우저에서 재백테스트.
+        비중·비용은 프리셋과 동일, 통화는 현재 토글. <strong>전체 가용 기간 기준</strong>(구간 슬라이더 미반영 — 진짜 재백테스트).</p>
+      <div class="bt-controls">
+        <div id="sweep-metric" class="bt-toggle">
+          <button type="button" data-metric="CAGR" class="active">CAGR</button>
+          <button type="button" data-metric="MDD">MDD</button>
+          <button type="button" data-metric="Sharpe">Sharpe</button>
+        </div>
+        <button type="button" id="sweep-run" class="btn">스윕 실행</button>
+      </div>
+      <div id="chart-sweep" class="chart"></div>
+      <div class="table-wrap"><table id="sweep-table" class="diag-table"></table></div>
+      <h3 class="reco-presets-title" style="margin-top:1.1rem">이평선 필터 민감도 (과최적화 점검)</h3>
+      <p class="period-note">이 배분에 200일뿐 아니라 <strong>여러 이동평균 창(50~300거래일)</strong>을 적용했을 때의 낙폭(MDD)·Sharpe입니다. <strong>넓은 범위에서 낙폭이 줄어들면</strong> 특정 일수 과최적화가 아니라 “추세필터” 자체가 강건하다는 뜻입니다. 점선은 필터 없는 원배분의 낙폭. 현재 통화 기준.</p>
+      <div id="ma-sens-host"></div>
+    </section>
+
+    <!-- 코인 이평선 필터 민감도 (코인 데이터셋 로드 시에만 표시 — _maybeCryptoMaSensitivity 토글) -->
+    <section id="crypto-ma-section" class="panel hidden" data-adv>
+      <h2>이평선 필터 민감도 (과최적화 점검)</h2>
+      <p class="period-note">이 코인을 <strong>여러 이동평균 창(20~200일)</strong>으로 추세추종(가격이 이평선 위면 보유, 아래면 현금)했을 때의 낙폭(MDD)·Sharpe입니다(신호통화=현재 통화, 점선=<strong>매수후보유</strong> 낙폭). <strong>넓은 범위에서 낙폭이 줄면</strong> 특정 일수 과최적화가 아니라 추세필터 자체가 강건. 단, 코인은 필터를 써도 낙폭이 −50%대 이상으로 큽니다(고위험).</p>
+      <div id="crypto-ma-host"></div>
+    </section>
+
+    <section id="events-section" class="panel hidden" data-adv>
+      <details>
+        <summary>리밸런싱 이벤트 (<span id="events-count">0</span>)</summary>
+        <div id="events" class="events"></div>
+      </details>
+    </section>
+
+    <section id="diag-section" class="panel hidden" data-adv>
+      <details>
+        <summary>데이터 신뢰도 · 프록시 출처 · 오차추정</summary>
+        <div id="diag"></div>
+      </details>
+    </section>
+
+    <section class="metrics">
+      <h2>성과 지표</h2>
+      <p id="period-note" class="period-note"></p>
+      <div class="table-wrap">
+        <table id="metrics-table"></table>
+      </div>
+      <p id="basic-cols-note" class="period-note hidden"></p>
+      <p id="freq-note-table" class="period-note freq-note hidden"></p>
+      <p id="freq-daily-pointer" class="period-note hidden"></p>
+      <p class="disclaimer">
+        ⚠️ <strong>해석 주의</strong> — 선택 구간 지표는 전체 백테스트 NAV를 해당 시점 기준으로
+        재정규화해 계산한 "뷰"이며, 그 시점부터 전략을 새로 돌린 결과가 아닙니다. 비용·세금·신호는
+        전체기간 가정에 종속됩니다. <strong>XIRR·양도세·회전율 등은 전체기간 전용</strong>이라
+        구간을 좁히면 "—"로 표시됩니다. 짧은 구간의 CAGR는 연율화 특성상 과대·과소될 수 있습니다.
+      </p>
+    </section>
+
+    <!-- 라오어 탭 전용: 결과 종합 교훈. 문장은 정적(8개 데이터셋·주간 갱신에도 성립하는 방향성만),
+         숫자(data-num)는 app.js renderLaoerLessons 가 지금 탭의 전체 기간 값으로 채운다 — 숫자를 여기 박지 않는다. -->
+    <section id="laoer-lessons" class="panel hidden">
+      <h2>📌 라오어 전략이 주는 교훈 <span class="muted">(TQQQ·SOXL × 실제·합성 결과를 종합)</span></h2>
+      <p class="period-note">먼저 하나만 — <strong>목돈을 한 번에 넣는 경우(거치식)</strong>와 <strong>월급으로 매달 넣는 경우(적립식)</strong>는
+        서로 다른 선택입니다. 목돈이면 거치식끼리, 월급이면 적립식끼리 견주세요. 둘을 함께 볼 때는 XIRR(금액가중 연수익률)을 참고하되,
+        돈이 들어온 시점이 다르다는 점을 잊지 마세요. 각 항목 아래 회색 줄은 <strong>지금 보고 있는 탭</strong>의 전체 기간 숫자입니다.</p>
+      <ol class="lessons">
+        <li><strong>목돈이라면 — TQQQ 무한매수법은 QQQ를 그냥 들고 있는 것보다 낫지 않았다.</strong>
+          무한매수 V4.0(TQQQ)은 2010년 이후 실제·1999년 이후 합성 모두 QQQ 매수후보유보다 세후 수익이 낮고 낙폭은 깊었습니다.
+          원금의 60% 이상이 늘 현금이라 오를 때 덜 오르고, 익절할 때마다 양도세가 나갑니다.
+          SOXL에서는 QQQ보다 수익이 높았지만 낙폭이 훨씬 깊었습니다.
+          <div class="lesson-num" data-num="l1"></div></li>
+        <li><strong>무한매수법의 장점은 '더 버는 것'이 아니라 '규칙'과 '낙폭 완화'다.</strong>
+          2010년 이후에는 같은 레버리지 ETF를 그냥 들고 있을 때보다 낙폭이 크게 줄었고, 매일 할 일이 정해져 있어 감정적인 매매를 막아 줍니다.
+          V4.0 리버스모드는 닷컴 같은 긴 폭락에서도 잔금이 바닥난 채 '물리는' 함정을 피했고, 변동성이 아주 큰 SOXL에서는 장기 합성 구간에서
+          SOXL 보유를 크게 앞섰습니다. 다만 닷컴급 폭락에서는 낙폭이 −97% 안팎으로 보유와 비슷했고, 매일 주문·잦은 세금·현금 이자 가정에 결과가 좌우됩니다.
+          <div class="lesson-num" data-num="l2"></div></li>
+        <li><strong>VR 5.0은 사실상 레버리지 매수후보유다.</strong>
+          거치식은 Pool(현금)이 금방 바닥나 같은 레버리지 ETF 보유와 거의 같은 길을 가고, 적립식은 같은 돈을 그냥 사 모은 '2주 적립 매수'와
+          세전 수익이 비슷합니다. 사고팔기가 잦아 세후로는 오히려 지는 경우가 많고, 단순 보유를 세후로 이긴 건 SOXL + G 상향뿐이었습니다.
+          <div class="lesson-num" data-num="l3"></div></li>
+        <li><strong>월급으로 모은다면 — QQQ·QLD 월 적립이 가장 단순하고, 세후로도 무한매수법보다 나았다.</strong>
+          QQQ 월 적립만으로도 TQQQ 무한매수법보다, QLD 월 적립은 SOXL 무한매수법보다 세후 XIRR이 높았습니다(실제·합성 모두).
+          팔지 않으니 세금이 끝까지 미뤄지고 매일 주문할 필요도 없습니다. 대신 레버리지가 클수록 수익도 낙폭도 커집니다 —
+          QLD 월 적립은 평가액이 약 −60%(2010~)·−87%(1999~)까지, TQQQ 월 적립은 −97%까지 빠지고 원금을 5년 넘게 밑돈 적이 있습니다.
+          수익률보다 <strong>'버틸 수 있는 낙폭'</strong>으로 고르는 게 현실적입니다. (무한매수법에 매달 돈을 보태는 방식은 이 백테스트에 없습니다.)
+          <div class="lesson-num" data-num="l4"></div></li>
+        <li><strong>숫자를 읽을 때 주의할 것.</strong>
+          ① 1999년 시작은 닷컴 꼭대기라 거치식에는 최악, 적립식에는 최선의 출발점입니다. 적립식이 크게 앞선 이유의 상당 부분이 이 시작 시점이라,
+          위 기간에서 '10년'을 누르면 거치식이 다시 앞섭니다. ② 2010년 이후는 레버리지 ETF에 가장 좋았던 강세장입니다.
+          ③ 1999~2010의 레버리지 ETF는 합성 데이터이고, 무한매수법의 현금에는 미국 국채 이자를 가정했습니다. ④ 과거 결과가 미래를 보장하지 않습니다.</li>
+      </ol>
+      <p class="lesson-bottom"><strong>한 줄 결론</strong> — 이 백테스트만 보면, 매달 모으는 사람에게는 <strong>QQQ(안정형)·QLD(공격형) 월 적립</strong>이
+        라오어 전략보다 단순하고 세후 결과도 낫습니다. 라오어 전략은 '더 버는 방법'이라기보다 '레버리지 ETF를 규칙대로 다루는 방법'으로 보는 게 맞습니다.</p>
+    </section>
+
+    <!-- 라오어 탭 전용: 규칙 원문·해설 링크. 2026-11-30 직접 열어 확인(모두 200).
+         카페는 개별 글 본문을 확인할 수 없어(JS 로딩) 본 페이지만 건다. 나무위키 등 확인 못 한 자료는 넣지 않았다. -->
+    <section id="laoer-links" class="panel hidden">
+      <h2>📚 규칙 원문과 해설 <span class="muted">(정확한 매매 방법은 여기서 직접 확인하세요)</span></h2>
+      <p class="period-note">이 탭은 아래 해설을 바탕으로 규칙을 옮겨 구현한 <strong>백테스트</strong>입니다. 실제 규칙은 버전마다 다르고
+        공지로 바뀌기도 하므로, 따라 하기 전에 <strong>원문(라오어 카페)</strong>을 직접 확인하세요. 원문이 모호해 이 백테스트가 해석해 넣은 부분도 있습니다.</p>
+      <ul class="ref-links">
+        <li><a class="ext" href="https://cafe.naver.com/infinitebuying" target="_blank" rel="noopener noreferrer"><strong>라오어 미국주식 무한매수법 &amp; 밸류리밸런싱</strong> (네이버 카페)</a>
+          <span class="ref-tag">원문</span> — 방법론을 만든 라오어가 운영하는 카페입니다. 버전 변경과 규칙 공지가 여기에 올라옵니다.
+          <span class="muted">글을 보려면 네이버 로그인·카페 가입이 필요할 수 있습니다.</span></li>
+        <li><a class="ext" href="https://quantstack.app/" target="_blank" rel="noopener noreferrer"><strong>quantstack</strong></a>
+          <span class="ref-tag ref-tag-sub">비공식 해설</span> — 규칙을 버전별로 정리하고 원문 공지를 인용한 독립 해설 사이트입니다. 이 탭의 구현 기준입니다.
+          <div class="ref-sub">무한매수법:
+            <a class="ext" href="https://quantstack.app/infinite/" target="_blank" rel="noopener noreferrer">개요</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v4-0-normal/" target="_blank" rel="noopener noreferrer">V4.0 일반모드</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v4-0-reverse/" target="_blank" rel="noopener noreferrer">V4.0 리버스모드</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v3-0/" target="_blank" rel="noopener noreferrer">V3.0</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v2-2/" target="_blank" rel="noopener noreferrer">V2.2</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v2-1/" target="_blank" rel="noopener noreferrer">V2.1</a> ·
+            <a class="ext" href="https://quantstack.app/infinite/v2-0/" target="_blank" rel="noopener noreferrer">V2.0</a> ·
+            <a class="ext" href="https://quantstack.app/analysis/version-evolution/" target="_blank" rel="noopener noreferrer">왜 V2에서 V4까지 왔나</a></div>
+          <div class="ref-sub">밸류리밸런싱(VR 5.0):
+            <a class="ext" href="https://quantstack.app/vr/overview/" target="_blank" rel="noopener noreferrer">핵심 용어·공식</a> ·
+            <a class="ext" href="https://quantstack.app/vr/procedure/" target="_blank" rel="noopener noreferrer">운용 절차(2주 사이클)</a> ·
+            <a class="ext" href="https://quantstack.app/vr/lumpsum/" target="_blank" rel="noopener noreferrer">거치식</a> ·
+            <a class="ext" href="https://quantstack.app/vr/installment/" target="_blank" rel="noopener noreferrer">적립식</a></div></li>
+        <li><a class="ext" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002955137" target="_blank" rel="noopener noreferrer"><strong>『라오어의 미국주식 무한매수법』</strong> (라오어, 알키, 2021)</a>
+          <span class="ref-tag ref-tag-sub">책</span> — 방법론의 출발점입니다. <span class="muted">2021년 초판이라 지금의 V4.0·VR 5.0과는 규칙이 다릅니다(교보eBook 상품 페이지).</span></li>
+      </ul>
+      <p class="period-note" style="margin-top:.6rem">링크 확인 2026-11-30. 외부 사이트라 주소나 내용이 바뀔 수 있습니다.</p>
+    </section>
+    <footer>
+    <span id="meta"></span>
+    <!-- 소개 · 개인정보처리방침(정적 글, 영어 모드면 i18n.js 가 data-href-en 으로 바꿈) · 문의·건의: Google Form -->
+    <span class="src"><a href="strategies.html" data-href-en="en/strategies.html">전략 안내</a> · <a href="about.html" data-href-en="en/about.html">소개</a>
+      · <a href="privacy.html" data-href-en="en/privacy.html">개인정보처리방침</a> · 차트: Plotly
+      · <a href="https://docs.google.com/forms/d/e/1FAIpQLSeV4zN2kAXJwBTREoJ0vQ6SpVc2t2FrR8YRx34glPPokB538A/viewform" target="_blank" rel="noopener">문의·건의</a></span>
+    </footer>
+  </main>
+    <aside id="toc" class="toc" aria-label="이 페이지" hidden>
+      <div class="toc-title">이 페이지</div>
+      <ul id="toc-list"></ul>
+    </aside>
+  </div>
+
+
+  <script src="i18n_en.js?v=58865fa5" defer></script>
+  <script src="i18n.js?v=58865fa5" defer></script>
+  <script src="best.js?v=58865fa5" defer></script>
+  <script src="gloss.js?v=58865fa5" defer></script>
+  <script src="lbperiod.js?v=58865fa5" defer></script>
+  <script src="lbdca.js?v=58865fa5" defer></script>
+  <script src="explain.js?v=58865fa5" defer></script>
+  <script src="explain_en.js?v=58865fa5" defer></script>
+  <script src="alloc.js?v=58865fa5" defer></script>
+  <script src="re_apt.js?v=58865fa5" defer></script>
+  <script src="analytics-live.js?v=58865fa5" defer></script>
+  <script src="leverage.js?v=58865fa5" defer></script>
+  <script src="dca.js?v=58865fa5" defer></script>
+  <script src="lab.js?v=58865fa5" defer></script>
+  <script src="app.js?v=58865fa5" defer></script>
+</body>
+</html>

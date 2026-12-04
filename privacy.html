@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
+  <title>개인정보처리방침 — 퀀트 빡빡이</title>
+  <meta name="description" content="퀀트 빡빡이 개인정보처리방침 — 수집하는 정보, 브라우저 저장값, 외부 서비스, 광고 쿠키, 문의처." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <script>(function () { try { var t = localStorage.getItem('ql-theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { /* */ } })();</script>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="page.css" />
+</head>
+<body>
+  <header class="site-head"><div class="inner">
+    <a class="brand" href="./?lang=ko">퀀트 빡빡이<small>백테스트</small></a>
+    <nav class="site-nav" aria-label="사이트">
+      <a href="./?lang=ko">대시보드</a>
+      <a href="strategies.html">전략 안내</a>
+      <a href="about.html">소개</a>
+      <a href="privacy.html" aria-current="page">개인정보처리방침</a>
+      <a class="lang" href="en/privacy.html" hreflang="en" lang="en">English</a>
+    </nav>
+  </div></header>
+
+  <main class="page">
+    <h1>개인정보처리방침</h1>
+    <p class="lead">퀀트 빡빡이(이하 '사이트')는 이용자의 개인정보를 소중히 여기며, 「개인정보 보호법」에 따라 아래와 같이 처리 방침을 공개합니다.</p>
+
+    <h2>1. 사이트가 직접 수집하는 개인정보</h2>
+    <p>사이트에는 회원가입 · 로그인 · 댓글 기능이 없습니다. 사이트는 미리 계산한 결과 파일을 보여 주는 정적 웹사이트로,
+      이름 · 이메일 · 전화번호 같은 개인정보를 직접 수집하거나 서버에 저장하지 않습니다.</p>
+
+    <h2>2. 브라우저에 저장하는 설정값</h2>
+    <p>화면 설정을 기억하기 위해 이용자 브라우저의 로컬 저장소(localStorage)에 아래 값을 저장합니다.
+      이 값은 이용자의 기기에만 남고 운영자에게 전송되지 않으며, 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있습니다.</p>
+    <table class="kv">
+      <tr><th><code>ql-lang</code></th><td>화면 언어(한국어/English)</td></tr>
+      <tr><th><code>ql-theme</code></th><td>밝은/어두운 테마</td></tr>
+      <tr><th><code>ql-level</code> · <code>ql-level-seen</code></th><td>초보자용/전문가용 보기와 안내 표시 여부</td></tr>
+      <tr><th><code>ql.anRebal</code> · <code>ql.rebalView</code></th><td>일부 분석 화면의 보기 선택</td></tr>
+    </table>
+    <p>사이트 자체는 쿠키를 만들지 않습니다. 광고를 게재하는 경우의 쿠키는 아래 5항을 따릅니다.</p>
+
+    <h2>3. 외부 서비스와 접속 기록</h2>
+    <p>사이트를 보여 주는 과정에서 아래 외부 서비스에 접속합니다. 이 서비스들은 각자의 개인정보 처리방침에 따라 접속 IP 주소 · 브라우저 정보 ·
+      접속 시각 같은 기록을 처리할 수 있습니다. 운영자는 이 기록으로 이용자를 식별하지 않습니다.</p>
+    <ul>
+      <li>웹 호스팅: GitHub Pages(GitHub, Inc.) 또는 Cloudflare Pages(Cloudflare, Inc.) —
+        <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보 처리방침</a> ·
+        <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare 개인정보 처리방침</a></li>
+      <li>차트 라이브러리: Plotly(<code>cdn.plot.ly</code>) — <a href="https://plotly.com/privacy/" target="_blank" rel="noopener">Plotly 개인정보 처리방침</a></li>
+      <li>글꼴: Pretendard(jsDelivr, <code>cdn.jsdelivr.net</code>) — <a href="https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net" target="_blank" rel="noopener">jsDelivr 개인정보 처리방침</a></li>
+      <li>문의 양식: Google Forms(Google LLC, 양식을 열거나 제출할 때) — <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
+    </ul>
+
+    <h2>4. 방문 통계</h2>
+    <p>현재 방문 분석 도구(Google Analytics 등)를 쓰지 않습니다. 도입하게 되면 이 방침을 고쳐 먼저 알립니다.</p>
+
+    <h2>5. 광고</h2>
+    <p>현재 광고를 게재하지 않습니다. Google AdSense 등 광고를 시작하면 광고 쿠키에 관한 내용을 이 항목에 고쳐 알립니다.</p>
+
+    <h2>6. 문의로 받은 정보</h2>
+    <p>문의 양식이나 이메일로 연락하면서 이용자가 적어 보낸 내용(연락처를 적은 경우 연락처 포함)은 답변하는 데에만 쓰고,
+      처리를 마친 날부터 1년 안에 파기합니다. 법령에 따라 보관해야 하는 경우에는 그 기간 동안만 보관합니다.</p>
+
+    <h2>7. 제3자 제공과 처리 위탁</h2>
+    <p>사이트는 이용자의 개인정보를 제3자에게 제공하거나 처리를 맡기지 않습니다. 위 3항의 외부 서비스는 사이트를 보여 주기 위한 기술 서비스입니다.</p>
+
+    <h2>8. 이용자의 권리</h2>
+    <p>이용자는 문의로 보낸 자신의 정보에 대해 열람 · 정정 · 삭제 · 처리 정지를 아래 문의처로 요청할 수 있으며, 운영자는 지체 없이 처리합니다.</p>
+
+    <h2>9. 만 14세 미만 아동</h2>
+    <p>사이트는 만 14세 미만 아동의 개인정보를 알면서 수집하지 않습니다.</p>
+
+    <h2>10. 개인정보 보호책임자와 문의처</h2>
+    <table class="kv">
+      <tr><th>개인정보 보호책임자</th><td>퀀트 빡빡이 운영자</td></tr>
+      <tr><th>문의</th><td><a href="https://docs.google.com/forms/d/e/1FAIpQLSeV4zN2kAXJwBTREoJ0vQ6SpVc2t2FrR8YRx34glPPokB538A/viewform" target="_blank" rel="noopener">문의 · 건의 양식</a></td></tr>
+      <tr><th>이메일</th><td><!-- contact -->준비 중<!-- /contact --></td></tr>
+    </table>
+    <p>개인정보 침해로 상담이나 구제가 필요하면 아래 기관에 문의할 수 있습니다.</p>
+    <ul>
+      <li>개인정보침해신고센터: <a href="https://privacy.kisa.or.kr" target="_blank" rel="noopener">privacy.kisa.or.kr</a> · 국번 없이 118</li>
+      <li>개인정보분쟁조정위원회: <a href="https://www.kopico.go.kr" target="_blank" rel="noopener">www.kopico.go.kr</a> · 1833-6972</li>
+    </ul>
+
+    <h2>11. 방침의 변경</h2>
+    <p>이 방침이 바뀌면 이 페이지에 시행일과 함께 알립니다.</p>
+    <p class="meta">시행일: 2026년 12월 4일</p>
+  </main>
+
+  <footer class="site-foot"><div class="inner">
+    © 2026 퀀트 빡빡이 · 투자 권유가 아닌 정보 제공용 백테스트입니다 ·
+    <a href="strategies.html">전략 안내</a> · <a href="about.html">소개</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="en/privacy.html" hreflang="en" lang="en">English</a>
+  </div></footer>
+</body>
+</html>
