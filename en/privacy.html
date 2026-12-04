@@ -8,14 +8,28 @@
   <meta name="description" content="Bald Quant privacy policy — what we collect, browser storage, third-party services, advertising cookies and contact." />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <!-- 공유 미리보기(카톡 · 유튜브 설명 · SNS 링크 카드). og:url · og:image 는 절대 주소여야 해서 지금 주소로 적고,
+       config.SITE_ORIGIN 을 채우면 빌드가 그 도메인으로 바꾼다(build_dashboard.og_origin) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Bald Quant" />
+  <meta property="og:title" content="Privacy Policy — Bald Quant" />
+  <meta property="og:description" content="Bald Quant privacy policy — what we collect, browser storage, third-party services, advertising cookies and contact." />
+  <meta property="og:url" content="https://skim-log.github.io/quant-lab-results/en/privacy.html" />
+  <meta property="og:image" content="https://skim-log.github.io/quant-lab-results/og-en.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script>(function () { try { var t = localStorage.getItem('ql-theme'); if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; document.documentElement.dataset.theme = t; } catch (e) { /* */ } })();</script>
   <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="../page.css" />
 </head>
 <body>
   <header class="site-head"><div class="inner">
-    <a class="brand" href="../?lang=en">Bald Quant<small>backtests</small></a>
+    <a class="brand" href="../?lang=en"><img class="brand-avatar" src="../avatar.webp" width="30" height="30" alt="" aria-hidden="true" />Bald Quant<small>backtests</small></a>
     <nav class="site-nav" aria-label="Site">
       <a href="../?lang=en">Dashboard</a>
       <a href="strategies.html">Strategies</a>

@@ -1033,6 +1033,14 @@ header.topbar {
   font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; }
 .brand-sub { font-weight: 600; font-size: 0.8rem; color: var(--muted); letter-spacing: 0; }
 .brand:hover { color: var(--accent); }
+/* 사이트 이름 옆 채널 캐릭터 머리(2026-12-04) */
+.brand-avatar { align-self: center; width: 30px; height: 30px; border-radius: 50%; flex: none; margin-right: -0.1rem;
+  box-shadow: 0 0 0 1px var(--border); }
+/* 좁은 휴대폰: 이름 글자는 숨기고(읽기 프로그램용으로는 남김) 얼굴만 — 상단바가 가로로 넘치지 않게 */
+@media (max-width: 420px) {
+  .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .brand-avatar { width: 34px; height: 34px; margin-right: 0; }
+}
 .sn-search-wrap { position: relative; flex: 1 1 auto; max-width: 380px; margin-left: 0.5rem; }
 .sn-search-wrap input, .sn-search-mobile input {
   width: 100%; box-sizing: border-box; height: 36px; padding: 0 2.2rem 0 0.8rem; border-radius: 10px;

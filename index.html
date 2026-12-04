@@ -8,8 +8,21 @@
   <meta name="description" content="주식 · 자산배분 · 코인 · 부동산 백테스트 — 미리 계산된 결과를 인터랙티브하게 탐색" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <link rel="icon" href="favicon.svg" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <!-- 공유 미리보기(카톡 · 유튜브 설명 · SNS 링크 카드). og:url · og:image 는 절대 주소여야 해서 지금 주소로 적고,
+       config.SITE_ORIGIN 을 채우면 빌드가 그 도메인으로 바꾼다(build_dashboard.og_origin) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="퀀트 빡빡이" />
+  <meta property="og:title" content="퀀트 빡빡이 — 백테스트 대시보드" />
+  <meta property="og:description" content="주식 · 자산배분 · 코인 · 부동산 백테스트 — 미리 계산된 결과를 인터랙티브하게 탐색" />
+  <meta property="og:url" content="https://skim-log.github.io/quant-lab-results/" />
+  <meta property="og:image" content="https://skim-log.github.io/quant-lab-results/og-ko.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta name="twitter:card" content="summary_large_image" />
   <!-- 무플래시 테마: CSS 적용 전에 저장값/시스템설정으로 data-theme 확정 -->
   <script>
     // 언어(2026-12-03, web/i18n.js): 주소의 ?lang= > 저장값 ql-lang > 브라우저 언어(ko 가 있으면 한국어, 아니면 영어).
@@ -46,7 +59,7 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin
         href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-  <link rel="stylesheet" href="style.css?v=0525a0f5" />
+  <link rel="stylesheet" href="style.css?v=2e16dfea" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 </head>
 <body>
@@ -54,7 +67,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <button type="button" id="sn-open" class="sn-open" aria-label="메뉴 열기" aria-controls="sidenav" aria-expanded="false">☰</button>
-      <a href="#" id="brand" class="brand" title="첫 화면으로">퀀트 빡빡이<span class="brand-sub">백테스트 대시보드</span></a>
+      <a href="#" id="brand" class="brand" title="첫 화면으로"><img class="brand-avatar" src="avatar.webp" width="30" height="30" alt="" aria-hidden="true" /><span class="brand-name">퀀트 빡빡이</span><span class="brand-sub">백테스트 대시보드</span></a>
       <div class="sn-search-wrap">
         <input type="search" id="sn-search" placeholder="전략·화면 찾기" aria-label="전략·화면 찾기" autocomplete="off" />
         <kbd title="단축키 /">/</kbd>
@@ -2257,20 +2270,20 @@
   </div>
 
 
-  <script src="i18n_en.js?v=0525a0f5" defer></script>
-  <script src="i18n.js?v=0525a0f5" defer></script>
-  <script src="best.js?v=0525a0f5" defer></script>
-  <script src="gloss.js?v=0525a0f5" defer></script>
-  <script src="lbperiod.js?v=0525a0f5" defer></script>
-  <script src="lbdca.js?v=0525a0f5" defer></script>
-  <script src="explain.js?v=0525a0f5" defer></script>
-  <script src="explain_en.js?v=0525a0f5" defer></script>
-  <script src="alloc.js?v=0525a0f5" defer></script>
-  <script src="re_apt.js?v=0525a0f5" defer></script>
-  <script src="analytics-live.js?v=0525a0f5" defer></script>
-  <script src="leverage.js?v=0525a0f5" defer></script>
-  <script src="dca.js?v=0525a0f5" defer></script>
-  <script src="lab.js?v=0525a0f5" defer></script>
-  <script src="app.js?v=0525a0f5" defer></script>
+  <script src="i18n_en.js?v=2e16dfea" defer></script>
+  <script src="i18n.js?v=2e16dfea" defer></script>
+  <script src="best.js?v=2e16dfea" defer></script>
+  <script src="gloss.js?v=2e16dfea" defer></script>
+  <script src="lbperiod.js?v=2e16dfea" defer></script>
+  <script src="lbdca.js?v=2e16dfea" defer></script>
+  <script src="explain.js?v=2e16dfea" defer></script>
+  <script src="explain_en.js?v=2e16dfea" defer></script>
+  <script src="alloc.js?v=2e16dfea" defer></script>
+  <script src="re_apt.js?v=2e16dfea" defer></script>
+  <script src="analytics-live.js?v=2e16dfea" defer></script>
+  <script src="leverage.js?v=2e16dfea" defer></script>
+  <script src="dca.js?v=2e16dfea" defer></script>
+  <script src="lab.js?v=2e16dfea" defer></script>
+  <script src="app.js?v=2e16dfea" defer></script>
 </body>
 </html>
