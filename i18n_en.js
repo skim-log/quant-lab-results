@@ -1288,6 +1288,8 @@
     "추세·모멘텀 · 레버리지 ETF · 레버리지 + 낙폭 방어(무한매수법 포함)": "Trend & momentum · leveraged ETFs · leverage + drawdown defense (incl. Infinite Buying)",
     "레버리지 ETF · 최적 레버리지 (USD)": "Leveraged ETFs · optimal leverage (USD)", "주식 · 적립식 · 낙폭 방어 적립": "Stocks · DCA · drawdown-defense DCA",
     "개별 코인(BTC · ETH · XRP — 매수후보유 · 적립 · 이동평균 추세), 코인 포트폴리오(비율 탐색), 코인 + 낙폭 방어": "Individual coins (BTC · ETH · XRP — buy & hold · DCA · moving-average trend), coin portfolios (ratio search), crypto + drawdown defense",
+    // 영어판 잔여(2026-12-04)
+    "글로벌 자산배분 — 사용자 입력(실험)": "Global asset allocation — custom input (experimental)",
     // 이름 바꿈 자동 짝(2026-12-04 — MDD 방어 → 낙폭 방어 · 라오어 상세 → 무한매수법·VR 상세 · 미국ETF → 미국 ETF)
     "레버리지 + 낙폭 방어": "Leverage + drawdown defense", "코인 + 낙폭 방어": "Crypto + drawdown defense",
     "모멘텀(미국 TQQQ · 지수 · HFEA · 한국), 적립식 시뮬레이터, 레버리지 + 낙폭 방어(라오어 전략 포함)": "Momentum (US TQQQ · indexes · HFEA · Korea), DCA simulator, leverage + drawdown defense (incl. Laoer strategies)",

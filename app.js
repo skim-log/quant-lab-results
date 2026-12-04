@@ -1107,7 +1107,7 @@ function renderLevdef(rows) {
   const T = L.asset || 'TQQQ', U = L.underlying || '나스닥100', LX = L.lev || 3;
   const coin = L.market === 'crypto';                  // 코인 + 낙폭 방어(scripts/crypto/run_coin_defense.py, 2026-12-03) — 같은 화면, 문구만 코인
   const tt = document.getElementById('levdef-title'); if (tt) tt.textContent = coin ? '코인 + 낙폭 방어 — 같은 조건 비교' : '레버리지 + 낙폭 방어 — 같은 조건 비교';
-  const ae = document.getElementById('levdef-asset'); if (ae) ae.textContent = coin ? `(${T} 현물 · 레버리지 없음)` : `(${T} 기준 · ${U} ${LX}배)`;
+  const ae = document.getElementById('levdef-asset'); if (ae) ae.textContent = coin ? _L(`(${T} 현물 · 레버리지 없음)`, `(${T} spot · no leverage)`) : `(${T} 기준 · ${U} ${LX}배)`;
   const sh = document.getElementById('levdef-scatter-sub');
   if (sh) sh.textContent = `(지금 선택한 기간 · ${coin ? '세금 없음' : '세전'} — 수수료만 반영 · 왼쪽 위일수록 좋음)`;
   const ne = document.getElementById('levdef-note');
@@ -1159,7 +1159,8 @@ function renderLevdef(rows) {
     (won ? '성과표의 XIRR(KRW)세후 열, ' : '원화 탭의 XIRR(KRW)세후 열, ') + '적립식으로 세금까지 따지려면 적립식 시뮬레이터 ⑥(세후).';
   const lk = [];
   if (L.laoer_dataset) lk.push(`<a href="#" data-goto="${_esc(L.laoer_dataset)}">🔎 라오어 전략 상세(모든 버전·사이클 진단) →</a>`);
-  if (coin) (L.links || []).forEach(x => lk.push(`<a href="#" data-goto="${_esc(x.id)}">${_esc(x.label)}</a>`));
+  const coinLink = s => IS_EN ? String(s || '').replace(/^🪙 (\S+) 개별 코인\(이평·유명 전략 16종\) →$/, '🪙 $1 single coin (MAs · 16 well-known strategies) →') : s;
+  if (coin) (L.links || []).forEach(x => lk.push(`<a href="#" data-goto="${_esc(x.id)}">${_esc(coinLink(x.label))}</a>`));
   else lk.push(`<a href="#" data-goto="us_leverage">📐 최적 레버리지(이론 · 지수 × L배 슬라이더) →</a>`);
   const le = document.getElementById('levdef-links');
   le.innerHTML = lk.join(' &nbsp;·&nbsp; ');
@@ -2090,7 +2091,7 @@ async function loadDataset(file) {
   const ll = document.getElementById('laoer-lessons'); if (ll) ll.classList.add('hidden');    // render 를 안 거치는 화면(정량분석 등)에 남지 않게
   const lk = document.getElementById('laoer-links'); if (lk) lk.classList.add('hidden');
   const token = ++state._navToken;   // 로드 시작 = 최신 표식(setCurrency 우회 호출부 포함 모든 경로). 이후 다른 로드/내비가 오면 폐기.
-  setStatus('데이터 불러오는 중…');
+  setStatus(_L('데이터 불러오는 중…', 'Loading data…'));
   try {
     const resp = await fetch('data/' + file, { cache: 'no-cache' });
     if (token !== state._navToken) return;   // 다른 전략으로 이동됨 → 이 응답 무시(오이동 방지)
@@ -2632,7 +2633,8 @@ function enterGuide() {
   setAnalyticsMode(false); setToolsMode(true, 'guide');
   state.playground = false; state.data = null; state.allocCtx = null; _showAllocRebal(false);
   state.tool = { kind: 'guide' };   // 테마 토글 시 applyTheme 이 가이드 차트를 재채색하도록
-  document.getElementById('meta').textContent = '초보자를 위한 설명 — 용어 · 자산배분 · 전략 · 도구 · 사용법';
+  document.getElementById('meta').textContent = _L('초보자를 위한 설명 — 용어 · 자산배분 · 전략 · 도구 · 사용법',
+    'For beginners — terms · asset allocation · strategies · tools · how to use');
   setStatus('');
   _renderGuideAllocChart();
 }
@@ -2791,7 +2793,9 @@ function _recoRenderPicks() {
   else {
     _recoRenderInto('reco-fin-individual', RECO_FIN_PICKS);
     _recoRenderInto('reco-fin-ma', RECO_MA200_PICKS);
-    _recoRenderInto('reco-re', RECO_RE_PICKS);
+    const reEl = document.getElementById('reco-re'), reSec = reEl && reEl.closest('section');
+    if (reSec) reSec.classList.toggle('hidden', IS_EN);
+    if (!IS_EN) _recoRenderInto('reco-re', RECO_RE_PICKS);
   }
 }
 /** 카드에 고정한 정적 배분 곡선('… · 분기 · …')을 리밸런싱 주기 보기에 맞춘다 — 반기 보기면 같은 변형의 반기 곡선(있을 때만). */
@@ -2817,7 +2821,7 @@ async function _recoRenderInto(elId, picks) {
     return _recoCardHtml(r.entry, met, s && _sparkline(s.nav), p.why, semi && !basic && p.label ? `${p.label} · 반기` : p.label,
       basic ? (semi && p.tag ? `${p.tag} · 반기 리밸런싱` : p.tag) : null);
   }).filter(Boolean).join('');
-  el.innerHTML = html || '<p class="period-note">표시할 추천 데이터가 없습니다(빌드 전이거나 데이터셋 누락).</p>';
+  el.innerHTML = html || `<p class="period-note">${_L('표시할 추천 데이터가 없습니다(빌드 전이거나 데이터셋 누락).', 'No picks to show (not built yet, or a dataset is missing).')}</p>`;
   _capCards(el);
 }
 /**
@@ -3943,7 +3947,8 @@ function _plotGuideAllocReal(el, g) {
     { type: 'scatter', mode: 'lines', name: '정적 자산배분 · 균형 (분산)', x: g.balDates, y: balN,
       line: { width: 2.0, color: '#2563eb' }, hovertemplate: '%{y:.2f}배<extra>균형 배분</extra>' },
   ];
-  const layout = baseLayout('실제 비교 — 정적 ‘균형’ 배분 vs S&P 500 (USD, 1997~)', '누적 성장 (배, 시작=1·로그)');
+  const layout = baseLayout(_L('실제 비교 — 정적 ‘균형’ 배분 vs S&P 500 (USD, 1997~)', 'Actual comparison — static ‘Balanced’ allocation vs S&P 500 (USD, 1997~)'),
+    '누적 성장 (배, 시작=1·로그)');
   layout.yaxis.type = 'log';
   Plotly.newPlot(el, traces, layout, PLOTCFG);
   const cap = document.getElementById('guide-alloc-stats');
@@ -7570,7 +7575,8 @@ function enterPlayground(panel) {
     state._pgWired = true;
   }
   document.getElementById('meta').textContent =
-    `${panel.title || ''} · 생성일 ${panel.generated_at || '-'} · 사용자 입력 백테스트`;
+    _L(`${panel.title || ''} · 생성일 ${panel.generated_at || '-'} · 사용자 입력 백테스트`,
+      `${_tr(panel.title || '')} · generated ${panel.generated_at || '-'} · custom-input backtest`);
   runPlayground();
 }
 
