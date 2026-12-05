@@ -1,4 +1,4 @@
-/* 퀀트 빡빡이(Bald Quant) 백테스트 대시보드 — 정적 클라이언트(저장소 이름 quant-lab).
+/* 쇼미더퀀트(Show Me the Quant) 백테스트 대시보드 — 정적 클라이언트(저장소 이름 quant-lab).
  *
  * 데이터는 data/manifest.json + data/dashboard_*.json (파이썬 webexport.py 가 생성).
  * 서버 없이 브라우저에서 차트를 그리고, 기간을 바꾸면 NAV 시계열을 그 시점 기준으로
@@ -1109,8 +1109,10 @@ const GURU_FACTORS = [['MKT', '시장', 'Market'], ['SMB', '소형', 'Size'], ['
 function renderGuru() {
   const sec = document.getElementById('guru-section'); if (!sec) return;
   const d = state.data, G = d && d.guru;
-  if (!G || G.kind !== 'buffett_alpha') { sec.classList.add('hidden'); return; }
+  if (!G || (G.kind !== 'buffett_alpha' && G.kind !== 'factor')) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
+  ['guru-contrib-h', 'guru-contrib'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = G.kind === 'factor' ? 'none' : ''; });
+  if (G.kind === 'factor') { renderGuruFactor(d, G); return; }
   const fin = v => v != null && isFinite(v);
   // 반올림하면 0 인 음수는 부호를 떼고(−0.0% 방지) 음수 기호는 '−'(U+2212)
   const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
@@ -1200,6 +1202,86 @@ function renderGuru() {
     '<strong>Limits</strong> — the factors are <strong>long-short</strong> portfolios (including short selling) with no trading or borrowing costs, so they are <strong>theoretical</strong> and cannot be bought as-is ' +
     '(Berkshire borrowed below T-bill rates through insurance float). Drawdowns are deeper than Berkshire’s at the same volatility. Country returns are <strong>in USD</strong> (not what a KRW investor earns). ' +
     `Source: ${_esc(G.source || '')}.`);
+}
+
+// 거장 > 정렬 포트폴리오 화면(extras.guru.kind = 'factor' — scripts/guru/factor_gurus.py, 2026-12-05):
+//   읽는 법(숫자는 데이터에서) · ① 시대별 성적표(10년 단위 연복리) · ② 발표 전 · 뒤 · 규칙 근사와 한계.
+const GURU_FACTOR_INFO = {
+  graham: { t: ['그레이엄 — 싼 주식을 사라', 'Graham — buy cheap stocks'], pub: ['Fama · French 논문(1992)', 'the Fama–French paper (1992)'],
+    rule: ['상장 주식을 해마다 PBR(주가 ÷ 장부가) · PER(주가 ÷ 이익) 순으로 줄 세워 가장 싼 30%를 시가총액 비중으로 1년 들고 간다(미국은 6월 말, 일본은 12월 말에 교체). ' +
+      '그레이엄의 방어적 투자자 기준(PER 15배 · PBR 1.5배 이하)을 숫자 기준 대신 \'시장에서 가장 싼 쪽\'으로 바꾼 근사다.',
+      'Each year, listed stocks are ranked by P/B and P/E and the cheapest 30% are held for a year at market-cap weights (rebalanced at end-June in the US, end-December in Japan). ' +
+      'It approximates Graham’s defensive-investor tests (P/E ≤ 15, P/B ≤ 1.5) with “the cheapest part of the market” instead of fixed cut-offs.'],
+    src: 'Graham & Dodd (1934); Graham (1949); Fama & French (1992, Journal of Finance)' },
+  greenblatt: { t: ['그린블라트 — 좋은 회사를 싸게 사라', 'Greenblatt — buy good companies cheaply'], pub: ['책 『주식시장을 이기는 작은 책』(2005)', 'the book The Little Book That Beats the Market (2005)'],
+    rule: ['대형주(시가총액 상위 절반)를 해마다 6월 말 장부가 대비 가격(BM)과 영업수익성(영업이익 ÷ 자본)으로 4등분씩 나눠, 싼 쪽 절반이면서 수익성 높은 쪽 절반인 4칸을 시가총액 비중으로 묶는다. ' +
+      '마법공식의 이익수익률(EBIT ÷ EV) · 자본수익률(ROC) 순위 합계를 BM · 영업수익성으로 근사한 것이라 종목이 책과 같지 않다(책은 20~30종목, 여기는 대략 50~80종목).',
+      'Each June, large caps (the top half by market cap) are split into quartiles by book-to-market and operating profitability, and the four cells that are both in the cheaper half and the more profitable half are combined at market-cap weights. ' +
+      'It approximates the magic formula’s combined rank of earnings yield (EBIT/EV) and return on capital with B/M and operating profitability, so the holdings differ from the book (20–30 stocks there, roughly 50–80 here).'],
+    src: 'Greenblatt (2005); Novy-Marx (2013, Journal of Financial Economics); Fama & French (2015)' },
+  oneil: { t: ['오닐 — 강한 주식을 사라', 'O’Neil — buy the leaders'], pub: ['Jegadeesh · Titman 논문(1993)', 'the Jegadeesh–Titman paper (1993)'],
+    rule: ['대형주(시가총액 상위 절반)를 매달 지난 12개월 수익률(가장 최근 1개월 제외)로 줄 세워 가장 강한 30%를 시가총액 비중으로 들고 가고 매달 바꾼다. ' +
+      'CAN SLIM의 L(주도주 — 상대강도 상위)만 떼어 낸 근사로, 이익 성장(C · A) · 신고가 돌파 · 손절 규칙은 들어 있지 않다. 매달 교체라 회전율이 높아 실제로는 거래비용이 수익을 꽤 깎는다.',
+      'Each month, large caps (the top half by market cap) are ranked by the past 12-month return (skipping the most recent month) and the strongest 30% are held at market-cap weights, replaced monthly. ' +
+      'It isolates only the L (leader — high relative strength) of CAN SLIM; earnings growth (C · A), new-high breakouts and stop-loss rules are not included. Monthly turnover is high, so trading costs would cut real returns noticeably.'],
+    src: 'O’Neil (1988); Jegadeesh & Titman (1993, Journal of Finance); Asness (2011, “Momentum in Japan”)' },
+};
+function renderGuruFactor(d, G) {
+  const I = GURU_FACTOR_INFO[G.guru] || GURU_FACTOR_INFO.graham;
+  const fin = v => v != null && isFinite(v);
+  const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
+  const pct = (v, k = 1) => (fin(v) ? sg(v * 100, k) + '%' : '—');
+  const pp = v => (fin(v) ? sg(v * 100, 1, true) + (IS_EN ? ' pp' : '%p') : '—');
+  const $ = id => document.getElementById(id);
+  const L2 = a => _L(a[0], a[1]);
+  const jp = G.market === 'japan';
+  const names = Object.keys(G.full || {});
+  const nm = n => _esc(_tr(n));
+  const main = G.main, mk = G.mkt, F = G.full || {};
+  const pre = (G.split || []).find(x => x.part === 'pre'), post = (G.split || []).find(x => x.part === 'post');
+  const dlt = x => (x && fin(x.cagr[main]) && fin(x.cagr[mk]) ? x.cagr[main] - x.cagr[mk] : null);
+  const lag = G.lag;
+
+  $('guru-title').innerHTML = _esc(L2(I.t)) +
+    ` <span class="muted">(${_esc(_L(jp ? '일본 · Ken French 데이터 · 미 달러' : '미국 · Ken French 데이터 · 미 달러', jp ? 'Japan · Ken French data · USD' : 'US · Ken French data · USD'))})</span>`;
+  const lagTxt = lag ? _L(
+    `시장보다 뒤처진 가장 긴 구간은 <strong>${lag.start} ~ ${lag.end} (${lag.years}년${lag.recovered ? '' : ', 아직 회복 전'})</strong>이고, 그동안 시장 대비 ${pct(lag.rel_mdd, 0)}까지 밀렸습니다. ` +
+    '같은 전략도 이렇게 오래 지는 시기를 견뎌야 했습니다.',
+    `The longest stretch behind the market ran <strong>${lag.start} ~ ${lag.end} (${lag.years} years${lag.recovered ? '' : ', not yet recovered'})</strong>, falling as far as ${pct(lag.rel_mdd, 0)} relative to the market. ` +
+    'Even a winning idea had to sit through losing spells this long.') : '';
+  $('guru-intro').innerHTML = _L(
+    `<strong>${nm(main)}</strong>: 전체 기간 연 ${pct(F[main])} — ${nm(mk)} 연 ${pct(F[mk])}보다 해마다 ${pp(fin(F[main]) && fin(F[mk]) ? F[main] - F[mk] : null)}. ` +
+    `${_esc(I.pub[0])} 전에는 ${pp(dlt(pre))}, 그 뒤에는 ${pp(dlt(post))}입니다(널리 알려지면 줄어드는지). ` +
+    `시장을 이긴 달은 ${pct(G.win_months, 0)}. ` + lagTxt,
+    `<strong>${nm(main)}</strong>: ${pct(F[main])} a year over the full period — ${pp(fin(F[main]) && fin(F[mk]) ? F[main] - F[mk] : null)} a year versus the ${nm(mk)} (${pct(F[mk])}). ` +
+    `Before ${_esc(I.pub[1])} the edge was ${pp(dlt(pre))}; after it, ${pp(dlt(post))} (does it shrink once it is widely known?). ` +
+    `It beat the market in ${pct(G.win_months, 0)} of months. ` + lagTxt);
+
+  // ① 시대별 성적표
+  $('guru-reg-h').innerHTML = _L('① 시대별 성적표 — 10년 단위 연복리', '① Decade by decade — annual compound return') +
+    ` <span class="muted">(${_esc(_L('대표 전략이 시장을 이긴 10년은 굵게 · 일부만 있는 10년은 개월 수 표시', 'decades where the lead strategy beat the market in bold · partial decades show months'))})</span>`;
+  const decLab = x => (IS_EN ? `${x.decade}s` : `${x.decade}년대`) + (x.months < 120 ? ` <span class="muted">(${x.months}${_L('개월', ' mo')})</span>` : '');
+  $('guru-reg').innerHTML = `<thead><tr><th class="name">${_L('시대', 'Decade')}</th>` + names.map(n => `<th>${nm(n)}</th>`).join('') +
+    `<th>${_L('대표 − 시장', 'Lead − market')}</th></tr></thead><tbody>` +
+    (G.decades || []).map(x => { const c = x.cagr, win = fin(c[main]) && fin(c[mk]) && c[main] > c[mk];
+      return `<tr><td class="name">${decLab(x)}</td>` + names.map(n => `<td>${n === main && win ? `<strong>${pct(c[n])}</strong>` : pct(c[n])}</td>`).join('') +
+        `<td>${pp(fin(c[main]) && fin(c[mk]) ? c[main] - c[mk] : null)}</td></tr>`; }).join('') + '</tbody>';
+
+  // ② 발표 전 · 뒤
+  $('guru-recipe-h').innerHTML = _L(`② ${I.pub[0]} 전 · 뒤`, `② Before and after ${I.pub[1]}`) +
+    ` <span class="muted">(${_esc(_L('학술지에 실린 전략은 발표 뒤 평균 수익이 약 58% 줄었다 — McLean · Pontiff, 2016', 'strategies published in journals lost about 58% of their average return afterwards — McLean & Pontiff, 2016'))})</span>`;
+  $('guru-recipe').innerHTML = `<thead><tr><th class="name">${_L('구간', 'Period')}</th>` + names.map(n => `<th>${nm(n)}</th>`).join('') +
+    `<th>${_L('대표 − 시장', 'Lead − market')}</th></tr></thead><tbody>` +
+    (G.split || []).map(x => `<tr><td class="name">${x.part === 'pre' ? _L('발표 전', 'Before') : _L('발표 뒤', 'After')} <span class="muted">(${x.start} ~ ${x.end})</span></td>` +
+      names.map(n => `<td>${pct(x.cagr[n])}</td>`).join('') + `<td><strong>${pp(dlt(x))}</strong></td></tr>`).join('') + '</tbody>';
+
+  $('guru-note').innerHTML = _L(
+    `<strong>규칙(근사)</strong> — ${_esc(I.rule[0])} ` +
+    '<strong>한계</strong> — 학계가 기준대로 고른 주식 묶음(공매도 없이 사기만 함)이라 책의 규칙과 같지 않습니다. 상장폐지 종목까지 들어 있어 생존편향은 없지만, ' +
+    `거래비용 · 세금 전이고 미 달러 기준입니다${jp && G.guru === 'graham' ? '(일본 PBR · PER 자료는 1년에 한 번 갱신)' : ''}. 출처: ${_esc(I.src)}; ${_esc(G.source || '')}.`,
+    `<strong>Rule (approximation)</strong> — ${_esc(I.rule[1])} ` +
+    '<strong>Limits</strong> — these are academic stock groupings (long only, no short selling), not the book’s exact rules. Delisted stocks are included, so there is no survivorship bias, ' +
+    `but returns are before trading costs and taxes and in USD${jp && G.guru === 'graham' ? ' (the Japan P/B · P/E data are updated once a year)' : ''}. Sources: ${_esc(I.src)}; ${_esc(G.source || '')}.`);
 }
 
 function renderLevdef(rows) {
@@ -2484,23 +2566,24 @@ function clearPresetActive() {
 // ---------------------------------------------------------------------------
 // 3축 네비 (카테고리 → 그룹 → 통화 토글)
 // ---------------------------------------------------------------------------
-const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2, guru_buffett: 2.9,
+const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2, guru_buffett: 2.9, guru_graham: 2.91, guru_greenblatt: 2.92, guru_oneil: 2.93,
   realestate: 11, paradise: 7, sentiment: 8, trend: 9, reliability: 10, lab_rotation: 12, lab_rebal: 13, lab_blend: 14, lab_dailyrisk: 15 };
 const CAT_LABEL_NAV = { reco: '추천 전략', guide: '초보자 가이드', dynamic: '동적 자산배분', static: '정적 자산배분', momentum: '추세·모멘텀', lev: '레버리지 ETF',
   ranking: '전체 전략 랭킹', dca: '적립식 시뮬레이터', laoer: '레버리지 + 낙폭 방어',
   crypto: '개별 코인', crypto_mix: '코인 포트폴리오', crypto_def: '코인 + 낙폭 방어', analytics: '정량분석', compare: '전략 비교', blend: '전략 블렌딩', realestate: '부동산',
   paradise: '낙원계산기', sentiment: '시장 심리', trend: '추세 경보', reliability: '데이터 정확도',
   lab_rotation: '전략 로테이션', lab_rebal: '리밸 주기 민감도', lab_blend: '고정 블렌드 최적화', lab_dailyrisk: '일별 vs 월별 위험',
-  guru_buffett: '버핏의 알파' };
+  guru_buffett: '버핏의 알파', guru_graham: '그레이엄 (싼 주식)', guru_greenblatt: '그린블라트 (싸고 좋은 주식)', guru_oneil: '오닐 (강한 주식)' };
 // 2026-12-04 분류 정리: 여러 자산 사이에 돈을 나누거나 옮기면 자산배분, 한 시장(지수 · 레버리지 ETF) 안에서 사고 빠지면
 // '주식 · 레버리지'(추세·모멘텀 / 레버리지 ETF / 레버리지 + 낙폭 방어 / 적립식). 화면 주소(#/id)는 그대로.
 // 영역: 자산배분 / 주식 · 레버리지 / 거장 / 코인(개별 · 포트폴리오 · 낙폭 방어) / 부동산 / 도구·지표 / 🧪 실험실.
-// 거장(2026-12-05): 논문 · 책으로 정량화된 거장 전략을 같은 규칙으로 여러 시장에(버핏의 알파 — 미국 · 발표 뒤 · 일본).
+// 거장(2026-12-05): 논문 · 책으로 정량화된 거장 전략을 같은 규칙으로 여러 시장에(버핏의 알파 — 미국 · 발표 뒤 · 일본,
+// 그레이엄 · 그린블라트 · 오닐 — Ken French 정렬 포트폴리오, 미국 · 일본).
 // 코인은 전통자산과 위험특성이 달라 독립 영역. 정적 글 web/strategies.html(전략 안내)도 이 순서를 따른다.
 const SUPER_OF = { reco: 'reco', guide: 'guide', ranking: 'rank', dynamic: 'alloc', static: 'alloc', analytics: 'alloc', compare: 'alloc', blend: 'alloc',
   momentum: 'strat', lev: 'strat', dca: 'strat', laoer: 'strat', crypto: 'coin', crypto_mix: 'coin', crypto_def: 'coin', realestate: 're',
   paradise: 'tools', sentiment: 'tools', trend: 'tools', reliability: 'tools',
-  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab', guru_buffett: 'guru' };
+  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab', guru_buffett: 'guru', guru_graham: 'guru', guru_greenblatt: 'guru', guru_oneil: 'guru' };
 const SUPER_ORDER = { reco: -2, guide: -1, rank: -0.5, alloc: 0, strat: 1, guru: 1.5, coin: 2, re: 3, tools: 4, lab: 5 };
 const SUPER_LABEL = { reco: '⭐ 추천', guide: '📖 가이드', rank: '🏆 랭킹', alloc: '자산배분', strat: '주식 · 레버리지', guru: '거장', coin: '코인', re: '부동산', tools: '도구·지표', lab: '🧪 실험실' };
 // 부동산 분류 칩 = 지역(전국·지수 먼저, 그다음 도시). 카테고리 re_index/re_<도시>를 네비 맵에 등록.
@@ -11275,7 +11358,7 @@ const SUPER_DESC = {
   re: '아파트 지수 · 실거래 기반 갭투자, 전세 vs 매매, 지역 · 단지 조회',
   tools: '낙원계산기, 시장 심리, 추세 경보, 데이터 정확도',
   lab: '방법론 실험 — 로테이션 · 리밸 주기 · 과최적화 점검',
-  guru: '논문으로 정량화된 거장 전략 검증 — 버핏의 알파(미국 · 발표 뒤 · 일본)',
+  guru: '논문 · 책으로 정량화된 거장 전략을 미국 · 일본에 — 버핏의 알파, 그레이엄(싼 주식), 그린블라트(싸고 좋은 주식), 오닐(강한 주식)',
 };
 Object.assign(state, { home: false, snOpen: new Set(), snManual: new Set(), _snAutoCat: null, _tocSig: '' });
 
@@ -11438,7 +11521,7 @@ function enterHome() {
   document.body.classList.remove('blend-mode');
   document.body.classList.add('home-mode');
   const sec = document.getElementById('home-section'); if (sec) sec.classList.remove('hidden');
-  const meta = document.getElementById('meta'); if (meta) meta.textContent = _L('퀀트 빡빡이 — 주식 · 자산배분 · 코인 · 부동산 백테스트', 'Bald Quant — stock, asset-allocation and crypto backtests');
+  const meta = document.getElementById('meta'); if (meta) meta.textContent = _L('쇼미더퀀트 — 주식 · 자산배분 · 코인 · 부동산 백테스트', 'Show Me the Quant — stock, asset-allocation and crypto backtests');
   setStatus('');
   renderHomeCards();
   syncSideNav();
@@ -11645,7 +11728,7 @@ function _screenTitle(e) {
   const cat = (CAT_LABEL_NAV[e.category] || e.category || '').replace(/^[^\p{L}\p{N}]+/u, '');
   // 분류 · 그룹을 따로 옮긴다 — 분류 이름 안의 ' · '(예: 주식 · 레버리지)가 번역기의 조각 나눔과 겹쳐 통째로 실패하지 않게
   const name = groupsIn(e.category).length > 1 ? `${_tr(cat)} · ${_tr(e.group)}` : _tr(cat || e.group);
-  return `${name}${e.currency === 'usd' ? _L(' (달러)', ' (USD)') : ''} — ${_L('퀀트 빡빡이', 'Bald Quant')}`;
+  return `${name}${e.currency === 'usd' ? _L(' (달러)', ' (USD)') : ''} — ${_L('쇼미더퀀트', 'Show Me the Quant')}`;
 }
 /** 주소창·탭 제목을 지금 화면에 맞춘다. 다른 화면으로 가면 기록을 쌓고(뒤로가기로 돌아옴),
  *  같은 화면에서 통화만 바꾼 경우·첫 진입·뒤로가기로 온 이동(state._urlReplace)은 지금 기록을 대체한다. */

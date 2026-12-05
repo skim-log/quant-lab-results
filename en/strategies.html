@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- site-head: 빌드가 config.SITE_ORIGIN · ADSENSE_PUB_ID 로 채운다(canonical · 옛 주소→새 도메인 이동 · AdSense 확인). 비면 그대로 -->
-  <title>Strategy guide — Bald Quant</title>
-  <meta name="description" content="Every strategy Bald Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
+  <title>Strategy guide — Show Me the Quant</title>
+  <meta name="description" content="Every strategy Show Me the Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
@@ -14,9 +14,9 @@
   <!-- 공유 미리보기(카톡 · 유튜브 설명 · SNS 링크 카드). og:url · og:image 는 절대 주소여야 해서 지금 주소로 적고,
        config.SITE_ORIGIN 을 채우면 빌드가 그 도메인으로 바꾼다(build_dashboard.og_origin) -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Bald Quant" />
-  <meta property="og:title" content="Strategy guide — Bald Quant" />
-  <meta property="og:description" content="Every strategy Bald Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
+  <meta property="og:site_name" content="Show Me the Quant" />
+  <meta property="og:title" content="Strategy guide — Show Me the Quant" />
+  <meta property="og:description" content="Every strategy Show Me the Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
   <meta property="og:url" content="https://skim-log.github.io/quant-lab-results/en/strategies.html" />
   <meta property="og:image" content="https://skim-log.github.io/quant-lab-results/og-en.png" />
   <meta property="og:image:width" content="1200" />
@@ -29,7 +29,7 @@
 </head>
 <body>
   <header class="site-head"><div class="inner">
-    <a class="brand" href="../?lang=en"><img class="brand-avatar" src="../avatar.webp" width="30" height="30" alt="" aria-hidden="true" />Bald Quant<small>backtests</small></a>
+    <a class="brand" href="../?lang=en"><img class="brand-avatar" src="../avatar.webp" width="30" height="30" alt="" aria-hidden="true" />Show Me the Quant<small>backtests</small></a>
     <nav class="site-nav" aria-label="Site">
       <a href="../?lang=en">Dashboard</a>
       <a href="strategies.html" aria-current="page">Strategies</a>
@@ -41,7 +41,7 @@
 
   <main class="page">
     <h1>Strategy guide</h1>
-    <p class="lead">Every strategy Bald Quant tests, on one page and in the same order as the dashboard menu. Click a name to open that screen.</p>
+    <p class="lead">Every strategy Show Me the Quant tests, on one page and in the same order as the dashboard menu. Click a name to open that screen.</p>
 
     <nav class="card toc" aria-label="Contents">
       <a href="#rule">How the menu is organized</a> · <a href="#read">Reading a screen</a> · <a href="#alloc">Asset allocation</a> ·
@@ -193,12 +193,19 @@
     </ol>
 
     <h2 id="guru">Gurus</h2>
-    <p>Famous investors’ methods, applied to the US, Japan and other markets exactly as papers and books quantify them. The current screens are theoretical
-      figures built from factor (long-short) portfolios, with no trading or borrowing costs and no short-selling limits — so they are left out of the ranking.</p>
+    <p>Famous investors’ methods, applied the same way to the US and Japan as papers and books quantify them. Buffett’s Alpha is a theoretical figure built from factor
+      (long-short) portfolios; Graham, Greenblatt and O’Neil are approximated with academic stock groupings (long only, delisted stocks included). Both are before trading costs
+      and differ from the books’ exact rules, so they are left out of the ranking. Every screen has a decade-by-decade table and a before/after-publication comparison.</p>
     <ul>
       <li>Buffett’s Alpha — <a href="../?lang=en#/guru_buffett_us_usd">US (1980~)</a> · <a href="../?lang=en#/guru_buffett_post2013_usd">post-publication test (2013~)</a> ·
         <a href="../?lang=en#/guru_buffett_japan_usd">Japan (1993~)</a>: how much alpha is left once Berkshire Hathaway’s record is split into market, value, low-beta and quality
         factors (Frazzini · Kabiller · Pedersen, 2018)? The “Buffett recipe” built from information up to 2012 is then applied unchanged after publication and to Japan.</li>
+      <li>Graham (cheap stocks) — <a href="../?lang=en#/guru_graham_us_usd">US (1926~)</a> · <a href="../?lang=en#/guru_graham_japan_usd">Japan (1975~)</a>:
+        the cheapest 30% by P/B and P/E vs the most expensive 30% vs the market. Cheap stocks won over a century, but have lagged for a long time since 2008.</li>
+      <li>Greenblatt (good companies, cheap) — <a href="../?lang=en#/guru_greenblatt_us_usd">US (1963~)</a> · <a href="../?lang=en#/guru_greenblatt_japan_usd">Japan (1990~)</a>:
+        the magic formula’s “good companies at cheap prices”, approximated with large caps’ book-to-market × operating profitability.</li>
+      <li>O’Neil (strong stocks) — <a href="../?lang=en#/guru_oneil_us_usd">US (1927~)</a> · <a href="../?lang=en#/guru_oneil_japan_usd">Japan (1990~)</a>:
+        the strongest 30% of large caps over the past year (momentum). It worked in the US; Japan is known as the exception.</li>
     </ul>
 
     <h2 id="coin">Crypto</h2>
@@ -228,7 +235,7 @@
   </main>
 
   <footer class="site-foot"><div class="inner">
-    © 2026 Bald Quant · Backtests for information, not investment advice ·
+    © 2026 Show Me the Quant · Backtests for information, not investment advice ·
     <a href="strategies.html">Strategies</a> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a> · <a href="../strategies.html" hreflang="ko" lang="ko">한국어</a>
   </div></footer>
 </body>

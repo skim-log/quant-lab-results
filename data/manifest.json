@@ -986,6 +986,54 @@
     "file": "guru_buffett_japan_usd.json"
   },
   {
+    "id": "guru_graham_us_usd",
+    "category": "guru_graham",
+    "group": "미국 (1926~)",
+    "currency": "usd",
+    "label": "그레이엄 (싼 주식) · 미국 (1926~) (USD)",
+    "file": "guru_graham_us_usd.json"
+  },
+  {
+    "id": "guru_graham_japan_usd",
+    "category": "guru_graham",
+    "group": "일본 (1975~)",
+    "currency": "usd",
+    "label": "그레이엄 (싼 주식) · 일본 (1975~) (USD)",
+    "file": "guru_graham_japan_usd.json"
+  },
+  {
+    "id": "guru_greenblatt_us_usd",
+    "category": "guru_greenblatt",
+    "group": "미국 (1963~)",
+    "currency": "usd",
+    "label": "그린블라트 (싸고 좋은 주식) · 미국 (1963~) (USD)",
+    "file": "guru_greenblatt_us_usd.json"
+  },
+  {
+    "id": "guru_greenblatt_japan_usd",
+    "category": "guru_greenblatt",
+    "group": "일본 (1990~)",
+    "currency": "usd",
+    "label": "그린블라트 (싸고 좋은 주식) · 일본 (1990~) (USD)",
+    "file": "guru_greenblatt_japan_usd.json"
+  },
+  {
+    "id": "guru_oneil_us_usd",
+    "category": "guru_oneil",
+    "group": "미국 (1927~)",
+    "currency": "usd",
+    "label": "오닐 (강한 주식) · 미국 (1927~) (USD)",
+    "file": "guru_oneil_us_usd.json"
+  },
+  {
+    "id": "guru_oneil_japan_usd",
+    "category": "guru_oneil",
+    "group": "일본 (1990~)",
+    "currency": "usd",
+    "label": "오닐 (강한 주식) · 일본 (1990~) (USD)",
+    "file": "guru_oneil_japan_usd.json"
+  },
+  {
     "id": "crypto_btc_krw",
     "category": "crypto",
     "group": "BTC · 비트코인",

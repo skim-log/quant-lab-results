@@ -1269,7 +1269,7 @@
     "종료 하위 10% (p10)": "Ending bottom 10% (p10)", "비관 시나리오": "pessimistic scenario", "≈ 사실상 동률": "≈ effectively tied", "✓ 이김": "✓ Won",
     "연 수익률 (%)": "Annual return (%)",
     // 사이트 이름 · 정적 글 링크
-    "퀀트 빡빡이 — 백테스트 대시보드": "Bald Quant — backtest dashboard", "퀀트 빡빡이": "Bald Quant", "소개": "About", "개인정보처리방침": "Privacy policy",
+    "쇼미더퀀트 — 백테스트 대시보드": "Show Me the Quant — backtest dashboard", "쇼미더퀀트": "Show Me the Quant", "소개": "About", "개인정보처리방침": "Privacy policy",
     "전략 안내": "Strategy guide",
     // 분류 정리(2026-12-04)
     "추세·모멘텀": "Trend & momentum", "레버리지 ETF": "Leveraged ETFs", "주식 · 레버리지": "Stocks & leverage", "한국 대형주 모멘텀": "Korean large-cap momentum",
@@ -1319,6 +1319,27 @@
     "미국에서 추정한 버핏 레시피(2012년까지의 팩터 노출 · 배수)를 일본 팩터에 그대로 적용했다. 오른 게 적은 일본 시장에서 레버리지만 쓴 곡선과 비교하면 종목 고르는 방식(가치 · 우량 · 저베타)의 몫이 보인다. 롱숏 · 비용 제외 이론값, 미 달러 기준.": "The Buffett recipe estimated in the US (factor loadings · scale up to 2012) is applied unchanged to Japanese factors. Set against a curve that only adds leverage to a Japanese market that barely rose, the share of the stock-picking method (value · quality · low beta) stands out. Long-short, cost-free theoretical figures, in USD.",
     "버핏의 알파 — 버크셔 해서웨이의 성과를 팩터(시장 · 가치 · 저베타 · 우량 등)로 분해한 논문(Frazzini · Kabiller · Pedersen, 2018)을 재현하고, 같은 레시피를 발표 뒤 미국과 일본에 적용했다. 롱숏 · 비용 제외 이론값.": "Buffett's Alpha — replicates the paper (Frazzini · Kabiller · Pedersen, 2018) that breaks Berkshire Hathaway's record down into factors (market · value · low beta · quality, etc.), then applies the same recipe to the US after publication and to Japan. Long-short, cost-free theoretical figures.",
     "논문으로 정량화된 거장 전략 검증 — 버핏의 알파(미국 · 발표 뒤 · 일본)": "Testing guru strategies quantified in papers — Buffett's Alpha (US · after publication · Japan)",
+    // 거장 · 정렬 포트폴리오(2026-12-05) — 그레이엄 · 그린블라트 · 오닐. 설명 3개는 scripts/guru/factor_gurus.py GURU 와 글자까지 같아야 한다
+    "그레이엄 (싼 주식)": "Graham (cheap stocks)",
+    "그린블라트 (싸고 좋은 주식)": "Greenblatt (good companies, cheap)",
+    "오닐 (강한 주식)": "O'Neil (strong stocks)",
+    "미국 (1926~)": "US (1926~)",
+    "미국 (1927~)": "US (1927~)",
+    "미국 (1963~)": "US (1963~)",
+    "일본 (1975~)": "Japan (1975~)",
+    "일본 (1990~)": "Japan (1990~)",
+    "싼 주식 30% (PBR)": "Cheapest 30% (P/B)",
+    "싼 주식 30% (PER)": "Cheapest 30% (P/E)",
+    "비싼 주식 30% (PBR)": "Most expensive 30% (P/B)",
+    "싸고 수익성 높은 대형주": "Cheap, high-profit large caps",
+    "싸지만 수익성 낮은 대형주": "Cheap, low-profit large caps",
+    "비싸고 수익성 높은 대형주": "Expensive, high-profit large caps",
+    "강세 대형주 (최근 1년 상위 30%)": "Strong large caps (top 30% over the past year)",
+    "약세 대형주 (최근 1년 하위 30%)": "Weak large caps (bottom 30% over the past year)",
+    "그레이엄의 '싼 주식을 사라'를 학계 방식으로 — 상장 주식을 해마다 PBR · PER 순으로 줄 세워 가장 싼 30%를 시가총액 비중으로 들고 간다. 가장 비싼 30%와 시장을 같은 조건으로 비교. 상장폐지 종목 포함(생존편향 없음), 거래비용 · 세금 전, 미 달러 기준(Ken French 데이터).": "Graham’s “buy cheap stocks”, done the academic way — each year listed stocks are ranked by P/B and P/E and the cheapest 30% are held at market-cap weights. Compared on the same terms with the most expensive 30% and the market. Delisted stocks included (no survivorship bias), before trading costs and taxes, in USD (Ken French data).",
+    "그린블라트 마법공식의 '싸고 좋은 회사'를 학계 방식으로 — 대형주 가운데 장부가 대비 싼 쪽 절반이면서 영업수익성이 높은 쪽 절반인 주식을 해마다 시가총액 비중으로 들고 간다. 싸기만 한 주식 · 비싸고 좋은 주식 · 시장과 비교. 상장폐지 종목 포함, 거래비용 · 세금 전, 미 달러 기준(Ken French 데이터).": "The “good companies at cheap prices” of Greenblatt’s magic formula, done the academic way — among large caps, stocks in the cheaper half by book-to-market that are also in the more profitable half by operating profitability are held each year at market-cap weights. Compared with cheap-only stocks, expensive good companies and the market. Delisted stocks included, before trading costs and taxes, in USD (Ken French data).",
+    "오닐 CAN SLIM의 '주도주(L)'를 학계 방식으로 — 대형주를 매달 지난 1년 수익률(최근 1개월 제외)로 줄 세워 가장 강한 30%를 시가총액 비중으로 들고 가고 매달 바꾼다. 가장 약한 30% · 시장과 비교. 회전율이 높아 거래비용이 크다. 상장폐지 종목 포함, 거래비용 · 세금 전, 미 달러 기준(Ken French 데이터).": "The “leaders (L)” of O’Neil’s CAN SLIM, done the academic way — each month large caps are ranked by their past-year return (skipping the latest month) and the strongest 30% are held at market-cap weights, replaced monthly. Compared with the weakest 30% and the market. Turnover is high, so trading costs are large. Delisted stocks included, before trading costs and taxes, in USD (Ken French data).",
+    "논문 · 책으로 정량화된 거장 전략을 미국 · 일본에 — 버핏의 알파, 그레이엄(싼 주식), 그린블라트(싸고 좋은 주식), 오닐(강한 주식)": "Guru strategies quantified in papers and books, applied to the US and Japan — Buffett’s Alpha, Graham (cheap stocks), Greenblatt (good companies, cheap), O’Neil (strong stocks)",
   };
 
   // ---- 그림 축 · 호버에서만 쓰는 짧은 구절 ------------------------------------------------------------
