@@ -1106,13 +1106,184 @@ function _levdefFrontierNote(pts, fr, X, Y, lbl, L) {
 // ---------------------------------------------------------------------------
 const GURU_FACTORS = [['MKT', '시장', 'Market'], ['SMB', '소형', 'Size'], ['HML', '가치', 'Value'], ['UMD', '모멘텀', 'Momentum'],
   ['BAB', '저베타', 'Low beta (BAB)'], ['QMJ', '우량', 'Quality (QMJ)']];
+// 거장 화면 공통 '이 거장은 무엇을 보나 — 퀀트로 읽기'(2026-12-05 사용자 요청: 거장마다 퀀트 입장에서 어떤 숫자를 중점적으로 보는지).
+//   지표형(버핏 · 그레이엄 · 그린블라트 · 오닐 · 피오트로스키): 지표 | 계산 | 거장의 기준 · 왜 보나 + 팩터로 말하면 + 이 화면에서 쓴 것.
+//   13F 거장: 방식 · 보는 것 · 13F 로 보이는 성향(이 화면 숫자) · 13F 에 안 보이는 것.
+// 숫자 기준은 책 · 논문 원문(버핏 1989 주주 서한 · 『현명한 투자자』 14장 · 『주식시장을 이기는 작은 책』 · IBD CAN SLIM · Piotroski 2000).
+const GURU_LENS = {
+  buffett: {
+    idea: ['훌륭한 사업을 적당한 가격에 사서 아주 오래 들고 간다 — "적당한 가격의 훌륭한 회사가 훌륭한 가격의 적당한 회사보다 훨씬 낫다"(1989 주주 서한).',
+      'Buy wonderful businesses at sensible prices and hold them for a very long time — “far better to buy a wonderful company at a fair price than a fair company at a wonderful price” (1989 shareholder letter).'],
+    rows: [
+      [['자기자본이익률 (ROE)', 'Return on equity (ROE)'], ['순이익 ÷ 자기자본', 'net income ÷ shareholders’ equity'],
+        ['높고 해마다 꾸준해야 한다(빚으로 부풀리지 않고). 경쟁자가 따라오지 못하는 \'해자\'의 흔적', 'high and steady year after year, without leaning on debt — the footprint of a “moat” competitors cannot cross']],
+      [['이익 안정성 · 부채', 'Earnings stability · debt'], ['이익의 변동 · 부채 비율', 'swings in earnings · debt ratio'],
+        ['이익이 꾸준하고 빚이 적은 회사 — 나쁜 해에도 버틴다', 'steady earnings and little debt — the business survives bad years']],
+      [['가격 (PER · PBR)', 'Price (P/E · P/B)'], ['주가 ÷ 이익 · 주가 ÷ 장부가', 'price ÷ earnings · price ÷ book value'],
+        ['훌륭한 회사라도 너무 비싸면 사지 않는다', 'even a great company is not bought at any price']],
+      [['베타', 'Beta'], ['시장이 1% 움직일 때 주가가 움직이는 정도', 'how much the stock moves when the market moves 1%'],
+        ['버크셔가 산 주식은 시장보다 덜 흔들렸다(논문의 발견)', 'Berkshire’s stocks swung less than the market (the paper’s finding)']],
+      [['레버리지', 'Leverage'], ['자기 돈 대비 투자 금액', 'amount invested per dollar of own capital'],
+        ['보험 플로트(보험료를 먼저 받고 보험금은 나중에 주는 돈)로 약 1.6배를 국채보다 싸게 빌렸다(논문 추정)', 'insurance float (premiums collected before claims are paid) let Berkshire borrow about 1.6× below T-bill rates (the paper’s estimate)']],
+    ],
+    factor: ['우량(QMJ — 수익성 · 성장 · 안전) + 저베타(BAB) + 가치(HML), 그리고 약 1.6배 레버리지', 'quality (QMJ — profitable, growing, safe) + low beta (BAB) + value (HML), plus about 1.6× leverage'],
+  },
+  graham: {
+    idea: ['가격과 가치는 다르다. 내재가치보다 한참 싸게 사서 틀려도 덜 잃게 한다(안전마진). 시장(미스터 마켓)의 기분이 아니라 숫자를 본다.',
+      'Price is not value. Buy well below intrinsic value so that being wrong costs little (the margin of safety), and follow the numbers, not Mr. Market’s mood.'],
+    rows: [
+      [['PER', 'P/E'], ['주가 ÷ 주당순이익(지난 3년 평균 이익)', 'price ÷ earnings per share (average of the past 3 years)'],
+        ['15배 이하 — 방어적 투자자 기준', '15 or lower — the defensive-investor test']],
+      [['PBR', 'P/B'], ['주가 ÷ 주당 장부가(순자산)', 'price ÷ book value (net assets) per share'],
+        ['1.5배 이하. 단 PER × PBR ≤ 22.5 이면 허용(\'그레이엄 수\')', '1.5 or lower — or P/E × P/B ≤ 22.5 (the “Graham number”)']],
+      [['재무 건전성', 'Financial strength'], ['유동비율(유동자산 ÷ 유동부채) · 장기부채', 'current ratio (current assets ÷ current liabilities) · long-term debt'],
+        ['유동비율 2 이상, 장기부채 ≤ 순유동자산', 'current ratio of 2 or more; long-term debt no larger than net current assets']],
+      [['이익 · 배당 이력', 'Earnings · dividend record'], ['지난 10년 이익 · 20년 배당', 'past 10 years of earnings · 20 years of dividends'],
+        ['10년 내내 흑자, 20년 끊김 없는 배당, 10년간 주당이익 3분의 1 이상 성장', 'profits in each of 10 years, 20 years of unbroken dividends, per-share earnings up at least a third over 10 years']],
+      [['순유동자산 (NCAV · 넷넷)', 'Net current assets (NCAV · net-net)'], ['유동자산 − 부채 총계', 'current assets − total liabilities'],
+        ['공격적 투자자: 시가총액이 이것의 3분의 2보다 작으면 \'청산해도 남는\' 주식', 'enterprising investor: market cap below two-thirds of this — worth more liquidated than quoted']],
+    ],
+    factor: ['가치(HML — 싼 주식). 재무 건전성 · 이력 조건은 오늘날의 우량(Quality)에 가깝다', 'value (HML — cheap stocks); the strength and record tests are close to today’s quality factor'],
+  },
+  greenblatt: {
+    idea: ['좋은 회사를 싸게 사라 — 숫자 두 개만 본다: 얼마나 좋은 사업인가(자본수익률)와 얼마나 싼가(이익수익률). 두 순위를 더해 위에서부터 산다.',
+      'Buy good companies cheaply — only two numbers matter: how good the business is (return on capital) and how cheap it is (earnings yield). Add the two ranks and buy from the top.'],
+    rows: [
+      [['자본수익률 (ROC)', 'Return on capital (ROC)'], ['영업이익(EBIT) ÷ (순운전자본 + 순유형자산)', 'operating income (EBIT) ÷ (net working capital + net fixed assets)'],
+        ['공장 · 재고에 묶인 돈 1원으로 얼마를 버나 — 높을수록 좋은 사업. ROE와 달리 부채 · 세율 차이를 걷어 낸다', 'what each dollar tied up in plants and inventory earns — higher means a better business; unlike ROE it strips out debt and tax differences']],
+      [['이익수익률 (EY)', 'Earnings yield (EY)'], ['영업이익 ÷ 기업가치(EV = 시가총액 + 차입금 − 현금)', 'operating income ÷ enterprise value (EV = market cap + debt − cash)'],
+        ['높을수록 싸다. PER을 뒤집어 부채 · 현금까지 넣은 것 — 빚 많은 회사가 PER로만 싸 보이는 함정을 막는다', 'higher means cheaper — P/E turned upside down with debt and cash added, so heavily indebted firms cannot look cheap on P/E alone']],
+      [['뺀 업종', 'Excluded sectors'], ['금융 · 유틸리티', 'financials · utilities'],
+        ['자본 구조가 달라 ROC · EV를 같은 잣대로 잴 수 없다', 'their capital structures make ROC and EV incomparable']],
+      [['크기 · 개수', 'Size · number of stocks'], ['시가총액 하한 · 종목 수', 'minimum market cap · number of holdings'],
+        ['시가총액 5천만 달러 이상에서 20~30종목, 2~3달마다 몇 종목씩 나눠 산다', '20–30 stocks above $50 million, bought a few at a time every 2–3 months']],
+      [['보유 · 교체', 'Holding period'], ['1년', 'one year'],
+        ['1년마다 교체(미국 세금: 손실 종목은 1년 직전, 이익 종목은 1년 직후 판다)', 'replace yearly (US taxes: sell losers just before a year, winners just after)']],
+    ],
+    factor: ['가치(Value) + 수익성(Quality) — 학계 말로는 Novy-Marx(2013)의 \'수익성 높은 싼 주식\'', 'value + profitability (quality) — in academic terms, Novy-Marx’s (2013) “profitable cheap stocks”'],
+  },
+  oneil: {
+    idea: ['이미 오르기 시작한 주도주를 이익이 빠르게 늘 때 산다. 싸서가 아니라 강해서 산다 — 틀리면 7~8% 손실에서 바로 판다(CAN SLIM 일곱 글자).',
+      'Buy the market leaders that are already rising while their earnings grow fast — bought for strength, not cheapness, and sold at a 7–8% loss if wrong (the seven letters of CAN SLIM).'],
+    rows: [
+      [['C 분기 이익', 'C — current earnings'], ['최근 분기 주당순이익(EPS), 전년 같은 분기 대비', 'latest quarter’s EPS versus the same quarter a year earlier'],
+        ['25% 이상 증가(IBD 기준)', 'up 25% or more (IBD’s bar)']],
+      [['A 연간 이익', 'A — annual earnings'], ['지난 3년 연간 EPS 성장 · ROE', 'annual EPS growth over 3 years · ROE'],
+        ['해마다 25% 안팎 성장, ROE 17% 이상', 'around 25% a year, ROE of 17% or more']],
+      [['N 새로운 것', 'N — new'], ['신제품 · 새 경영진 · 신고가', 'new products · new management · new highs'],
+        ['바닥을 다진 뒤 신고가를 뚫을 때 산다', 'buy as the stock breaks out to new highs from a sound base']],
+      [['S 수급', 'S — supply and demand'], ['거래량 · 유통 주식 수', 'trading volume · shares outstanding'],
+        ['오를 때 거래량이 크게 늘어야 한다(큰손이 사고 있다는 뜻)', 'volume should surge on up days (big buyers are at work)']],
+      [['L 주도주', 'L — leader'], ['상대강도(RS) — 지난 1년 수익률의 백분위', 'relative strength (RS) — percentile of the past year’s return'],
+        ['80 이상, 업종 안 1~2등', '80 or higher, the top one or two in its industry']],
+      [['I 기관', 'I — institutional sponsorship'], ['기관 보유 변화', 'change in institutional ownership'],
+        ['실력 있는 기관이 늘려 가는 종목', 'held increasingly by capable institutions']],
+      [['M 시장 방향', 'M — market direction'], ['지수 추세', 'trend of the major indexes'],
+        ['상승장에서만 산다 — 주식 4개 중 3개는 시장을 따라간다', 'buy only in a confirmed uptrend — three of four stocks follow the market']],
+    ],
+    factor: ['모멘텀(가격) + 이익 모멘텀(실적 놀람)', 'momentum (price) + earnings momentum (earnings surprises)'],
+  },
+  piotroski: {
+    idea: ['장부가보다 싼 주식은 대부분 이유가 있어서 싸다. 그 가운데 재무가 실제로 나아지고 있는 회사만 회계 숫자 9개로 골라낸다.',
+      'Most stocks that trade below book value are cheap for a reason. Nine accounting signals pick out the few whose finances are actually improving.'],
+    rows: [
+      [['가격 (장부가 ÷ 시가총액)', 'Price (book-to-market)'], ['장부가 ÷ 시가총액', 'book value ÷ market cap'],
+        ['가장 싼 20% 안에서만 고른다', 'pick only within the cheapest 20%']],
+      [['수익성 4점', 'Profitability — 4 points'], ['순이익 > 0 · 영업현금흐름 > 0 · 총자산이익률(ROA) 증가 · 영업현금흐름 > 순이익', 'net income > 0 · operating cash flow > 0 · rising return on assets (ROA) · operating cash flow > net income'],
+        ['돈을 벌고 있고, 그 이익이 현금으로 들어오는가(회계 이익 부풀리기 걸러냄)', 'is it making money, and is the profit arriving as cash (filters out accounting gloss)?']],
+      [['재무 구조 3점', 'Financial structure — 3 points'], ['장기부채 비율 감소 · 유동비율 증가 · 신주 발행 없음', 'falling long-term debt ratio · rising current ratio · no new shares issued'],
+        ['빚을 줄이고, 단기 지급 능력이 늘고, 주주 몫을 묽히지 않는가', 'is it cutting debt, gaining liquidity and not diluting shareholders?']],
+      [['운영 효율 2점', 'Operating efficiency — 2 points'], ['매출총이익률 증가 · 자산회전율 증가', 'rising gross margin · rising asset turnover'],
+        ['같은 자산으로 더 팔고, 더 남기는가', 'does the same asset base sell more and keep more?']],
+      [['합계', 'Total'], ['0~9점', '0–9 points'], ['8~9점이면 산다(논문은 0~1점을 공매도까지)', 'buy at 8–9 (the paper also shorted 0–1)']],
+    ],
+    factor: ['가치(Value) + 재무 개선(우량의 변화) — 회계 숫자만으로 만드는 대표적인 퀀트 점수', 'value + improving fundamentals (change in quality) — the classic quant score built from accounting data alone'],
+  },
+};
+// 13F 거장: 방식 · 보는 것 · 13F 에 안 보이는 것(공통 사실: 13F = 미국 상장 주식 · ADR · 일부 옵션의 분기 말 롱 포지션 — 현금 · 채권 · 해외 상장 · 공매도는 없다)
+const GURU_CLONE_LENS = {
+  buffett: [['이해할 수 있는 사업, 오래가는 경쟁우위(해자), 믿을 만한 경영진, 적당한 가격 — 사서 거의 팔지 않는다.', 'Businesses he understands, a durable edge (moat), trustworthy management, a sensible price — bought and rarely sold.'],
+    ['ROE와 이익의 꾸준함, 낮은 부채, 자본을 적게 쓰고 현금을 많이 버는 구조, 이익 대비 가격', 'ROE and steady earnings, little debt, businesses that need little capital and throw off cash, price relative to earnings'],
+    ['비상장 자회사(보험 · 철도 · 에너지), 현금 · 국채, 해외 상장 주식(일본 상사 등)', 'wholly owned subsidiaries (insurance, railroad, energy), cash and T-bills, foreign-listed shares (e.g. Japan’s trading houses)']],
+  klarman: [['『안전마진』(1991)의 저자. 내재가치보다 크게 할인된 자산만 산다 — 남이 어쩔 수 없이 팔아야 하는 상황(파산 · 분할 · 부실채권)을 노린다.', 'Author of Margin of Safety (1991). Buys only assets at a deep discount to intrinsic value, hunting forced sellers (bankruptcies, spin-offs, distressed debt).'],
+    ['보수적으로 잡은 자산가치 대비 할인율, 잃을 수 있는 크기, 가치가 드러날 계기(촉매)', 'discount to a conservatively estimated value, how much could be lost, and a catalyst that unlocks the value'],
+    ['많을 때가 잦은 현금, 부실채권 · 비상장 투자 · 부동산', 'cash (often large), distressed debt, private deals and real estate']],
+  ackman: [['단순하고 예측 가능하며 잉여현금흐름을 내는 대형 우량주 8~12개에 집중하고, 필요하면 경영 개선을 요구한다(행동주의).', 'Concentrates in 8–12 simple, predictable, free-cash-flow-generating large companies and pushes for changes when needed (activism).'],
+    ['잉여현금흐름, 진입 장벽 · 가격 결정력, 적은 부채, 경영을 바꾸면 늘어날 가치', 'free cash flow, barriers to entry and pricing power, modest debt, value that better management could unlock'],
+    ['신용부도스와프 · 금리 같은 헤지(2020 코로나 헤지가 유명), 해외 상장 주식', 'hedges such as credit default swaps and rates (the 2020 Covid hedge is famous), foreign-listed shares']],
+  burry: [['남들이 외면한 소형 · 비인기 주식을 깊이 파는 역발상 가치투자. 2008 서브프라임 공매도로 유명하다.', 'Contrarian deep value in neglected, unloved small companies; famous for shorting subprime in 2008.'],
+    ['잉여현금흐름 대비 기업가치(EV), 숨은 자산, 자사주 매입', 'enterprise value against free cash flow, hidden assets, share buybacks'],
+    ['공매도, 풋 · 콜 옵션(13F에 나오지만 이 화면은 주식만 따라 샀다), 채권', 'short positions, puts and calls (reported in 13F, but this screen copies shares only), bonds']],
+  lilu: [['찰리 멍거가 돈을 맡긴 가치투자자 — 극소수 종목에 집중해 아주 오래 들고 간다(미국 · 중국).', 'The value investor Charlie Munger entrusted with money — a handful of stocks held for a very long time (US and China).'],
+    ['오래가는 경쟁우위, 정직한 경영진, 내재가치 대비 큰 할인', 'a lasting competitive edge, honest management, a wide discount to intrinsic value'],
+    ['미국 밖 상장 주식(홍콩 · 중국 본토 등)', 'shares listed outside the US (Hong Kong, mainland China, etc.)']],
+  tepper: [['부실채권에서 출발한 역발상 — 위기에 남들이 던질 때 크게 산다(2009 은행주). 거시 판단으로 주식 비중을 크게 늘리고 줄인다.', 'A contrarian who started in distressed debt — buys big when others dump in a crisis (bank stocks in 2009) and swings equity exposure on macro calls.'],
+    ['정책(중앙은행 · 정부 지원)의 방향, 위기 때 지나친 할인, 경기 회복에 가장 크게 반응할 종목', 'the direction of policy (central bank, government support), crisis-level discounts, the stocks most geared to a recovery'],
+    ['채권 · 부실채권, 해외 상장 주식, 현금', 'bonds and distressed debt, foreign-listed shares, cash']],
+  druckenmiller: [['조지 소로스와 퀀텀 펀드를 운용한 매크로 투자자 — 위에서 아래로(유동성 · 금리 · 경기) 큰 흐름을 보고, 확신이 서면 크게 집중하고 틀리면 바로 바꾼다.', 'The macro investor who ran Soros’s Quantum Fund — reads the big picture top-down (liquidity, rates, the cycle), concentrates heavily when convinced and changes course fast when wrong.'],
+    ['중앙은행 유동성, 이익 전망의 방향, 가격 추세', 'central-bank liquidity, the direction of earnings forecasts, price trends'],
+    ['통화 · 채권 · 선물 포지션, 공매도', 'currency, bond and futures positions, short positions']],
+  pabrai: [['『단도 투자자』(2007) — \'앞면이면 크게 따고 뒷면이면 조금 잃는\' 내기만 골라 소수에 집중한다. 좋은 아이디어는 다른 거장을 복제(클로닝)하라고 공개적으로 권한다.', 'The Dhandho Investor (2007) — “heads I win, tails I don’t lose much” bets, concentrated in a few names; openly recommends cloning other great investors.'],
+    ['청산가치 · 자산 대비 하방, 낮은 PER, 단순한 사업', 'downside against liquidation or asset value, low P/E, simple businesses'],
+    ['인도 등 미국 밖 상장 주식', 'shares listed outside the US, such as in India']],
+};
+// 화면마다 '이 화면에서 쓴 것'
+const GURU_LENS_HERE = {
+  buffett_alpha: ['종목을 직접 고르지 않는다. 위 숫자들을 팩터(롱숏 포트폴리오)로 바꿔 버크셔 수익을 나눠 보고, 그 노출만 따라 한 \'시스템 버핏\'을 만든다.',
+    'No stocks are picked here: the numbers above are turned into factors (long-short portfolios) to split Berkshire’s return, and “Systematic Buffett” copies only those exposures.'],
+  graham: ['PER · PBR 기준만 \'시장에서 가장 싼 30%\'로 근사했다 — 재무 건전성 · 이력 조건은 빠져 있다.', 'Only the P/E and P/B tests, approximated as “the cheapest 30% of the market” — the strength and record tests are left out.'],
+  greenblatt: ['ROC · EY 대신 장부가 대비 가격과 영업수익성으로 근사했다(학계 정렬 포트폴리오). 책의 숫자 그대로는 \'책 규칙 그대로\' 화면에 있다.', 'ROC and EY are approximated with book-to-market and operating profitability (academic sorted portfolios); the book’s exact numbers are on the “Book rules as written” screen.'],
+  oneil: ['L(상대강도)만 떼어 냈다 — 지난 12개월 수익률(최근 1개월 제외) 상위 30% 대형주. 이익 성장 · 신고가 · 손절 규칙은 없다.', 'Only L (relative strength) — the top 30% of large caps by the past 12-month return (skipping the latest month); no earnings-growth, new-high or stop-loss rules.'],
+  book_magic: ['책의 두 숫자(ROC · EY)를 SEC 사업보고서로 그대로 계산했다(그 시점 S&P 500 안).', 'The book’s two numbers (ROC and EY) computed as written from SEC annual reports (within the S&P 500 of each date).'],
+  book_fscore: ['9개 신호를 SEC 사업보고서로 그대로 계산했다(그 시점 S&P 500 안).', 'All nine signals computed as written from SEC annual reports (within the S&P 500 of each date).'],
+  book_ncav: ['순유동자산 기준을 SEC 사업보고서로 그대로 계산했다(그 시점 S&P 500 안).', 'The net-current-asset test computed as written from SEC annual reports (within the S&P 500 of each date).'],
+  clone: ['고르는 방식을 흉내 내지 않는다 — 거장이 실제로 산 결과(13F)를 공개 다음 날 그대로 따라 산다.', 'The selection method is not imitated — the investor’s actual reported holdings (13F) are copied the day after they become public.'],
+};
+function renderGuruLens(G) {
+  const $ = id => document.getElementById(id);
+  const h = $('guru-lens-h'), tb = $('guru-lens'), nt = $('guru-lens-note');
+  if (!h || !tb || !nt) return;
+  const L2 = a => _esc(_L(a[0], a[1]));
+  const fin = v => v != null && isFinite(v);
+  const pct = v => (fin(v) ? Math.round(v * 100) + '%' : '—');
+  h.innerHTML = _L('이 거장은 무엇을 보나 — 퀀트로 읽기', 'What this guru looks at — a quant’s reading');
+  if (G.kind === 'clone') {
+    const C = GURU_CLONE_LENS[G.guru];
+    if (!C) { [h, tb, nt].forEach(el => { el.innerHTML = ''; }); return; }
+    const k1 = _L('항목', 'Item'), k2 = _L('내용', 'What it means');
+    const row = (a, v) => `<tr><td class="name" data-label="${k1}">${a}</td><td class="lens-txt" data-label="${k2}">${v}</td></tr>`;
+    tb.innerHTML = `<thead><tr><th class="name">${k1}</th><th class="lens-txt">${k2}</th></tr></thead><tbody>` +
+      row(_L('방식', 'Approach'), L2(C[0])) + row(_L('보는 것', 'Looks at'), L2(C[1])) +
+      row(_L('13F로 보이는 성향', 'Profile in the 13F'), (fin(G.top_share) && G.top_share >= 0.995
+        ? _L(`보고한 종목이 거의 늘 ${G.top_n}개 이하 — 아주 집중`, `almost always ${G.top_n} or fewer holdings — highly concentrated`)
+        : _L(`상위 ${G.top_n}종목이 보고 금액의 평균 ${pct(G.top_share)}(높을수록 집중)`, `top ${G.top_n} holdings ≈ ${pct(G.top_share)} of reported value on average (higher = more concentrated)`)) +
+        _L(` · 따라 사기 회전율 연 ${pct(G.turnover)}(이 화면 계산)`, ` · copy turnover ${pct(G.turnover)} a year (computed on this screen)`)) +
+      row(_L('13F에 안 보이는 것', 'Not in the 13F'), L2(C[2])) + '</tbody>';
+    nt.innerHTML = `<strong>${_L('이 화면에서', 'On this screen')}</strong> — ${L2(GURU_LENS_HERE.clone)}`;
+    return;
+  }
+  const key = G.kind === 'buffett_alpha' ? 'buffett' : G.kind === 'factor' ? G.guru
+    : G.kind === 'book' ? ({ magic: 'greenblatt', fscore: 'piotroski', ncav: 'graham' }[G.rule]) : null;
+  const I = GURU_LENS[key];
+  const here = GURU_LENS_HERE[G.kind === 'buffett_alpha' ? 'buffett_alpha' : G.kind === 'book' ? `book_${G.rule}` : key];
+  if (!I) { [h, tb, nt].forEach(el => { el.innerHTML = ''; }); return; }
+  const c1 = _L('지표', 'Metric'), c2 = _L('계산', 'How it is computed'), c3 = _L('거장의 기준 · 왜 보나', 'The guru’s bar · why it matters');
+  tb.innerHTML = `<thead><tr><th class="name">${c1}</th><th class="lens-txt">${c2}</th><th class="lens-txt">${c3}</th></tr></thead><tbody>` +
+    I.rows.map(([a, b, c]) => `<tr><td class="name" data-label="${c1}">${L2(a)}</td><td class="lens-txt" data-label="${c2}">${L2(b)}</td><td class="lens-txt" data-label="${c3}">${L2(c)}</td></tr>`).join('') +
+    '</tbody>';
+  nt.innerHTML = `<strong>${_L('철학', 'Philosophy')}</strong> — ${L2(I.idea)} <strong>${_L('팩터로 말하면', 'In factor terms')}</strong> — ${L2(I.factor)}.` +
+    (here ? ` <strong>${_L('이 화면에서', 'On this screen')}</strong> — ${L2(here)}` : '');
+}
 function renderGuru() {
   const sec = document.getElementById('guru-section'); if (!sec) return;
   const d = state.data, G = d && d.guru;
-  if (!G || (G.kind !== 'buffett_alpha' && G.kind !== 'factor')) { sec.classList.add('hidden'); return; }
+  if (!G || !['buffett_alpha', 'factor', 'clone', 'book'].includes(G.kind)) { sec.classList.add('hidden'); return; }
   sec.classList.remove('hidden');
-  ['guru-contrib-h', 'guru-contrib'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = G.kind === 'factor' ? 'none' : ''; });
+  renderGuruLens(G);
+  ['guru-contrib-h', 'guru-contrib'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = ['factor', 'book'].includes(G.kind) ? 'none' : ''; });
   if (G.kind === 'factor') { renderGuruFactor(d, G); return; }
+  if (G.kind === 'clone') { renderGuruClone(d, G); return; }
+  if (G.kind === 'book') { renderGuruBook(d, G); return; }
   const fin = v => v != null && isFinite(v);
   // 반올림하면 0 인 음수는 부호를 떼고(−0.0% 방지) 음수 기호는 '−'(U+2212)
   const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
@@ -1282,6 +1453,183 @@ function renderGuruFactor(d, G) {
     `<strong>Rule (approximation)</strong> — ${_esc(I.rule[1])} ` +
     '<strong>Limits</strong> — these are academic stock groupings (long only, no short selling), not the book’s exact rules. Delisted stocks are included, so there is no survivorship bias, ' +
     `but returns are before trading costs and taxes and in USD${jp && G.guru === 'graham' ? ' (the Japan P/B · P/E data are updated once a year)' : ''}. Sources: ${_esc(I.src)}; ${_esc(G.source || '')}.`);
+}
+
+// 거장 > 13F 따라 사기(extras.guru.kind = 'clone' — scripts/guru/clone_13f.py, 2026-12-05):
+//   읽는 법 · ① 해마다 수익률(+ 가격 있는 비중) · ② 가격이 없어 뺀 큰 종목 · ③ 가장 최근 보고서 상위 종목 · 규칙과 한계.
+const GURU_CLONE_NAME = {
+  buffett: ['워런 버핏', 'Warren Buffett'], klarman: ['세스 클라만', 'Seth Klarman'], ackman: ['빌 애크먼', 'Bill Ackman'],
+  burry: ['마이클 버리', 'Michael Burry'], lilu: ['리루', 'Li Lu'], tepper: ['데이비드 테퍼', 'David Tepper'],
+  druckenmiller: ['스탠리 드러켄밀러', 'Stanley Druckenmiller'], pabrai: ['모니시 파브라이', 'Mohnish Pabrai'],
+};
+function renderGuruClone(d, G) {
+  const fin = v => v != null && isFinite(v);
+  const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
+  const pct = (v, k = 1) => (fin(v) ? sg(v * 100, k) + '%' : '—');
+  const pp = v => (fin(v) ? sg(v * 100, 1, true) + (IS_EN ? ' pp' : '%p') : '—');
+  const $ = id => document.getElementById(id);
+  const who = GURU_CLONE_NAME[G.guru] || [G.guru, G.guru];
+  const firm = _tr(G.firm || '');
+  const nm = n => _esc(_tr(n));
+  const main = G.main, hs = G.hindsight, mk = G.mkt, fund = G.fund, F = G.full || {};
+  const names = [main, hs, mk].concat(fund ? [fund] : []);
+  const C = G.coverage || {};
+  const diff = (a, b) => (fin(a) && fin(b) ? a - b : null);
+
+  $('guru-title').innerHTML = _esc(_L(`${who[0]} 따라 사기 — 13F 보유 목록`, `Copying ${who[1]} — 13F holdings`)) +
+    ` <span class="muted">(${_esc(_L(`${firm} · SEC 공개 다음 날 매수 · 미 달러`, `${firm} · bought the day after SEC filing · USD`))})</span>`;
+  const closed = G.closed ? _L(` 이 펀드는 ${G.last_filed}을 끝으로 13F를 내지 않아 다음 보고 기한(${G.stop})까지만 계산했습니다.`,
+    ` The fund stopped filing 13Fs after ${G.last_filed}, so the test runs only to the next filing deadline (${G.stop}).`) : '';
+  const fundTxt = fund ? _L(` 버크셔 주식 자체(BRK-B)는 같은 기간 연 ${pct(F[fund])}였습니다.`, ` Berkshire’s own stock (BRK-B) returned ${pct(F[fund])} a year over the same period.`) : '';
+  const vsM = diff(F[main], F[mk]), wait = diff(F[main], F[hs]);
+  const waitKo = !fin(wait) ? '' : Math.abs(wait) < 0.0005 ? '기다린 비용은 거의 없었습니다.'
+    : wait < 0 ? `보고서를 기다리느라(분기 말 → 공개 약 ${G.delay_days}일) 해마다 ${pct(-wait)}씩 덜 벌었습니다.`
+    : `보고서를 기다린 쪽(분기 말 → 공개 약 ${G.delay_days}일)이 오히려 해마다 ${pct(wait)} 나았습니다.`;
+  const waitEn = !fin(wait) ? '' : Math.abs(wait) < 0.0005 ? 'waiting cost almost nothing.'
+    : wait < 0 ? `waiting for the report (about ${G.delay_days} days after quarter-end) cost ${pct(-wait)} a year.`
+    : `waiting for the report (about ${G.delay_days} days after quarter-end) actually came out ${pct(wait)} a year ahead.`;
+  $('guru-intro').innerHTML = _L(
+    `<strong>공개 다음 날 따라 사면</strong> ${G.first_filed ? G.first_filed.slice(0, 4) : ''}년부터 연 ${pct(F[main])} — S&P 500(연 ${pct(F[mk])})과의 차이는 해마다 <strong>${pp(vsM)}</strong>입니다. ` +
+    `같은 종목을 분기 말에 바로 샀다면 연 ${pct(F[hs])}이니, ${waitKo}` + fundTxt +
+    ` 보고서 ${G.n_filings}개, 보고 금액 중 상위 ${G.top_n}종목 비중은 평균 ${pct(G.top_share, 0)}, 그 가운데 주가가 있어 그대로 따라 산 비중은 평균 ${pct(C.mean, 0)}(최저 ${pct(C.min, 0)}, 나머지는 S&P 500)입니다. ` +
+    `회전율 연 ${pct(G.turnover, 0)}.` + closed,
+    `<strong>Buying the day after each filing</strong> earned ${pct(F[main])} a year from ${G.first_filed ? G.first_filed.slice(0, 4) : ''} — <strong>${pp(vsM)}</strong> a year versus the S&P 500 (${pct(F[mk])}). ` +
+    `Buying the same stocks right at quarter-end would have earned ${pct(F[hs])}, so ${waitEn}` + fundTxt +
+    ` ${G.n_filings} reports; the top ${G.top_n} holdings made up ${pct(G.top_share, 0)} of the reported value on average, and the stocks with price data — the ones actually copied — covered ${pct(C.mean, 0)} of that (lowest ${pct(C.min, 0)}; the rest went into the S&P 500). ` +
+    `Turnover ${pct(G.turnover, 0)} a year.` + closed);
+
+  // ① 해마다 수익률
+  $('guru-reg-h').innerHTML = _L('① 해마다 수익률', '① Year by year') +
+    ` <span class="muted">(${_esc(_L('따라 사기가 S&P 500을 이긴 해는 굵게 · 가격 있는 비중 = 그해 보고서들의 평균(보고서가 없던 해는 앞 보고서 종목을 그대로 들고 있었다)', 'years where copying beat the S&P 500 in bold · price coverage = average over that year’s reports (in years with no report, the previous holdings were kept)'))})</span>`;
+  const by = C.by_year || {};
+  $('guru-reg').innerHTML = `<thead><tr><th class="name">${_L('연도', 'Year')}</th>` + names.map(n => `<th>${nm(n)}</th>`).join('') +
+    `<th>${_L('따라 사기 − S&P 500', 'Copy − S&P 500')}</th><th>${_L('가격 있는 비중', 'Price coverage')}</th></tr></thead><tbody>` +
+    (G.years || []).map(x => { const r = x.ret, win = fin(r[main]) && fin(r[mk]) && r[main] > r[mk];
+      return `<tr><td class="name">${x.year}${x.partial ? ` <span class="muted">(${_L('일부', 'partial')})</span>` : ''}</td>` +
+        names.map(n => `<td>${n === main && win ? `<strong>${pct(r[n])}</strong>` : pct(r[n])}</td>`).join('') +
+        `<td>${pp(diff(r[main], r[mk]))}</td><td>${by[x.year] != null ? pct(by[x.year], 0) : `<span class="muted">${_L('보고서 없음', 'no report')}</span>`}</td></tr>`; }).join('') + '</tbody>';
+
+  // ② 가격이 없어 뺀 큰 종목
+  const miss = G.missing_top || [];
+  $('guru-recipe-h').innerHTML = _L('② 주가가 없어 따라 사지 못한 큰 종목', '② Large holdings left out for lack of price data') +
+    ` <span class="muted">(${_esc(_L('상장폐지 · 합병 · 증권 코드 변경 — 무료 데이터에 없음. 이 몫은 S&P 500(SPY)으로 채웠다', 'delisted · merged · identifier changed — not in free data; their share was put in the S&P 500 (SPY)'))})</span>`;
+  $('guru-recipe').innerHTML = miss.length
+    ? `<thead><tr><th class="name">${_L('종목(보고서 이름)', 'Holding (as reported)')}</th><th>${_L('최대 비중', 'Largest weight')}</th><th>${_L('보고 구간', 'Reported')}</th></tr></thead><tbody>` +
+      miss.map(x => `<tr><td class="name">${_esc(x.name)}</td><td>${pct(x.max_w, 1)}</td><td>${x.first} ~ ${x.last}</td></tr>`).join('') + '</tbody>'
+    : `<tbody><tr><td class="name">${_L('없음 — 상위 종목 모두 주가가 있었습니다.', 'None — every top holding had price data.')}</td></tr></tbody>`;
+
+  // ③ 가장 최근 보고서
+  const lt = G.latest || [];
+  $('guru-contrib-h').innerHTML = _L(`③ 가장 최근 보고서의 상위 종목 (분기 말 ${G.last_period} · ${G.last_filed} 공개)`, `③ Top holdings in the latest report (quarter-end ${G.last_period} · filed ${G.last_filed})`) +
+    ` <span class="muted">(${_esc(_L('공개 자료를 옮긴 기록일 뿐 매수 추천이 아닙니다 · 상위 종목 금액 안의 비중', 'a record of public filings, not a recommendation · weights within the top holdings’ value'))})</span>`;
+  const fillTh = fin(G.latest_fill) && G.latest_fill > 0.0005 ? `<th>${_L('주가 없음 → S&P 500', 'No price → S&P 500')}</th>` : '';
+  const fillTd = fillTh ? `<td>${pct(G.latest_fill, 1)}</td>` : '';
+  $('guru-contrib').innerHTML = `<thead><tr>` + lt.map(x => `<th>${_esc(x.ticker)}</th>`).join('') + fillTh + `</tr></thead><tbody><tr>` +
+    lt.map(x => `<td>${pct(x.w, 1)}</td>`).join('') + fillTd + '</tr></tbody>';
+
+  $('guru-note').innerHTML = _L(
+    `<strong>규칙</strong> — 운용 규모 1억 달러가 넘는 미국 기관은 분기가 끝나고 45일 안에 미국 주식 보유 목록(13F)을 SEC에 냅니다. 그 원본이 올라온 다음 거래일 종가에 ` +
+    `금액 상위 ${G.top_n}종목을 보고 금액 비중대로 사고, 다음 보고서가 나올 때까지 둡니다(옵션 · 채권 · 해외 상장 주식은 13F에 없거나 뺐습니다). 거래비용은 사고판 금액의 ${pct(G.cost, 1)}, 배당은 재투자. ` +
+    '<strong>한계</strong> — 13F는 분기 말 한 시점의 롱 포지션만 보여 줍니다(공매도 · 현금 · 분기 중 매매는 안 보임). 비공개 처리를 허락받아 나중에 공개한 종목은 원본에 없으니 따라 살 수 없었던 것으로 봅니다. ' +
+    `주가가 없는 종목의 몫은 S&P 500(SPY)을 샀다고 쳤으므로, 그 종목이 시장과 다르게 움직인 만큼(인수 프리미엄 · 파산 등) 결과가 실제와 다릅니다. 출처: ${_esc(G.source || '')}; Martin & Puthenpurackal (2008).`,
+    `<strong>Rule</strong> — US institutions managing more than $100 million must file their US stock holdings (Form 13F) with the SEC within 45 days of quarter-end. At the close of the trading day after each original filing appears, ` +
+    `the top ${G.top_n} holdings are bought at their reported weights and held until the next report (options, bonds and foreign-listed shares are not in 13F or were left out). Trading cost is ${pct(G.cost, 1)} of the amount traded; dividends are reinvested. ` +
+    '<strong>Limits</strong> — a 13F shows only long positions at one moment, quarter-end (short positions, cash and trades within the quarter are invisible). Holdings granted confidential treatment and disclosed later are not in the original filing, so they are treated as impossible to copy at the time. ' +
+    `The share of holdings without price data is treated as bought in the S&P 500 (SPY), so results differ from reality by however much those stocks moved differently from the market (takeover premiums, bankruptcies). Sources: ${_esc(G.source || '')}; Martin & Puthenpurackal (2008).`);
+}
+
+// 거장 > 책 규칙 그대로(extras.guru.kind = 'book' — scripts/guru/book_rules.py, 2026-12-05):
+//   읽는 법(생존 편향 눈금 = 같은 종목 목록 동일가중 − RSP) · ① 해마다 수익률 + 종목 수 · 고를 수 있던 비중 · ② 가장 최근에 고른 종목 · 규칙과 한계.
+const GURU_BOOK_INFO = {
+  magic: { t: ['그린블라트 마법공식 — 책 규칙 그대로', 'Greenblatt’s magic formula — the book’s rules as written'],
+    rule: ['금융 · 유틸리티를 뺀 S&P 500 종목을 자본수익률(영업이익 ÷ (순운전자본 + 순유형자산))과 이익수익률(영업이익 ÷ 기업가치, 기업가치 = 시가총액 + 차입금 − 현금) ' +
+      '두 순위의 합으로 줄 세워 상위 30종목을 똑같은 비중으로 1년 들고 간다. 책은 소형주까지 포함한 미국 전체(시가총액 5천만 달러 이상)에서 고르고, 2~3달마다 몇 종목씩 나눠 사라고 한다 — 여기서는 S&P 500 안에서, 석 달마다 네 묶음 중 하나를 새로 짠다.',
+      'S&P 500 stocks excluding financials and utilities are ranked by return on capital (operating income ÷ (net working capital + net fixed assets)) and earnings yield (operating income ÷ enterprise value, where EV = market cap + debt − cash); ' +
+      'the 30 with the best combined rank are held for a year at equal weights. The book picks from all US stocks above $50 million (small caps included) and buys a few at a time every 2–3 months — here the pool is the S&P 500, and one of four sleeves is rebuilt every quarter.'],
+    src: 'Greenblatt (2005, 2010)' },
+  fscore: { t: ['피오트로스키 F-Score — 논문 규칙 그대로', 'Piotroski F-Score — the paper’s rules as written'],
+    rule: ['그 시점 S&P 500에서 장부가 ÷ 시가총액이 가장 높은(가장 싼) 20% 가운데 재무 신호 9개 중 8~9개를 채운 종목을 똑같은 비중으로 1년 들고 간다. ' +
+      '9개 = 순이익 > 0 · 영업현금흐름 > 0 · 총자산이익률 증가 · 영업현금흐름 > 순이익 · 장기부채 비율 감소 · 유동비율 증가 · 주식 수 안 늘어남 · 매출총이익률 증가 · 자산회전율 증가(앞 해 사업보고서와 비교). ' +
+      '9개를 다 셀 수 없는 회사(은행 · 보험 등)는 빠진다. 논문은 상장 주식 전체의 싼 20%(소형주가 대부분)였다.',
+      'Within the cheapest 20% of the S&P 500 by book-to-market at the time, stocks scoring 8–9 of 9 financial signals are held for a year at equal weights. ' +
+      'The 9 = net income > 0 · operating cash flow > 0 · rising return on assets · operating cash flow > net income · falling long-term debt ratio · rising current ratio · no increase in shares · rising gross margin · rising asset turnover (versus the prior annual report). ' +
+      'Companies for which all nine cannot be computed (banks, insurers, etc.) drop out. The paper used the cheapest 20% of all listed stocks (mostly small caps).'],
+    src: 'Piotroski (2000, Journal of Accounting Research)' },
+  ncav: { t: ['그레이엄 NCAV — 책 규칙 그대로', 'Graham’s net-net (NCAV) — the book’s rule as written'],
+    rule: ['시가총액이 순유동자산(유동자산 − 부채 총계)의 3분의 2보다 작은 종목을 똑같은 비중으로 1년 들고 간다. 해당 종목이 없으면 그 묶음은 S&P 500(SPY)을 산다. ' +
+      '그레이엄이 대공황 뒤에 쓴 기준이라 오늘날 대형주에서는 거의 나오지 않는다 — 이 화면은 그 사실 자체를 보여 준다.',
+      'Stocks whose market cap is below two-thirds of net current assets (current assets − total liabilities) are held for a year at equal weights; when none qualify, that sleeve buys the S&P 500 (SPY). ' +
+      'Graham wrote the rule after the Depression, and it almost never fires among today’s large caps — this screen shows exactly that.'],
+    src: 'Graham (1949, The Intelligent Investor); Oppenheimer (1986, Financial Analysts Journal)' },
+};
+function renderGuruBook(d, G) {
+  const I = GURU_BOOK_INFO[G.rule] || GURU_BOOK_INFO.magic;
+  const fin = v => v != null && isFinite(v);
+  const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
+  const pct = (v, k = 1) => (fin(v) ? sg(v * 100, k) + '%' : '—');
+  const pp = v => (fin(v) ? sg(v * 100, 1, true) + (IS_EN ? ' pp' : '%p') : '—');
+  const $ = id => document.getElementById(id);
+  const nm = n => _esc(_tr(n));
+  const main = G.main, mk = G.mkt, rsp = G.rsp, ew = G.ew, F = G.full || {}, D = G.mdd || {};
+  const names = [main, mk, rsp, ew];
+  const C = G.coverage || {};
+  const diff = (a, b) => (fin(a) && fin(b) ? a - b : null);
+  const y0 = (G.start || '').slice(0, 4);
+
+  $('guru-title').innerHTML = _esc(_L(I.t[0], I.t[1])) +
+    ` <span class="muted">(${_esc(_L('S&P 500 · 그 시점 편입 종목 · SEC 사업보고서 · 미 달러', 'S&P 500 · members at the time · SEC annual reports · USD'))})</span>`;
+  const zero = G.picks_zero ? _L(` 고른 종목이 하나도 없던 분기가 ${G.picks_zero}번 있었고, 그때는 S&P 500을 샀습니다.`,
+    ` In ${G.picks_zero} quarters nothing qualified, and the S&P 500 was bought instead.`) : '';
+  $('guru-intro').innerHTML = _L(
+    `<strong>${y0}년부터 연 ${pct(F[main])}</strong> — S&P 500(SPY) 연 ${pct(F[mk])}, 동일가중 S&P 500(RSP) 연 ${pct(F[rsp])}. ` +
+    `같은 종목 목록을 모두 똑같은 비중으로 산 기준선은 연 ${pct(F[ew])}입니다. 이 기준선과 실제 동일가중 ETF(RSP)의 차이 <strong>${pp(diff(F[ew], F[rsp]))}</strong>가 ` +
+    `이 화면 데이터에 남은 생존 편향의 눈금이고, 규칙이 보탠 몫은 기준선 대비 <strong>${pp(diff(F[main], F[ew]))}</strong>입니다. ` +
+    `최대 낙폭 ${pct(D[main], 0)}(S&P 500 ${pct(D[mk], 0)}), 분기마다 고른 종목 평균 ${G.picks_mean}개, 회전율 연 ${pct(G.turnover, 0)}.${zero} ` +
+    `그 시점 편입 종목 가운데 재무 · 주가가 있어 고를 수 있던 비중은 평균 ${pct(C.mean, 0)}(최저 ${pct(C.min, 0)})입니다.`,
+    `<strong>${pct(F[main])} a year from ${y0}</strong> — versus ${pct(F[mk])} for the S&P 500 (SPY) and ${pct(F[rsp])} for the equal-weight S&P 500 (RSP). ` +
+    `A baseline that buys every stock on the same list at equal weights earned ${pct(F[ew])}. The gap between that baseline and the real equal-weight ETF (RSP), <strong>${pp(diff(F[ew], F[rsp]))}</strong>, ` +
+    `gauges the survivorship bias left in this screen’s data; the rule itself added <strong>${pp(diff(F[main], F[ew]))}</strong> over the baseline. ` +
+    `Max drawdown ${pct(D[main], 0)} (S&P 500 ${pct(D[mk], 0)}), ${G.picks_mean} stocks picked per quarter on average, turnover ${pct(G.turnover, 0)} a year.${zero} ` +
+    `Of the index members at each date, those with both financial and price data — the ones that could be picked — averaged ${pct(C.mean, 0)} (lowest ${pct(C.min, 0)}).`);
+
+  // ① 해마다 수익률
+  const by = G.by_year || {};
+  $('guru-reg-h').innerHTML = _L('① 해마다 수익률', '① Year by year') +
+    ` <span class="muted">(${_esc(_L('규칙이 S&P 500을 이긴 해는 굵게 · 고른 종목 수 · 고를 수 있던 비중 = 그해 분기마다의 평균', 'years where the rule beat the S&P 500 in bold · stocks picked and pickable share = average over that year’s quarters'))})</span>`;
+  $('guru-reg').innerHTML = `<thead><tr><th class="name">${_L('연도', 'Year')}</th>` + names.map(n => `<th>${nm(n)}</th>`).join('') +
+    `<th>${_L('규칙 − S&P 500', 'Rule − S&P 500')}</th><th>${_L('고른 종목 수', 'Stocks picked')}</th><th>${_L('고를 수 있던 비중', 'Pickable share')}</th></tr></thead><tbody>` +
+    (G.years || []).map(x => { const r = x.ret, win = fin(r[main]) && fin(r[mk]) && r[main] > r[mk], b = by[x.year] || {};
+      return `<tr><td class="name">${x.year}${x.partial ? ` <span class="muted">(${_L('일부', 'partial')})</span>` : ''}</td>` +
+        names.map(n => `<td>${n === main && win ? `<strong>${pct(r[n])}</strong>` : pct(r[n])}</td>`).join('') +
+        `<td>${pp(diff(r[main], r[mk]))}</td><td>${fin(b.picks) ? (Number.isInteger(b.picks) ? b.picks : b.picks.toFixed(1)) : '—'}</td><td>${pct(b.cov, 0)}</td></tr>`; }).join('') + '</tbody>';
+
+  // ② 가장 최근에 고른 종목
+  const lt = G.latest || [];
+  const head = G.rule === 'ncav'
+    ? _L(`② 조건에 가장 가까웠던 5종목 (${G.latest_date})`, `② The five closest to qualifying (${G.latest_date})`)
+    : _L(`② 가장 최근에 고른 종목 (${G.latest_date} · ${lt.length}개)`, `② Latest picks (${G.latest_date} · ${lt.length} stocks)`);
+  const sub = G.rule === 'ncav'
+    ? _L('시가총액 ÷ 순유동자산 — 0.67 아래여야 조건 통과, 음수 · 무한대는 순유동자산이 0 이하', 'market cap ÷ net current assets — must be below 0.67; infinite means net current assets ≤ 0')
+    : _L('규칙이 그날 고른 종목을 옮긴 기록일 뿐 매수 추천이 아닙니다', 'a record of what the rule picked that day, not a recommendation');
+  $('guru-recipe-h').innerHTML = head + ` <span class="muted">(${_esc(sub)})</span>`;
+  const cols = { magic: [['roc', _L('자본수익률', 'Return on capital')], ['ey', _L('이익수익률', 'Earnings yield')]],
+    fscore: [['f', _L('F 점수', 'F-score')], ['bm', _L('장부가 ÷ 시총', 'Book-to-market')]],
+    ncav: [['ratio', _L('시총 ÷ 순유동자산', 'Market cap ÷ NCAV')]] }[G.rule] || [];
+  const cell = (k, v) => (!fin(v) ? '∞' : k === 'f' ? v : k === 'ratio' || k === 'bm' ? v.toFixed(2) : pct(v, 0));
+  $('guru-recipe').innerHTML = lt.length
+    ? `<thead><tr><th class="name">${_L('종목', 'Stock')}</th>` + cols.map(([, l]) => `<th>${_esc(l)}</th>`).join('') + `</tr></thead><tbody>` +
+      lt.map(x => `<tr><td class="name">${_esc(x.ticker)} <span class="muted">${_esc(x.name || '')}</span></td>` + cols.map(([k]) => `<td>${cell(k, x[k])}</td>`).join('') + '</tr>').join('') + '</tbody>'
+    : `<tbody><tr><td class="name">${_L('없음 — 이 날은 조건을 채운 종목이 없어 S&P 500을 샀습니다.', 'None — nothing qualified that day, so the S&P 500 was bought.')}</td></tr></tbody>`;
+
+  $('guru-note').innerHTML = _L(
+    `<strong>규칙</strong> — ${_esc(I.rule[0])} 1 · 4 · 7 · 10월 첫 거래일 종가에 네 묶음 가운데 하나를 새로 짜 묶음마다 1년씩 보유(시작 달 운을 줄임), 거래비용 ${pct(G.cost, 1)}(한쪽), 배당 재투자. ` +
+    '재무는 SEC에 낸 사업보고서(10-K)의 처음 공시된 값을 공시 다음 날부터 썼고, 시가총액 = 그날 종가 × 보고서 표지의 주식 수입니다. ' +
+    '<strong>한계</strong> — 무료 주가(Yahoo)에는 인수 · 파산으로 상장폐지된 회사가 없어, 그런 회사는 시가총액을 몰라 고를 수 없었습니다. 보유 중 주가가 끊기면(인수 등) 그 돈은 S&P 500에 넣었다고 봤습니다. ' +
+    `재무 항목 이름이 회사마다 달라 일부는 근사입니다. 출처: ${_esc(I.src)}; ${_esc(_tr(G.source || ''))}.`,
+    `<strong>Rule</strong> — ${_esc(I.rule[1])} At the close of the first trading day of January, April, July and October one of four sleeves is rebuilt, each held for a year (less luck from the starting month); trading cost ${pct(G.cost, 1)} each way; dividends reinvested. ` +
+    'Financials come from the annual reports (10-K) filed with the SEC — the first-reported values, used from the day after filing — and market cap = that day’s close × shares on the report cover. ' +
+    '<strong>Limits</strong> — free price data (Yahoo) lacks companies delisted after takeovers or bankruptcy, so those could not be picked (no market cap). If a holding’s price stops (e.g. a takeover), the money is treated as moved into the S&P 500. ' +
+    `Line items are tagged differently from company to company, so some are approximations. Sources: ${_esc(I.src)}; ${_esc(_tr(G.source || ''))}.`);
 }
 
 function renderLevdef(rows) {
@@ -2566,14 +2914,14 @@ function clearPresetActive() {
 // ---------------------------------------------------------------------------
 // 3축 네비 (카테고리 → 그룹 → 통화 토글)
 // ---------------------------------------------------------------------------
-const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2, guru_buffett: 2.9, guru_graham: 2.91, guru_greenblatt: 2.92, guru_oneil: 2.93,
+const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2, guru_buffett: 2.9, guru_graham: 2.91, guru_greenblatt: 2.92, guru_oneil: 2.93, guru_clone: 2.94, guru_book: 2.95,
   realestate: 11, paradise: 7, sentiment: 8, trend: 9, reliability: 10, lab_rotation: 12, lab_rebal: 13, lab_blend: 14, lab_dailyrisk: 15 };
 const CAT_LABEL_NAV = { reco: '추천 전략', guide: '초보자 가이드', dynamic: '동적 자산배분', static: '정적 자산배분', momentum: '추세·모멘텀', lev: '레버리지 ETF',
   ranking: '전체 전략 랭킹', dca: '적립식 시뮬레이터', laoer: '레버리지 + 낙폭 방어',
   crypto: '개별 코인', crypto_mix: '코인 포트폴리오', crypto_def: '코인 + 낙폭 방어', analytics: '정량분석', compare: '전략 비교', blend: '전략 블렌딩', realestate: '부동산',
   paradise: '낙원계산기', sentiment: '시장 심리', trend: '추세 경보', reliability: '데이터 정확도',
   lab_rotation: '전략 로테이션', lab_rebal: '리밸 주기 민감도', lab_blend: '고정 블렌드 최적화', lab_dailyrisk: '일별 vs 월별 위험',
-  guru_buffett: '버핏의 알파', guru_graham: '그레이엄 (싼 주식)', guru_greenblatt: '그린블라트 (싸고 좋은 주식)', guru_oneil: '오닐 (강한 주식)' };
+  guru_buffett: '버핏의 알파', guru_graham: '그레이엄 (싼 주식)', guru_greenblatt: '그린블라트 (싸고 좋은 주식)', guru_oneil: '오닐 (강한 주식)', guru_clone: '13F 따라 사기', guru_book: '책 규칙 그대로' };
 // 2026-12-04 분류 정리: 여러 자산 사이에 돈을 나누거나 옮기면 자산배분, 한 시장(지수 · 레버리지 ETF) 안에서 사고 빠지면
 // '주식 · 레버리지'(추세·모멘텀 / 레버리지 ETF / 레버리지 + 낙폭 방어 / 적립식). 화면 주소(#/id)는 그대로.
 // 영역: 자산배분 / 주식 · 레버리지 / 거장 / 코인(개별 · 포트폴리오 · 낙폭 방어) / 부동산 / 도구·지표 / 🧪 실험실.
@@ -2583,7 +2931,7 @@ const CAT_LABEL_NAV = { reco: '추천 전략', guide: '초보자 가이드', dyn
 const SUPER_OF = { reco: 'reco', guide: 'guide', ranking: 'rank', dynamic: 'alloc', static: 'alloc', analytics: 'alloc', compare: 'alloc', blend: 'alloc',
   momentum: 'strat', lev: 'strat', dca: 'strat', laoer: 'strat', crypto: 'coin', crypto_mix: 'coin', crypto_def: 'coin', realestate: 're',
   paradise: 'tools', sentiment: 'tools', trend: 'tools', reliability: 'tools',
-  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab', guru_buffett: 'guru', guru_graham: 'guru', guru_greenblatt: 'guru', guru_oneil: 'guru' };
+  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab', guru_buffett: 'guru', guru_graham: 'guru', guru_greenblatt: 'guru', guru_oneil: 'guru', guru_clone: 'guru', guru_book: 'guru' };
 const SUPER_ORDER = { reco: -2, guide: -1, rank: -0.5, alloc: 0, strat: 1, guru: 1.5, coin: 2, re: 3, tools: 4, lab: 5 };
 const SUPER_LABEL = { reco: '⭐ 추천', guide: '📖 가이드', rank: '🏆 랭킹', alloc: '자산배분', strat: '주식 · 레버리지', guru: '거장', coin: '코인', re: '부동산', tools: '도구·지표', lab: '🧪 실험실' };
 // 부동산 분류 칩 = 지역(전국·지수 먼저, 그다음 도시). 카테고리 re_index/re_<도시>를 네비 맵에 등록.
@@ -11358,7 +11706,7 @@ const SUPER_DESC = {
   re: '아파트 지수 · 실거래 기반 갭투자, 전세 vs 매매, 지역 · 단지 조회',
   tools: '낙원계산기, 시장 심리, 추세 경보, 데이터 정확도',
   lab: '방법론 실험 — 로테이션 · 리밸 주기 · 과최적화 점검',
-  guru: '논문 · 책으로 정량화된 거장 전략을 미국 · 일본에 — 버핏의 알파, 그레이엄(싼 주식), 그린블라트(싸고 좋은 주식), 오닐(강한 주식)',
+  guru: '논문 · 책으로 정량화된 거장 전략을 미국 · 일본에 — 버핏의 알파, 그레이엄(싼 주식), 그린블라트(싸고 좋은 주식), 오닐(강한 주식), 13F 보유 목록 따라 사기, 책 규칙 그대로(S&P 500)',
 };
 Object.assign(state, { home: false, snOpen: new Set(), snManual: new Set(), _snAutoCat: null, _tocSig: '' });
 

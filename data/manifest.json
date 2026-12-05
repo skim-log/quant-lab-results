@@ -1034,6 +1034,86 @@
     "file": "guru_oneil_japan_usd.json"
   },
   {
+    "id": "guru_clone_buffett_usd",
+    "category": "guru_clone",
+    "group": "버핏 (버크셔 해서웨이)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 버핏 (버크셔 해서웨이) (USD)",
+    "file": "guru_clone_buffett_usd.json"
+  },
+  {
+    "id": "guru_clone_klarman_usd",
+    "category": "guru_clone",
+    "group": "클라만 (바우포스트)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 클라만 (바우포스트) (USD)",
+    "file": "guru_clone_klarman_usd.json"
+  },
+  {
+    "id": "guru_clone_ackman_usd",
+    "category": "guru_clone",
+    "group": "애크먼 (퍼싱 스퀘어)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 애크먼 (퍼싱 스퀘어) (USD)",
+    "file": "guru_clone_ackman_usd.json"
+  },
+  {
+    "id": "guru_clone_burry_usd",
+    "category": "guru_clone",
+    "group": "버리 (사이언)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 버리 (사이언) (USD)",
+    "file": "guru_clone_burry_usd.json"
+  },
+  {
+    "id": "guru_clone_lilu_usd",
+    "category": "guru_clone",
+    "group": "리루 (히말라야 캐피털)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 리루 (히말라야 캐피털) (USD)",
+    "file": "guru_clone_lilu_usd.json"
+  },
+  {
+    "id": "guru_clone_tepper_usd",
+    "category": "guru_clone",
+    "group": "테퍼 (아팔루사)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 테퍼 (아팔루사) (USD)",
+    "file": "guru_clone_tepper_usd.json"
+  },
+  {
+    "id": "guru_clone_druckenmiller_usd",
+    "category": "guru_clone",
+    "group": "드러켄밀러 (듀케인 패밀리 오피스)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 드러켄밀러 (듀케인 패밀리 오피스) (USD)",
+    "file": "guru_clone_druckenmiller_usd.json"
+  },
+  {
+    "id": "guru_clone_pabrai_usd",
+    "category": "guru_clone",
+    "group": "파브라이 (달랄 스트리트)",
+    "currency": "usd",
+    "label": "13F 따라 사기 · 파브라이 (달랄 스트리트) (USD)",
+    "file": "guru_clone_pabrai_usd.json"
+  },
+  {
+    "id": "guru_book_magic_us_usd",
+    "category": "guru_book",
+    "group": "그린블라트 마법공식",
+    "currency": "usd",
+    "label": "책 규칙 그대로 (S&P 500) · 그린블라트 마법공식 (USD)",
+    "file": "guru_book_magic_us_usd.json"
+  },
+  {
+    "id": "guru_book_fscore_us_usd",
+    "category": "guru_book",
+    "group": "피오트로스키 F-Score",
+    "currency": "usd",
+    "label": "책 규칙 그대로 (S&P 500) · 피오트로스키 F-Score (USD)",
+    "file": "guru_book_fscore_us_usd.json"
+  },
+  {
     "id": "crypto_btc_krw",
     "category": "crypto",
     "group": "BTC · 비트코인",

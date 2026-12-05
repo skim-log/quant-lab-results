@@ -8,9 +8,9 @@
   <meta name="description" content="Every strategy Show Me the Quant backtests at a glance — static and dynamic asset allocation, trend and momentum, leveraged ETFs, drawdown defense (incl. Infinite Buying and VR), dollar-cost averaging and crypto. One line each, with a direct link." />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png" />
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png?v=20261205" />
+  <link rel="icon" type="image/png" sizes="48x48" href="../favicon-48.png?v=20261205" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=20261205" />
   <!-- 공유 미리보기(카톡 · 유튜브 설명 · SNS 링크 카드). og:url · og:image 는 절대 주소여야 해서 지금 주소로 적고,
        config.SITE_ORIGIN 을 채우면 빌드가 그 도메인으로 바꾼다(build_dashboard.og_origin) -->
   <meta property="og:type" content="website" />
@@ -29,7 +29,7 @@
 </head>
 <body>
   <header class="site-head"><div class="inner">
-    <a class="brand" href="../?lang=en"><img class="brand-avatar" src="../avatar.webp" width="30" height="30" alt="" aria-hidden="true" />Show Me the Quant<small>backtests</small></a>
+    <a class="brand" href="../?lang=en"><img class="brand-avatar" src="../avatar.webp?v=20261205" width="30" height="30" alt="" aria-hidden="true" />Show Me the Quant</a>
     <nav class="site-nav" aria-label="Site">
       <a href="../?lang=en">Dashboard</a>
       <a href="strategies.html" aria-current="page">Strategies</a>
@@ -195,7 +195,7 @@
     <h2 id="guru">Gurus</h2>
     <p>Famous investors’ methods, applied the same way to the US and Japan as papers and books quantify them. Buffett’s Alpha is a theoretical figure built from factor
       (long-short) portfolios; Graham, Greenblatt and O’Neil are approximated with academic stock groupings (long only, delisted stocks included). Both are before trading costs
-      and differ from the books’ exact rules, so they are left out of the ranking. Every screen has a decade-by-decade table and a before/after-publication comparison.</p>
+      and differ from the books’ exact rules, so they are left out of the ranking. Every screen has a decade-by-decade table and a before/after-publication comparison. The 13F clones buy the gurus’ actual reported holdings on the day they became public.</p>
     <ul>
       <li>Buffett’s Alpha — <a href="../?lang=en#/guru_buffett_us_usd">US (1980~)</a> · <a href="../?lang=en#/guru_buffett_post2013_usd">post-publication test (2013~)</a> ·
         <a href="../?lang=en#/guru_buffett_japan_usd">Japan (1993~)</a>: how much alpha is left once Berkshire Hathaway’s record is split into market, value, low-beta and quality
@@ -206,6 +206,13 @@
         the magic formula’s “good companies at cheap prices”, approximated with large caps’ book-to-market × operating profitability.</li>
       <li>O’Neil (strong stocks) — <a href="../?lang=en#/guru_oneil_us_usd">US (1927~)</a> · <a href="../?lang=en#/guru_oneil_japan_usd">Japan (1990~)</a>:
         the strongest 30% of large caps over the past year (momentum). It worked in the US; Japan is known as the exception.</li>
+      <li>13F clones — <a href="../?lang=en#/guru_clone_buffett_usd">Buffett</a> · <a href="../?lang=en#/guru_clone_klarman_usd">Klarman</a> · <a href="../?lang=en#/guru_clone_ackman_usd">Ackman</a> · <a href="../?lang=en#/guru_clone_burry_usd">Burry</a> · <a href="../?lang=en#/guru_clone_lilu_usd">Li Lu</a> · <a href="../?lang=en#/guru_clone_tepper_usd">Tepper</a> · <a href="../?lang=en#/guru_clone_druckenmiller_usd">Druckenmiller</a> · <a href="../?lang=en#/guru_clone_pabrai_usd">Pabrai</a>:
+        what if you bought each guru’s quarterly holdings report (13F) the day after it reached the SEC and held it until the next one? Buffett and Li Lu roughly matched the market,
+        Druckenmiller and Burry beat it by a wide margin, and Pabrai and Klarman trailed it badly. The cost of waiting 45 days for the report is shown too.</li>
+      <li>Book rules as written (S&amp;P 500) — <a href="../?lang=en#/guru_book_magic_us_usd">Greenblatt’s magic formula</a> · <a href="../?lang=en#/guru_book_fscore_us_usd">Piotroski F-Score</a>:
+        the books’ and paper’s exact rules applied to the S&amp;P 500 members of each date (later leavers included) using SEC annual-report financials (2017~, after trading costs).
+        The magic formula roughly matched the S&amp;P 500 and beat an equal-weight baseline by about 2 pp a year; the F-Score, built for small caps, lagged badly among large caps.
+        Graham’s NCAV (stocks cheaper than net current assets) never found a single S&amp;P 500 stock.</li>
     </ul>
 
     <h2 id="coin">Crypto</h2>

@@ -8,9 +8,9 @@
   <meta name="description" content="쇼미더퀀트에서 검증하는 투자 전략 한눈에 보기 — 정적 · 동적 자산배분, 추세 · 모멘텀, 레버리지 ETF, 낙폭 방어(무한매수법 · VR 포함), 적립식, 코인, 국내 부동산. 전략마다 한 줄 설명과 바로 가기." />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#0f1419" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
-  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=20261205" />
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png?v=20261205" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261205" />
   <!-- 공유 미리보기(카톡 · 유튜브 설명 · SNS 링크 카드). og:url · og:image 는 절대 주소여야 해서 지금 주소로 적고,
        config.SITE_ORIGIN 을 채우면 빌드가 그 도메인으로 바꾼다(build_dashboard.og_origin) -->
   <meta property="og:type" content="website" />
@@ -29,7 +29,7 @@
 </head>
 <body>
   <header class="site-head"><div class="inner">
-    <a class="brand" href="./?lang=ko"><img class="brand-avatar" src="avatar.webp" width="30" height="30" alt="" aria-hidden="true" />쇼미더퀀트<small>백테스트</small></a>
+    <a class="brand" href="./?lang=ko"><img class="brand-avatar" src="avatar.webp?v=20261205" width="30" height="30" alt="" aria-hidden="true" />쇼미더퀀트<small lang="en">SHOW ME THE QUANT</small></a>
     <nav class="site-nav" aria-label="사이트">
       <a href="./?lang=ko">대시보드</a>
       <a href="strategies.html" aria-current="page">전략 안내</a>
@@ -196,7 +196,7 @@
     <h2 id="guru">거장</h2>
     <p>유명 투자자의 방법을 논문 · 책이 정량화한 규칙으로 미국 · 일본에 똑같이 적용해 봅니다. 버핏의 알파는 팩터(롱숏) 포트폴리오로 만든 이론값이고,
       그레이엄 · 그린블라트 · 오닐은 학계가 기준대로 고른 주식 묶음(사기만 함, 상장폐지 종목 포함)으로 근사한 것입니다. 둘 다 거래비용 전이고 책의 규칙과
-      똑같지 않아 랭킹에는 넣지 않습니다. 화면마다 '시대별 성적표'와 '발표 전 · 뒤' 비교가 있습니다.</p>
+      똑같지 않아 랭킹에는 넣지 않습니다. 화면마다 '시대별 성적표'와 '발표 전 · 뒤' 비교가 있습니다. 13F 따라 사기는 거장의 실제 보유 목록을 공개된 날 산 결과입니다.</p>
     <ul>
       <li>버핏의 알파 — <a href="./?lang=ko#/guru_buffett_us_usd">미국 (1980~)</a> · <a href="./?lang=ko#/guru_buffett_post2013_usd">발표 뒤 검증 (2013~)</a> ·
         <a href="./?lang=ko#/guru_buffett_japan_usd">일본 (1993~)</a>: 버크셔 해서웨이의 성과를 시장 · 가치 · 저베타 · 우량 팩터로 나누면 알파가 얼마나 남을까
@@ -207,6 +207,12 @@
         마법공식의 '좋은 회사를 싸게'를 대형주의 장부가 대비 가격 × 영업수익성으로 근사.</li>
       <li>오닐 (강한 주식) — <a href="./?lang=ko#/guru_oneil_us_usd">미국 (1927~)</a> · <a href="./?lang=ko#/guru_oneil_japan_usd">일본 (1990~)</a>:
         지난 1년 가장 강한 대형주 30%(모멘텀). 미국에선 통했지만 일본은 예외로 꼽히는 시장입니다.</li>
+      <li>13F 따라 사기 — <a href="./?lang=ko#/guru_clone_buffett_usd">버핏</a> · <a href="./?lang=ko#/guru_clone_klarman_usd">클라만</a> · <a href="./?lang=ko#/guru_clone_ackman_usd">애크먼</a> · <a href="./?lang=ko#/guru_clone_burry_usd">버리</a> · <a href="./?lang=ko#/guru_clone_lilu_usd">리루</a> · <a href="./?lang=ko#/guru_clone_tepper_usd">테퍼</a> · <a href="./?lang=ko#/guru_clone_druckenmiller_usd">드러켄밀러</a> · <a href="./?lang=ko#/guru_clone_pabrai_usd">파브라이</a>:
+        거장이 SEC에 낸 분기 보유 목록(13F)을 공개 다음 날 그대로 사서 다음 보고서까지 들고 가면? 버핏 · 리루는 시장과 비슷했고, 드러켄밀러 · 버리는 시장을 크게 앞섰고,
+        파브라이 · 클라만은 크게 뒤졌습니다. 보고서를 45일 기다린 비용도 함께 봅니다.</li>
+      <li>책 규칙 그대로 (S&amp;P 500) — <a href="./?lang=ko#/guru_book_magic_us_usd">그린블라트 마법공식</a> · <a href="./?lang=ko#/guru_book_fscore_us_usd">피오트로스키 F-Score</a>:
+        책 · 논문의 규칙을 그 시점 S&amp;P 500 종목(나중에 빠진 종목 포함)에 SEC 사업보고서 재무로 그대로 적용(2017~, 거래비용 포함). 마법공식은 S&amp;P 500과 비슷했고
+        동일가중 기준선보다 연 2%p쯤 앞섰으며, 소형주용인 F-Score는 대형주에선 크게 뒤졌습니다. 그레이엄 NCAV(순유동자산보다 싼 주식)는 S&amp;P 500에서 한 종목도 걸리지 않았습니다.</li>
     </ul>
 
     <h2 id="coin">코인</h2>

@@ -516,6 +516,12 @@ table#metrics-table, #bandab-table, .diag-table {
 #bandab-table td.pos, .diag-table td.pos { color: var(--pos); font-weight: 600; }
 #bandab-table td.neg, .diag-table td.neg { color: var(--neg); font-weight: 600; }
 .diag-table td.muted { color: var(--muted); white-space: normal; text-align: left; }
+/* 거장 '무엇을 보나' 표(2026-12-05) — 글이 긴 칸은 왼쪽 정렬 · 줄바꿈 */
+.diag-table th.lens-txt, .diag-table td.lens-txt { text-align: left; white-space: normal; min-width: 15rem; vertical-align: top; }
+#guru-lens td.name { white-space: normal; min-width: 8.5rem; font-weight: 600; vertical-align: top; }
+@media (max-width: 640px) {   /* 카드형 표에서도 긴 설명은 왼쪽 정렬 */
+  #guru-lens td.lens-txt { text-align: left; min-width: 0; }
+}
 
 .grade { padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
 .grade.high { background: var(--pos-soft); color: var(--pos-fg); }
@@ -1031,7 +1037,8 @@ header.topbar {
 .topbar-inner { display: flex; align-items: center; gap: 0.75rem; height: var(--topbar-h); padding: 0 1rem; }
 .brand { flex: none; display: inline-flex; align-items: baseline; gap: 0.45rem; color: var(--fg); text-decoration: none;
   font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; white-space: nowrap; }
-.brand-sub { font-weight: 600; font-size: 0.8rem; color: var(--muted); letter-spacing: 0; }
+.brand-sub { font-weight: 700; font-size: 0.68rem; color: var(--muted); letter-spacing: 0.08em; }
+html[lang="en"] .brand-sub { display: none; }   /* 영어판은 이름이 곧 Show Me the Quant — 같은 말 두 번 안 씀 */
 .brand:hover { color: var(--accent); }
 /* 사이트 이름 옆 채널 캐릭터 머리(2026-12-04) */
 .brand-avatar { align-self: center; width: 30px; height: 30px; border-radius: 50%; flex: none; margin-right: -0.1rem;
