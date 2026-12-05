@@ -115,6 +115,7 @@
     '사후 최적(Sharpe) BTC 60·ETH 10·XRP 30': 'Hindsight optimum (Sharpe) BTC 60 · ETH 10 · XRP 30',
     // 이름 바꿈 짝(2026-12-04 — apply_renames.py)
     '레버리지 + 낙폭 방어': 'Leverage + drawdown defense', '코인 + 낙폭 방어': 'Crypto + drawdown defense', '무한매수법·VR 상세': 'Laoer strategies in detail', '낙폭 방어': 'Drawdown defense', '미국 ETF QQQ+금 5:5': 'US ETF QQQ + gold 5:5', '미국 ETF SCHD+QQQ 5:5': 'US ETF SCHD + QQQ 5:5', '미국 ETF SCHD+QQQ 7:3': 'US ETF SCHD + QQQ 7:3', '미국 ETF SCHD+금 5:5': 'US ETF SCHD + gold 5:5', '미국 ETF SCHD·QQQ·금 4:4:2': 'US ETF SCHD · QQQ · gold 4:4:2', '미국 ETF SCHD·SPY·QQQ 3분할': 'US ETF SCHD · SPY · QQQ thirds', '미국 ETF SPY+금 5:5': 'US ETF SPY + gold 5:5', '낙폭 방어 적립': 'Drawdown-defense DCA', '낙폭 방어 적립 (200일선·관리 변동성': 'Drawdown-defense DCA (200-day MA · managed volatility', '추세·모멘텀': 'Trend & momentum', '레버리지 ETF': 'Leveraged ETFs', '한국 대형주 모멘텀': 'Korean large-cap momentum', 'TQQQ 기본 비교': 'TQQQ basics',
+    '미국 시장': 'US market', '일본 시장': 'Japan market', '레버리지만': 'leverage only',   // 거장 · 버핏의 알파('미국 시장 1.7배 (레버리지만)')
   };
 
   // ---- 화면 글자 통째(1단계: 메뉴 · 제목 · 버튼 · 표 머리글 · 짧은 안내) ------------------------------
@@ -1302,6 +1303,22 @@
     "💡 낙폭 방어 전략 설명 (Gayed 200일선 · 변동성 타기팅 · 절대 모멘텀)": "💡 About the drawdown-defense strategies (Gayed 200-day MA · volatility targeting · absolute momentum)",
     "레버리지 + 낙폭 방어 — 레버리지 ETF(TQQQ·QLD·S&P 3배 UPRO·2배 SSO·SOXL)로 수익을 키우되 큰 낙폭을 막는 방법들을 같은 조건(시드·비용·현금 이자·체결·원화·세후)으로 비교: 라오어 무한매수법·VR, 200·60일선 추세 필터, 터틀(돈치안 돌파), 관리 변동성 15·20%, 절대 모멘텀, 결합, 정기 리밸런싱(TQQQ+현금·9-Sig·TQQQ+TMF). ‘무한매수법·VR 상세’ 화면에서 무한매수법·VR 전 버전과 사이클 진단(TQQQ·SOXL).": "Leverage + drawdown defense — ways to grow returns with leveraged ETFs (TQQQ · QLD · S&P 3× UPRO · 2× SSO · SOXL) while blocking big drawdowns, compared under the same conditions (seed · costs · cash interest · fills · KRW · after tax): Laoer Infinite Buying · VR, 200 · 60-day trend filters, Turtle (Donchian breakout), managed volatility 15 · 20%, absolute momentum, combined, periodic rebalancing (TQQQ + cash · 9-Sig · TQQQ + TMF). The “Laoer details” screen has every Infinite Buying · VR version and cycle diagnostics (TQQQ · SOXL).",
     "코인 + 낙폭 방어: 주식 '레버리지 + 낙폭 방어'의 전략(200·60일선 추세 필터·±3% 밴드·터틀·12개월 모멘텀·관리 변동성·200일선+관리 변동성·50%+현금·9-Sig·라오어 무한매수법·VR)을 BTC·ETH·XRP 현물에 같은 조건(시드·편도 0.1%·세금·현금 이자 없음)으로. 위험-수익 점그래프·규칙·평균 노출·비트코인 하락장 4번 성적표.": "Crypto + drawdown defense: the strategies from stocks' “Leverage + drawdown defense” (200 · 60-day trend filters · ±3% band · Turtle · 12-month momentum · managed volatility · 200-day line + managed volatility · 50% + cash · 9-Sig · Laoer Infinite Buying · VR) applied to spot BTC · ETH · XRP under the same conditions (seed · 0.1% each way · no tax or cash interest). Risk-return dot chart · rules · average exposure · a report card for 4 Bitcoin bear markets.",
+    // 거장(2026-12-05) — 버핏의 알파. 설명 3개는 scripts/guru/buffett_alpha.py SITE_SETS 와 글자까지 같아야 한다
+    "거장": "Gurus",
+    "버핏의 알파": "Buffett's Alpha",
+    "미국 (1980~)": "US (1980~)",
+    "발표 뒤 검증 (2013~)": "Post-publication test (2013~)",
+    "일본 (1993~)": "Japan (1993~)",
+    "버크셔 해서웨이 (BRK-A)": "Berkshire Hathaway (BRK-A)",
+    "시스템 버핏 (표본 안, 이론)": "Systematic Buffett (in-sample, theoretical)",
+    "시스템 버핏 (2012년까지 정보만)": "Systematic Buffett (data through 2012 only)",
+    "시스템 버핏 (미국 레시피)": "Systematic Buffett (US recipe)",
+    "일본 시장 (달러)": "Japan market (USD)",
+    "버핏의 알파(Frazzini · Kabiller · Pedersen, 2018) 재현 — 버크셔 해서웨이 월수익을 AQR 6팩터(시장 · 소형 · 가치 · 모멘텀 · 저베타 · 우량)로 설명하면 남는 알파가 크게 줄어든다. '시스템 버핏'은 버크셔의 팩터 노출만 따라 하고 변동성을 버크셔에 맞춘 이론 포트폴리오다(전체 기간 노출 — 미래 정보 포함). 같은 시장 노출을 레버리지로만 낸 곡선과 비교. 롱숏 · 비용 제외 이론값, 미 달러 기준.": "Replicating Buffett's Alpha (Frazzini · Kabiller · Pedersen, 2018) — explain Berkshire Hathaway's monthly returns with AQR's six factors (market · size · value · momentum · low beta · quality) and most of the alpha disappears. “Systematic Buffett” is a theoretical portfolio that copies only Berkshire's factor exposures, scaled to Berkshire's volatility (full-period exposures — includes future information). Compared with a curve that gets the same market exposure through leverage alone. Long-short, cost-free theoretical figures, in USD.",
+    "논문이 나온 뒤에도 통했나 — 2012년까지의 데이터로만 추정한 버핏 레시피(팩터 노출 · 배수)를 고정해 2013년부터 적용했다. 버크셔 자신과 같은 시장 노출의 레버리지 곡선과 비교. 롱숏 · 비용 제외 이론값, 미 달러 기준.": "Did it still work after the paper? — the Buffett recipe (factor loadings · scale) estimated only from data up to 2012 is frozen and applied from 2013. Compared with Berkshire itself and with a leverage curve that has the same market exposure. Long-short, cost-free theoretical figures, in USD.",
+    "미국에서 추정한 버핏 레시피(2012년까지의 팩터 노출 · 배수)를 일본 팩터에 그대로 적용했다. 오른 게 적은 일본 시장에서 레버리지만 쓴 곡선과 비교하면 종목 고르는 방식(가치 · 우량 · 저베타)의 몫이 보인다. 롱숏 · 비용 제외 이론값, 미 달러 기준.": "The Buffett recipe estimated in the US (factor loadings · scale up to 2012) is applied unchanged to Japanese factors. Set against a curve that only adds leverage to a Japanese market that barely rose, the share of the stock-picking method (value · quality · low beta) stands out. Long-short, cost-free theoretical figures, in USD.",
+    "버핏의 알파 — 버크셔 해서웨이의 성과를 팩터(시장 · 가치 · 저베타 · 우량 등)로 분해한 논문(Frazzini · Kabiller · Pedersen, 2018)을 재현하고, 같은 레시피를 발표 뒤 미국과 일본에 적용했다. 롱숏 · 비용 제외 이론값.": "Buffett's Alpha — replicates the paper (Frazzini · Kabiller · Pedersen, 2018) that breaks Berkshire Hathaway's record down into factors (market · value · low beta · quality, etc.), then applies the same recipe to the US after publication and to Japan. Long-short, cost-free theoretical figures.",
+    "논문으로 정량화된 거장 전략 검증 — 버핏의 알파(미국 · 발표 뒤 · 일본)": "Testing guru strategies quantified in papers — Buffett's Alpha (US · after publication · Japan)",
   };
 
   // ---- 그림 축 · 호버에서만 쓰는 짧은 구절 ------------------------------------------------------------

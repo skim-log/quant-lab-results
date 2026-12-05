@@ -195,6 +195,7 @@ const CAT_BLURB = {
   crypto_def: '코인 + 낙폭 방어: 주식 \'레버리지 + 낙폭 방어\'의 전략(200·60일선 추세 필터·±3% 밴드·터틀·12개월 모멘텀·관리 변동성·200일선+관리 변동성·50%+현금·9-Sig·라오어 무한매수법·VR)을 BTC·ETH·XRP 현물에 같은 조건(시드·편도 0.1%·세금·현금 이자 없음)으로. 위험-수익 점그래프·규칙·평균 노출·비트코인 하락장 4번 성적표.',
   crypto_mix: '코인 포트폴리오: BTC·ETH·XRP 를 5:3:2 등 비율로 나눠 사고 월·분기마다 되돌리면? 10% 단위 66개 비율을 모두 돌려 위험-수익 점그래프·비율 지도·기간별 최적 비율로 보여 주고, 개별 코인 매수후보유와 같은 구간에서 비교.',
   analytics: '8자산 월수익 기반 정량분석 — 상관·효율적 프론티어·리스크패리티·위험수익(무위험 2%).',
+  guru_buffett: '버핏의 알파 — 버크셔 해서웨이의 성과를 팩터(시장 · 가치 · 저베타 · 우량 등)로 분해한 논문(Frazzini · Kabiller · Pedersen, 2018)을 재현하고, 같은 레시피를 발표 뒤 미국과 일본에 적용했다. 롱숏 · 비용 제외 이론값.',
   compare: '여러 전략을 한 곡선에 오버레이 비교(통화 토글 + 지표 열 클릭 정렬 리더보드).',
   re_index: '국내 아파트 지수(한국부동산원·KB) 기반 — 매수후보유·전세vs매매·갭투자(정적·갭×추세·매크로 레짐 게이트)·지역 모멘텀. 월간·비유동 자료라 지수 평활로 변동성·Sharpe 해석에 주의.',
 };
@@ -383,6 +384,7 @@ function render() {
   renderLaoerLessons();       //   라오어 탭 교훈(정적 문장 + 지금 탭 전체 기간 숫자)
   renderLevdef(rows);         //   레버리지 + 낙폭 방어 · 전략 비교(위험-수익·규칙·노출·위기별 성적표)
   renderCoinmix();            //   코인 포트폴리오 · 비율 탐색(66개 비율 × 리밸런싱)
+  renderGuru();               //   거장 > 버핏의 알파: 회귀(알파가 남는가) · 레시피 · 기여도
 
   const note = isFullPeriod(s, e)
     ? _L(`전체 기간 (${state.globalStart} ~ ${state.globalEnd})`, `Full period (${state.globalStart} ~ ${state.globalEnd})`)
@@ -1093,6 +1095,111 @@ function _levdefFrontierNote(pts, fr, X, Y, lbl, L) {
     `흐린 점은 <strong>선 위 전략 하나, 또는 둘을 섞은 조합이 같은 낙폭에서 더 버는</strong> 전략입니다(수익 차이 0.5%p 미만은 같다고 보고 덜 빠지는 쪽만 남김).` +
     (ex.length ? ' 예: ' + ex.join('; ') + '.' : '') +
     ' <span class="muted">섞는다 = 두 전략에 돈을 나눠 매일 같은 비율로 맞추기 — 선은 그렇게 했을 때의 최소치입니다. 선 위에서 무엇을 고를지는 견딜 수 있는 낙폭에 달렸습니다(왼쪽 = 방어, 오른쪽 = 수익).</span>';
+}
+
+// ---------------------------------------------------------------------------
+// 거장 > 버핏의 알파 전용 패널(extras.guru — scripts/guru/buffett_alpha.py, 2026-12-05)
+//   ① 회귀: 버크셔 초과수익을 CAPM · 4팩터 · 6팩터로 설명하면 알파가 남는가(전체 · 발표 전 · 발표 뒤)
+//   ② 레시피: 2012년까지 추정한 6팩터 노출 · 변동성 맞춤 배수 · 시장 노출(배)
+//   ③ 기여도: 연 산술평균 수익 = 무위험 + Σ 배수 × 노출 × 팩터 평균(미국 · 일본, 전체 · 2013~)
+// 글자는 모두 여기서 _L(한, 영)으로 만든다(사전 불필요). 숫자는 데이터셋에서 — 매달 갱신돼도 문장이 맞는다.
+// ---------------------------------------------------------------------------
+const GURU_FACTORS = [['MKT', '시장', 'Market'], ['SMB', '소형', 'Size'], ['HML', '가치', 'Value'], ['UMD', '모멘텀', 'Momentum'],
+  ['BAB', '저베타', 'Low beta (BAB)'], ['QMJ', '우량', 'Quality (QMJ)']];
+function renderGuru() {
+  const sec = document.getElementById('guru-section'); if (!sec) return;
+  const d = state.data, G = d && d.guru;
+  if (!G || G.kind !== 'buffett_alpha') { sec.classList.add('hidden'); return; }
+  sec.classList.remove('hidden');
+  const fin = v => v != null && isFinite(v);
+  // 반올림하면 0 인 음수는 부호를 떼고(−0.0% 방지) 음수 기호는 '−'(U+2212)
+  const sg = (v, k, plus) => { const a = Math.abs(v).toFixed(k); return (+a === 0 ? (plus ? '±' : '') : v < 0 ? '−' : plus ? '+' : '') + a; };
+  const pct = (v, k = 1) => (fin(v) ? sg(v * 100, k) + '%' : '—');
+  const pp = v => (fin(v) ? sg(v * 100, 1, true) + (IS_EN ? ' pp' : '%p') : '—');
+  const num = (v, k = 2) => (fin(v) ? sg(v, k) : '—');
+  const L = fin(G.lev) ? G.lev.toFixed(1) : '1.7';
+  const R = G.recipe || {}, B = R.beta || {}, C = G.contrib || {};
+  const reg = (p, m) => (G.regression || []).find(r => r.period === p && r.model === m) || {};
+  const raw = d.metrics_raw || {};
+  const find = re => Object.keys(raw).find(n => re.test(n));
+  const cagr = n => (n && raw[n] ? raw[n].CAGR : null), mdd = n => (n && raw[n] ? raw[n].mdd : null);
+  const nSys = find(/^시스템 버핏/), nLev = find(/배 \(레버리지만\)$/), nBrk = find(/^버크셔/);
+  const nMkt = find(/^(미국|일본) 시장( \(달러\))?$/);
+  const set = G.set;
+  const $ = id => document.getElementById(id);
+
+  $('guru-title').innerHTML = _L('버핏의 알파 — 논문 재현', "Buffett's Alpha — replicating the paper") +
+    ` <span class="muted">(${_esc(_L('Frazzini · Kabiller · Pedersen, 2018 · AQR 팩터 · 미 달러', 'Frazzini · Kabiller · Pedersen, 2018 · AQR factors · USD'))})</span>`;
+
+  // 읽는 법(이 화면의 결론 한 문단) — 숫자는 데이터에서
+  const f6 = reg('full', 'ff6'), c1 = reg('full', 'capm'), p6 = reg('post', 'ff6'), cu = C.us_post || {}, cj = C.jp_full || {};
+  let intro;
+  if (set === 'buffett_post2013') {
+    intro = _L(
+      `논문이 나온 뒤(2013~) 버크셔 자신의 알파는 어느 모형으로도 0에 가깝습니다(6팩터 ${pct(p6.alpha)}, t ${num(p6.t, 1)}). ` +
+      `그런데 <strong>2012년까지의 정보만으로 만든 레시피</strong>는 같은 기간 연 ${pct(cagr(nSys))}로, 시장 ${L}배 레버리지(연 ${pct(cagr(nLev))})를 앞섰습니다. ` +
+      `차이는 주로 저베타(${pp(cu.BAB)}) · 우량(${pp(cu.QMJ)}) 기여입니다. 거장의 <strong>방식</strong>은 살아 있고 버크셔라는 <strong>그릇</strong>이 커졌다고 읽을 수 있습니다.`,
+      `After the paper came out (2013~), Berkshire’s own alpha is close to zero under every model (6-factor ${pct(p6.alpha)}, t ${num(p6.t, 1)}). ` +
+      `Yet the <strong>recipe built only from information up to 2012</strong> earned ${pct(cagr(nSys))} a year over the same stretch, ahead of ${L}× market leverage (${pct(cagr(nLev))} a year). ` +
+      `The gap comes mainly from low beta (${pp(cu.BAB)}) and quality (${pp(cu.QMJ)}). The <strong>method</strong> still works; Berkshire, the <strong>vehicle</strong>, simply grew too big.`);
+  } else if (set === 'buffett_japan') {
+    intro = _L(
+      `일본 시장은 이 기간 달러 기준 연 ${pct(cagr(nMkt))}에 그쳐, 시장 ${L}배 레버리지만 쓰면 오히려 연 ${pct(cagr(nLev))}로 낮아졌습니다(최대 낙폭 ${pct(mdd(nLev))}). ` +
+      `오른 게 적은 시장에서 변동성만 키운 결과입니다. 같은 레버리지에 미국 레시피의 <strong>종목 고르는 방식</strong>을 더하면 연 ${pct(cagr(nSys))} — ` +
+      `가치 ${pp(cj.HML)} · 우량 ${pp(cj.QMJ)} · 저베타 ${pp(cj.BAB)} 기여가 일을 했습니다.`,
+      `The Japanese market returned only ${pct(cagr(nMkt))} a year in USD over this period, so ${L}× market leverage alone actually lowered it to ${pct(cagr(nLev))} a year (max drawdown ${pct(mdd(nLev))}) — ` +
+      `more volatility in a market that barely rose. Adding the US recipe’s <strong>way of picking stocks</strong> to the same leverage gives ${pct(cagr(nSys))} a year — ` +
+      `value ${pp(cj.HML)}, quality ${pp(cj.QMJ)} and low beta ${pp(cj.BAB)} did the work.`);
+  } else {
+    intro = _L(
+      `버크셔의 초과수익을 시장 하나로 설명하면(CAPM) 연 ${pct(c1.alpha)}의 알파가 남지만, 저베타 · 우량을 더한 6팩터로 설명하면 <strong>${pct(f6.alpha)}(t ${num(f6.t, 1)})</strong>로 줄어듭니다. ` +
+      `t가 2보다 작으면 우연과 구별되지 않습니다. 버핏 성과의 대부분은 <strong>덜 흔들리는 우량주를 싸게 사서 약 ${num(R.mkt_exposure, 1)}배 레버리지로 들고 간 것</strong>으로 설명된다는 것이 논문의 결론입니다. ` +
+      `'시스템 버핏'(연 ${pct(cagr(nSys))})은 그 노출만 따라 한 이론 포트폴리오로, 전체 기간 노출을 써서 미래 정보가 들어 있습니다 — 판단은 '발표 뒤 검증' 화면으로 하세요.`,
+      `Explaining Berkshire’s excess return with the market alone (CAPM) leaves ${pct(c1.alpha)} a year of alpha, but a 6-factor model that adds low beta and quality shrinks it to <strong>${pct(f6.alpha)} (t ${num(f6.t, 1)})</strong>. ` +
+      `With t below 2 it cannot be told apart from luck. The paper’s conclusion: most of Buffett’s record is explained by <strong>buying cheap, safe, high-quality stocks and holding them with about ${num(R.mkt_exposure, 1)}× leverage</strong>. ` +
+      `“Systematic Buffett” (${pct(cagr(nSys))} a year) copies only those exposures; it uses full-period exposures, so it contains future information — judge it on the “out-of-sample” screen.`);
+  }
+  $('guru-intro').innerHTML = intro;
+
+  // ① 회귀
+  const PER = [['full', '전체', 'Full period'], ['pre', '발표 전 (~2012)', 'Before publication (~2012)'], ['post', '발표 뒤 (2013~)', 'After publication (2013~)']];
+  const MOD = [['capm', 'CAPM'], ['ff4', _L('4팩터', '4-factor')], ['ff6', _L('6팩터 (+저베타 · 우량)', '6-factor (+low beta · quality)')]];
+  $('guru-reg-h').innerHTML = _L('① 알파가 남을까 — 버크셔 초과수익을 팩터로 설명', '① Is there alpha left? — explaining Berkshire’s excess return with factors') +
+    ` <span class="muted">(${_esc(_L('연 알파 · 괄호 안 t값 · |t| ≥ 2 굵게', 'annual alpha · t-stat in brackets · bold if |t| ≥ 2'))})</span>`;
+  const aCell = r => (fin(r.alpha) ? `<span${Math.abs(r.t) >= 2 ? ' style="font-weight:700"' : ''}>${pct(r.alpha)}</span> <span class="muted">(t ${num(r.t, 1)})</span>` : '—');
+  $('guru-reg').innerHTML = `<thead><tr><th class="name">${_L('기간', 'Period')}</th><th>${_L('개월', 'Months')}</th>` +
+    MOD.map(([, lab]) => `<th>${_esc(lab)}</th>`).join('') +
+    `<th>${_L('6팩터 저베타 · 우량 노출', '6-factor low-beta · quality loading')}</th></tr></thead><tbody>` +
+    PER.map(([k, ko, en]) => { const r6 = reg(k, 'ff6');
+      const hl = (set === 'buffett_post2013' && k === 'post') || (set === 'buffett_us' && k === 'full');
+      return `<tr${hl ? ' class="active-row"' : ''}><td class="name">${hl ? `<strong>${_L(ko, en)}</strong>` : _L(ko, en)}</td><td>${reg(k, 'capm').months || '—'}</td>` +
+        MOD.map(([m]) => `<td>${aCell(reg(k, m))}</td>`).join('') + `<td>${num(r6.bab)} · ${num(r6.qmj)}</td></tr>`; }).join('') + '</tbody>';
+
+  // ② 레시피
+  $('guru-recipe-h').innerHTML = _L('② 버핏 레시피 — 2012년까지 추정한 팩터 노출', '② The Buffett recipe — factor loadings estimated through 2012') +
+    ` <span class="muted">(${_esc(_L('표본 밖 · 일본 화면이 이 숫자를 고정해 쓴다', 'the out-of-sample and Japan screens use these fixed numbers'))})</span>`;
+  $('guru-recipe').innerHTML = `<thead><tr>` + GURU_FACTORS.map(([, ko, en]) => `<th>${_esc(_L(ko, en))}</th>`).join('') +
+    `<th>${_L('변동성 맞춤 배수', 'Volatility scale')}</th><th>${_L('시장 노출', 'Market exposure')}</th></tr></thead><tbody><tr>` +
+    GURU_FACTORS.map(([k]) => `<td>${num(B[k])}</td>`).join('') + `<td>${num(R.scale)}</td><td>${num(R.mkt_exposure)}${_L('배', '×')}</td></tr></tbody>`;
+
+  // ③ 기여도
+  const SEG = [['us_full', '미국 전체 (표본 안 레시피)', 'US, full period (in-sample recipe)'], ['us_post', '미국 2013~ (표본 밖)', 'US 2013~ (out-of-sample)'],
+    ['jp_full', '일본 전체', 'Japan, full period'], ['jp_post', '일본 2013~', 'Japan 2013~']];
+  const mine = { buffett_us: ['us_full'], buffett_post2013: ['us_post'], buffett_japan: ['jp_full', 'jp_post'] }[set] || [];
+  $('guru-contrib-h').innerHTML = _L('③ 어디서 벌었나 — 연 수익을 팩터별로 나누면', '③ Where did the return come from? — annual return split by factor') +
+    ` <span class="muted">(${_esc(_L('산술평균 기여 = 배수 × 노출 × 팩터 평균 · 지금 화면 줄 강조', 'arithmetic-mean contribution = scale × loading × factor mean · this screen’s rows highlighted'))})</span>`;
+  $('guru-contrib').innerHTML = `<thead><tr><th class="name">${_L('구간', 'Segment')}</th><th>${_L('무위험', 'Risk-free')}</th>` +
+    GURU_FACTORS.map(([, ko, en]) => `<th>${_esc(_L(ko, en))}</th>`).join('') + `<th>${_L('합계', 'Total')}</th></tr></thead><tbody>` +
+    SEG.filter(([k]) => C[k]).map(([k, ko, en]) => `<tr${mine.includes(k) ? ' class="active-row"' : ''}><td class="name">${mine.includes(k) ? `<strong>${_L(ko, en)}</strong>` : _L(ko, en)}</td><td>${pp(C[k].RF)}</td>` +
+      GURU_FACTORS.map(([f]) => `<td>${pp(C[k][f])}</td>`).join('') + `<td><strong>${pp(C[k].SUM)}</strong></td></tr>`).join('') + '</tbody>';
+
+  $('guru-note').innerHTML = _L(
+    '<strong>한계</strong> — 팩터는 공매도를 포함한 <strong>롱숏</strong> 포트폴리오이고 거래 · 차입 비용이 빠진 <strong>이론값</strong>이라 개인이 그대로 살 수 없습니다' +
+    '(버크셔는 보험 플로트로 국채보다 싸게 빌렸습니다). 같은 변동성인데도 낙폭은 버크셔보다 깊습니다. 국가별 수익은 <strong>미 달러 기준</strong>입니다(원화 투자자 수익과 다름). ' +
+    `출처: ${_esc(G.source || '')}.`,
+    '<strong>Limits</strong> — the factors are <strong>long-short</strong> portfolios (including short selling) with no trading or borrowing costs, so they are <strong>theoretical</strong> and cannot be bought as-is ' +
+    '(Berkshire borrowed below T-bill rates through insurance float). Drawdowns are deeper than Berkshire’s at the same volatility. Country returns are <strong>in USD</strong> (not what a KRW investor earns). ' +
+    `Source: ${_esc(G.source || '')}.`);
 }
 
 function renderLevdef(rows) {
@@ -2377,23 +2484,25 @@ function clearPresetActive() {
 // ---------------------------------------------------------------------------
 // 3축 네비 (카테고리 → 그룹 → 통화 토글)
 // ---------------------------------------------------------------------------
-const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2,
+const CAT_ORDER = { reco: -2, guide: -1, ranking: -0.5, dynamic: 0, static: 1, analytics: 4, compare: 5, blend: 6, momentum: 2, lev: 2.2, laoer: 2.4, dca: 2.7, crypto: 3, crypto_mix: 3.1, crypto_def: 3.2, guru_buffett: 2.9,
   realestate: 11, paradise: 7, sentiment: 8, trend: 9, reliability: 10, lab_rotation: 12, lab_rebal: 13, lab_blend: 14, lab_dailyrisk: 15 };
 const CAT_LABEL_NAV = { reco: '추천 전략', guide: '초보자 가이드', dynamic: '동적 자산배분', static: '정적 자산배분', momentum: '추세·모멘텀', lev: '레버리지 ETF',
   ranking: '전체 전략 랭킹', dca: '적립식 시뮬레이터', laoer: '레버리지 + 낙폭 방어',
   crypto: '개별 코인', crypto_mix: '코인 포트폴리오', crypto_def: '코인 + 낙폭 방어', analytics: '정량분석', compare: '전략 비교', blend: '전략 블렌딩', realestate: '부동산',
   paradise: '낙원계산기', sentiment: '시장 심리', trend: '추세 경보', reliability: '데이터 정확도',
-  lab_rotation: '전략 로테이션', lab_rebal: '리밸 주기 민감도', lab_blend: '고정 블렌드 최적화', lab_dailyrisk: '일별 vs 월별 위험' };
+  lab_rotation: '전략 로테이션', lab_rebal: '리밸 주기 민감도', lab_blend: '고정 블렌드 최적화', lab_dailyrisk: '일별 vs 월별 위험',
+  guru_buffett: '버핏의 알파' };
 // 2026-12-04 분류 정리: 여러 자산 사이에 돈을 나누거나 옮기면 자산배분, 한 시장(지수 · 레버리지 ETF) 안에서 사고 빠지면
 // '주식 · 레버리지'(추세·모멘텀 / 레버리지 ETF / 레버리지 + 낙폭 방어 / 적립식). 화면 주소(#/id)는 그대로.
-// 영역: 자산배분 / 주식 · 레버리지 / 코인(개별 · 포트폴리오 · 낙폭 방어) / 부동산 / 도구·지표 / 🧪 실험실.
+// 영역: 자산배분 / 주식 · 레버리지 / 거장 / 코인(개별 · 포트폴리오 · 낙폭 방어) / 부동산 / 도구·지표 / 🧪 실험실.
+// 거장(2026-12-05): 논문 · 책으로 정량화된 거장 전략을 같은 규칙으로 여러 시장에(버핏의 알파 — 미국 · 발표 뒤 · 일본).
 // 코인은 전통자산과 위험특성이 달라 독립 영역. 정적 글 web/strategies.html(전략 안내)도 이 순서를 따른다.
 const SUPER_OF = { reco: 'reco', guide: 'guide', ranking: 'rank', dynamic: 'alloc', static: 'alloc', analytics: 'alloc', compare: 'alloc', blend: 'alloc',
   momentum: 'strat', lev: 'strat', dca: 'strat', laoer: 'strat', crypto: 'coin', crypto_mix: 'coin', crypto_def: 'coin', realestate: 're',
   paradise: 'tools', sentiment: 'tools', trend: 'tools', reliability: 'tools',
-  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab' };
-const SUPER_ORDER = { reco: -2, guide: -1, rank: -0.5, alloc: 0, strat: 1, coin: 2, re: 3, tools: 4, lab: 5 };
-const SUPER_LABEL = { reco: '⭐ 추천', guide: '📖 가이드', rank: '🏆 랭킹', alloc: '자산배분', strat: '주식 · 레버리지', coin: '코인', re: '부동산', tools: '도구·지표', lab: '🧪 실험실' };
+  lab_rotation: 'lab', lab_rebal: 'lab', lab_blend: 'lab', lab_dailyrisk: 'lab', guru_buffett: 'guru' };
+const SUPER_ORDER = { reco: -2, guide: -1, rank: -0.5, alloc: 0, strat: 1, guru: 1.5, coin: 2, re: 3, tools: 4, lab: 5 };
+const SUPER_LABEL = { reco: '⭐ 추천', guide: '📖 가이드', rank: '🏆 랭킹', alloc: '자산배분', strat: '주식 · 레버리지', guru: '거장', coin: '코인', re: '부동산', tools: '도구·지표', lab: '🧪 실험실' };
 // 부동산 분류 칩 = 지역(전국·지수 먼저, 그다음 도시). 카테고리 re_index/re_<도시>를 네비 맵에 등록.
 // 도시 추가 시 이 리스트만 갱신(build_dashboard.RE_CATS 와 동일 순서 유지).
 const RE_CATS = [['re_index', '전국·지수'], ['re_서울', '서울'], ['re_경기', '경기'], ['re_인천', '인천'],
@@ -11166,6 +11275,7 @@ const SUPER_DESC = {
   re: '아파트 지수 · 실거래 기반 갭투자, 전세 vs 매매, 지역 · 단지 조회',
   tools: '낙원계산기, 시장 심리, 추세 경보, 데이터 정확도',
   lab: '방법론 실험 — 로테이션 · 리밸 주기 · 과최적화 점검',
+  guru: '논문으로 정량화된 거장 전략 검증 — 버핏의 알파(미국 · 발표 뒤 · 일본)',
 };
 Object.assign(state, { home: false, snOpen: new Set(), snManual: new Set(), _snAutoCat: null, _tocSig: '' });
 

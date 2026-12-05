@@ -962,6 +962,30 @@
     "section": "무한매수법·VR 상세"
   },
   {
+    "id": "guru_buffett_us_usd",
+    "category": "guru_buffett",
+    "group": "미국 (1980~)",
+    "currency": "usd",
+    "label": "버핏의 알파 · 미국 (1980~) (USD)",
+    "file": "guru_buffett_us_usd.json"
+  },
+  {
+    "id": "guru_buffett_post2013_usd",
+    "category": "guru_buffett",
+    "group": "발표 뒤 검증 (2013~)",
+    "currency": "usd",
+    "label": "버핏의 알파 · 발표 뒤 검증 (2013~) (USD)",
+    "file": "guru_buffett_post2013_usd.json"
+  },
+  {
+    "id": "guru_buffett_japan_usd",
+    "category": "guru_buffett",
+    "group": "일본 (1993~)",
+    "currency": "usd",
+    "label": "버핏의 알파 · 일본 (1993~) (USD)",
+    "file": "guru_buffett_japan_usd.json"
+  },
+  {
     "id": "crypto_btc_krw",
     "category": "crypto",
     "group": "BTC · 비트코인",
